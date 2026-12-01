@@ -48,6 +48,13 @@ function pv22Paginator() {
   if (hdrSrc && !hdrSrc.querySelector('.brand')) hdrSrc = null;   // หัวกระดาษแบบเดิม → ใช้หัวกระดาษมาตรฐาน
   if (!hdrSrc) { hdrSrc = D.createElement('div'); hdrSrc.className = 'rh'; hdrSrc.innerHTML = '<span></span><span class="brand">คลังกฎหมาย</span>'; hdrSrc.firstChild.textContent = meta.title || D.title || 'คลังกฎหมาย'; }
   if (!ftrSrc) { ftrSrc = D.createElement('div'); ftrSrc.className = 'rf'; ftrSrc.innerHTML = '<span>คลังกฎหมาย · thailawlibrary.vercel.app</span><span></span>'; ftrSrc.lastChild.textContent = 'พิมพ์เมื่อ ' + (meta.stamp || ''); }
+  (function () {   // ท้ายกระดาษ: บรรทัดแรก = แหล่งที่มา · บรรทัดที่สอง = ที่อยู่เว็บไซต์แหล่งข้อมูล (ซ้าย) และวันเวลาที่พิมพ์ (ขวา) · ไม่ตัดข้อความ
+    var sp = [].slice.call(ftrSrc.children); if (sp.length < 2 || ftrSrc.querySelector('.r2') || !/^\s*พิมพ์เมื่อ/.test(sp[sp.length - 1].textContent)) return;
+    var first = sp[0], last = sp[sp.length - 1], m = String(first.textContent).match(/^(.*?)\s*(\([^()]*\.[a-z]{2,}[^()]*\))\s*$/i);
+    var r2 = D.createElement('div'); r2.className = 'r2';
+    var url = D.createElement('span'); if (m) { first.textContent = m[1]; url.textContent = m[2]; }
+    r2.appendChild(url); r2.appendChild(last); ftrSrc.appendChild(r2);
+  })();
   /* QR Code และเลขหน้าในหัวกระดาษ */
   var brand = hdrSrc.querySelector('.brand') || hdrSrc.lastElementChild;
   if (meta.qr && brand && !brand.querySelector('img')) { var im = D.createElement('img'); im.src = meta.qr; im.alt = 'QR'; brand.appendChild(im); }
@@ -164,7 +171,8 @@ function pv22Build(html, meta) {
     /* ข้อความหลายบรรทัด → แยกเป็นย่อหน้า (อนุมาตรา (1) (ก) เยื้องเข้า) */
     [].slice.call(doc.querySelectorAll('.pre')).forEach(function (pre) {
       var w = doc.createElement('div'); w.className = 'pre15';
-      String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { var p = doc.createElement('p'); if (/^\(?\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(ln)) p.className = /^\(\s*[ก-ฮ]\s*\)/.test(ln) ? 'item sub' : 'item'; p.textContent = ln; w.appendChild(p); });
+      var lns = []; String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { (typeof splitInlineItems === 'function' ? splitInlineItems(ln) : [ln]).forEach(function (x) { if (String(x).trim()) lns.push(String(x).trim()); }); });   // อนุมาตรา (๑) (๒) … และ (ก) (ข) … ขึ้นบรรทัดใหม่ ไม่ต่อกันในบรรทัดเดียว
+      lns.forEach(function (ln) { var p = doc.createElement('p'); if (/^\(?\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(ln)) p.className = /^\(\s*[ก-ฮ]\s*\)/.test(ln) ? 'item sub' : 'item'; p.textContent = ln; w.appendChild(p); });
       pre.parentNode.replaceChild(w, pre);
     });
     [].slice.call(doc.querySelectorAll('script')).forEach(function (s) { s.remove(); });
@@ -174,21 +182,21 @@ function pv22Build(html, meta) {
     var pageM = own ? '3.3mm 7.3mm 2.3mm 17.3mm' : '3.3mm 7.3mm 2.3mm 12.3mm';
     var css = ff + (own ? '' : PV22_CSS15) +
       '@page{size:A4;margin:12.7mm}html,body{margin:0;padding:0}' +
-      'span.z{font-size:0 !important}' +
+      'span.z,.pv-sign .sg-note span.z,.pv-sign.sm .sg-note span.z,.pv-sign.xs .sg-note span.z,.pv-f .rf span.z{font-size:0 !important}' +
       '.pv-page{width:184mm;height:268mm;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
       '.pv-page:last-child{page-break-after:auto;break-after:auto}' +
       '.pv-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:7pt 0 5pt}.pv-c{display:flow-root}' +
       '.pv-h .rh{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:4pt 0 4pt;margin:0 0 10pt}' +
-      '.pv-f .rf{display:flex !important;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12pt;border-top:.75pt solid #000;padding:5pt 0 0;margin:10pt 0 0}' +
-      '.pv-h .rh *,.pv-f .rf *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}' +
-      '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf>span{white-space:normal;overflow-wrap:anywhere}.pv-f .rf>span:last-child{margin-left:auto;text-align:right}' +
+      '.pv-f .rf{display:block !important;border-top:.75pt solid #000;padding:5pt 0 0;margin:10pt 0 0}.pv-f .rf .r2{display:flex;justify-content:space-between;align-items:baseline;gap:0 12pt}' +
+      '.pv-h .rh *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}.pv-f .rf,.pv-f .rf *{font-size:12pt !important;line-height:1.45 !important;text-indent:0 !important}' +
+      '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf span{white-space:normal;overflow-wrap:anywhere;text-align:justify;text-align-last:left}.pv-f .rf .r2>span:last-child{margin-left:auto;text-align:right;text-align-last:right;white-space:nowrap}.pv-f .rf>span{display:block}' +
       'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
-      '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:10cm;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
-      '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:3pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
-      '.pv-sign .sg-note{margin:6pt 0 0;font-size:13pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:left !important}.pv-sign .sg-note *{font-size:13pt !important;line-height:1.4 !important}' +
-      '.pv-sign.sm .sg-img{height:1.4cm}.pv-sign.sm .sg-name{padding-top:2pt}.pv-sign.sm .sg-box *{font-size:14pt !important}.pv-sign.sm .sg-note,.pv-sign.sm .sg-note *{font-size:12pt !important;line-height:1.3 !important}' +
+      '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:fit-content;min-width:9cm;max-width:100%;margin:0 auto;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
+      '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:7pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
+      '.pv-sign .sg-note{margin:22pt 0 0;padding-top:4pt;font-size:12pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:justify !important;text-align-last:left !important}.pv-sign .sg-note *{font-size:12pt !important;line-height:1.4 !important}' +
+      '.pv-sign.sm .sg-img{height:1.4cm}.pv-sign.sm .sg-name{padding-top:2pt}.pv-sign.sm .sg-box *{font-size:14pt !important}.pv-sign.sm .sg-note,.pv-sign.sm .sg-note *{font-size:11.5pt !important;line-height:1.3 !important}' +
       '.pv-sign.xs .sg-img{height:1.15cm}.pv-sign.xs .sg-name{padding-top:2pt}.pv-sign.xs .sg-box *{font-size:13pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note,.pv-sign.xs .sg-note *{font-size:11pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note{margin-top:3pt}' +
-      '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{margin-top:auto;padding-top:4pt}' +
+      '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{flex:1 1 auto;display:flex;flex-direction:column;margin-top:0;padding-top:18pt}.pv-last .pv-sign .sg-note{margin-top:auto}' +
       '.pv-h .pgno{text-align:center;font-weight:bold}.pv-h .brand{display:flex;align-items:center;justify-content:flex-end;gap:6pt;font-weight:bold}.pv-h .brand img{width:1.15cm;height:1.15cm;display:block}' +
       '.pv-cont{text-indent:0 !important;margin-top:0 !important;border-top:0 !important;padding-top:0 !important}p.pv-jl{text-align-last:justify !important}' +
       '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:calc(12.7mm + 4px) auto calc(25.4mm + 14px);outline:12.7mm solid #fff;box-shadow:0 0 0 12.7mm #fff,0 4px 18px 12.7mm rgba(0,0,0,.35);zoom:var(--z,1)}}' +
