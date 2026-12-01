@@ -70,4 +70,22 @@ function jpPrint(r) {
       kv('รายงาน', r.reporter) + kv('บทบัญญัติที่เกี่ยวข้อง', r.references) + kv('วันที่นำเข้าฐานข้อมูล', frImp(r.imported)) + kv('แหล่งข้อมูลต้นฉบับ', r.source) + '</table>'
   });
 }
+
+/* ---------- คำพิพากษาศาลฎีกาไทย: ชื่อเรื่องตามเนื้อหา (ตั้งจากย่อสั้น/ข้อเท็จจริงตามต้นฉบับ · ผู้ดูแลแก้ไขได้) ---------- */
+(function () {
+  var baseInfo = dk20Info;
+  dk20Info = function (r, rel) {
+    var html = baseInfo.apply(this, arguments);
+    if (!r || !r.subject) return html;
+    var row = '<div class="dk20-i dk24-subj"><span class="dk20-ic" aria-hidden="true">' + ic('book') + '</span><div class="grow"><div class="dk20-l">ชื่อเรื่องตามเนื้อหาคำพิพากษา</div><p><b>' + esc(r.subject) + '</b></p>' +
+      '<p class="tiny muted">' + (r.subjectStatus === 'confirmed' || /admin/.test(r.subjectSource || '') ? 'ผู้ดูแลระบบตรวจทานแล้ว' : 'ตั้งจากย่อสั้นและข้อเท็จจริงตามต้นฉบับโดย AI (ผู้ดูแลระบบตรวจทานและแก้ไขได้) · ไม่ได้แก้ไขข้อความคำพิพากษา') + '</p></div></div>';
+    return html.replace('<section class="dk20-info" aria-label="ข้อมูลประกอบคำพิพากษา">', '<section class="dk20-info" aria-label="ข้อมูลประกอบคำพิพากษา">' + row);
+  };
+  var basePrint = dk20Print;
+  dk20Print = function (r, rel) {
+    if (!r || !r.subject) return basePrint.apply(this, arguments);
+    var r2 = Object.assign({}, r); r2.remark = ['ชื่อเรื่องตามเนื้อหา: ' + r.subject, r.remark].filter(Boolean).join(' · ');
+    return basePrint(r2, rel);
+  };
+})();
 </script>
