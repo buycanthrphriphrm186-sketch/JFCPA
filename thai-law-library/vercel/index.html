@@ -72,6 +72,19 @@
     document.body.insertBefore(f, document.body.firstChild);
   };
   try { localStorage.removeItem('tll.appUrl'); } catch (e) {}
+  /* เก็บสถานะการเข้าสู่ระบบไว้ที่หน้า Vercel (ที่เก็บข้อมูลของบุคคลที่หนึ่ง) เพื่อไม่ให้ต้องเข้าสู่ระบบใหม่ทุกครั้งบน iPhone/iPad
+     ตอบเฉพาะกรอบของเว็บไซต์คลังกฎหมายเอง (โดเมน Google Apps Script ภายในกรอบ #app) */
+  var SK = 'tll.psess';
+  var fromOurFrame = function (src) { var f = document.getElementById('app'); if (!f || !src) return false; try { for (var w = src, i = 0; w && i < 4; i++, w = w.parent) { if (w === f.contentWindow) return true; if (w === window) return false; } } catch (x) {} return false; };
+  window.addEventListener('message', function (e) {
+    var m = e.data; if (!m || typeof m !== 'object' || typeof m.tll !== 'string') return;
+    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin) || !fromOurFrame(e.source)) return;
+    try {
+      if (m.tll === 'sess-get') { var v = null; try { v = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (x) {} e.source.postMessage({ tll: 'sess', token: v && v.token || '', member: v && v.member || null }, e.origin); }
+      else if (m.tll === 'sess-set' && typeof m.token === 'string' && m.token.length < 400) localStorage.setItem(SK, JSON.stringify({ token: m.token, member: m.member || null, at: Date.now() }));
+      else if (m.tll === 'sess-del') localStorage.removeItem(SK);
+    } catch (x) {}
+  });
   var t0 = setTimeout(function () { open(URL0); }, 1200);
   fetch(EXTRA + '?t=' + Math.floor(Date.now() / 60000), { credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(t0); open(j && RE.test(String(j.primary || '')) ? j.primary : URL0);

@@ -185,8 +185,8 @@ VIEWS.horo = function (el) {
   var bd = saved.date || (/^\d{4}-\d{2}-\d{2}/.test(String(m.birthDate || '')) ? String(m.birthDate).slice(0, 10) : '');
   el.innerHTML = '<div class="view-head"><div><h2>' + ic('sparkle') + ' ดูดวง</h2><p class="sub">ดวงชะตาเฉพาะบุคคลตามวันเกิด เวลาเกิด และชื่อ เพื่อเป็นกำลังใจในการใช้ชีวิต</p></div></div>' +
     '<section class="panel horo-form"><div class="hf-grid">' +
-      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น บุญจันทร์"></div></div>' +
-      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น พรีพรม"></div></div>' +
+      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น แดง"></div></div>' +
+      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น ฟ้า"></div></div>' +
       '<div class="field"><label for="hrDate">วันเกิด</label><div class="input"><input id="hrDate" type="date" value="' + esc(bd) + '"></div></div>' +
       '<div class="field"><label for="hrTime">เวลาเกิด (ถ้าทราบ)</label><div class="input"><input id="hrTime" type="time" value="' + esc(saved.time || '') + '"></div></div>' +
     '</div><label class="hf-chk"><input type="checkbox" id="hrUseSur" ' + (saved.useSur ? 'checked' : '') + '> นำนามสกุลมาวิเคราะห์ด้วย</label>' +

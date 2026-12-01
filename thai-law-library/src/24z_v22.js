@@ -27,11 +27,12 @@ function pv22Paginator() {
     while ((n = tw.nextNode())) list.push(n);
     list.forEach(function (tn) {
       if (!/[฀-๿]/.test(tn.nodeValue)) return;
-      var f = D.createDocumentFragment(), prevWs = true;
+      var f = D.createDocumentFragment(), prevWs = true, prevW = '', TH = /[\u0E00-\u0E7F]/;
       words(tn.nodeValue).forEach(function (w) {
-        if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(w)); prevWs = true; return; }
-        if (!prevWs) { var z = D.createElement('span'); z.className = 'z'; z.textContent = ' '; f.appendChild(z); }
-        f.appendChild(D.createTextNode(w)); prevWs = false;
+        if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(w)); prevWs = true; prevW = ''; return; }
+        /* จุดยืดเฉพาะระหว่างคำภาษาไทยสองคำ (ไม่แยกวงเล็บ/เครื่องหมายออกจากคำ) */
+        if (!prevWs && TH.test(prevW.slice(-1)) && TH.test(w.charAt(0))) { var z = D.createElement('span'); z.className = 'z'; z.textContent = ' '; f.appendChild(z); }
+        f.appendChild(D.createTextNode(w)); prevWs = false; prevW = w;
       });
       tn.parentNode.replaceChild(f, tn);
     });
@@ -52,6 +53,11 @@ function pv22Paginator() {
   if (meta.qr && brand && !brand.querySelector('img')) { var im = D.createElement('img'); im.src = meta.qr; im.alt = 'QR'; brand.appendChild(im); }
   var left = hdrSrc.firstElementChild; if (left) left.classList.add('lt');
   var mid = D.createElement('span'); mid.className = 'pgno'; hdrSrc.insertBefore(mid, brand);
+  /* ไม่มีโลโก้และชื่อเว็บไซต์ส่วนหัวเอกสาร (มีในหัวกระดาษทุกหน้าแล้ว) */
+  [].slice.call(content.querySelectorAll('.hd img,.hd .n1')).forEach(function (x) { x.remove(); });
+  [].slice.call(content.querySelectorAll('.hd > div')).forEach(function (x) { if (/^\s*THAI LAW LIBRARY\s*$/.test(x.textContent)) x.remove(); });
+  /* ลายเซ็นผู้พัฒนาเว็บไซต์: มุมซ้ายล่างของหน้าสุดท้าย */
+  if (meta.sign) { var sgw = D.createElement('div'); sgw.innerHTML = meta.sign; content.appendChild(sgw.firstChild); }
   [].slice.call(content.querySelectorAll('p')).forEach(function (p) { var ta = W.getComputedStyle(p).textAlign; if (ta === 'justify') justify(p); });
 
   var book = D.getElementById('pv22book'), pages = [];
@@ -63,7 +69,15 @@ function pv22Paginator() {
     book.appendChild(pg); pages.push(pg);
     return pg.querySelector('.pv-c');
   }
-  var cur = newPage(), stack = [];   // stack = กล่องที่ซ้อนอยู่ (ต้องสร้างซ้ำบนหน้าใหม่)
+  var cur = newPage(), stack = [];
+  (function fitHead() {   // ชื่อเรื่องในหัวกระดาษ: ย่อขนาดจนพอดี ถ้ายังยาวให้ขึ้น 2 บรรทัด (ไม่ตัดข้อความ)
+    var lt = pages[0].querySelector('.pv-h .lt'); if (!lt) return;
+    var fs = 13;
+    while (lt.scrollWidth > lt.clientWidth + 1 && fs > 10) { fs -= 0.5; lt.style.setProperty('font-size', fs + 'pt', 'important'); }
+    var st = 'font-size:' + fs + 'pt !important;' + (lt.scrollWidth > lt.clientWidth + 1 ? 'white-space:normal !important;' : '');
+    lt.style.cssText = st; var l2 = hdrSrc.querySelector('.lt'); if (l2) l2.style.cssText = st;
+  })();
+  /* stack = กล่องที่ซ้อนอยู่ (ต้องสร้างซ้ำบนหน้าใหม่) */
   var body = function () { return cur.parentNode; };
   var padV = function () { var cs = W.getComputedStyle(body()); return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); };
   var fits = function () { return cur.offsetHeight <= body().clientHeight - padV() + 0.5; };
@@ -77,7 +91,7 @@ function pv22Paginator() {
   }
   var BLOCK = /^(P|DIV|SECTION|ARTICLE|H1|H2|H3|H4|H5|UL|OL|LI|TABLE|TBODY|THEAD|TR|DL|DT|DD|FIGURE|BLOCKQUOTE|PRE|HR|FORM|HEADER|FOOTER|MAIN|ASIDE|NAV)$/;
   var hasBlockKids = function (el) { return [].slice.call(el.children).some(function (c) { return BLOCK.test(c.tagName); }); };
-  function forcedBreak(el) { return el.nodeType === 1 && (el.classList.contains('newp') || /always|page/.test(el.style.pageBreakBefore + ' ' + el.style.breakBefore) || el.classList.contains('last')); }
+  function forcedBreak(el) { return el.nodeType === 1 && (el.classList.contains('newp') || el.classList.contains('fin') || /always|page/.test(el.style.pageBreakBefore + ' ' + el.style.breakBefore) || el.classList.contains('last')); }
   function splitInline(el) {
     /* แบ่งย่อหน้ายาวข้ามหน้า: วางคำให้มากที่สุดที่พอดีกับหน้า ส่วนที่เหลือไปหน้าถัดไป */
     var toks = [];
@@ -106,6 +120,9 @@ function pv22Paginator() {
     var t = target(), cl = node.cloneNode(true);
     t.appendChild(cl);
     if (fits()) return;
+    if (node.classList && node.classList.contains('pv-sign')) {   // ลายเซ็น: ลดขนาดเล็กน้อยให้อยู่หน้าสุดท้ายเดียวกับเนื้อหา
+      cl.classList.add('sm'); if (fits()) return; cl.classList.add('xs'); if (fits()) return;
+    }
     t.removeChild(cl);
     var kids = [].slice.call(node.childNodes);
     if (hasBlockKids(node) && !/^(TABLE|TR|THEAD|TBODY|FIGURE)$/.test(node.tagName) && !node.classList.contains('keep')) {
@@ -134,6 +151,7 @@ function pv22Paginator() {
   /* ลบหน้าว่างท้ายเอกสาร แล้วใส่เลขหน้า */
   pages = pages.filter(function (pg) { var c = pg.querySelector('.pv-c'); if (c.textContent.trim() === '' && !c.querySelector('img,table')) { pg.remove(); return false; } return true; });
   pages.forEach(function (pg, i) { var s = pg.querySelector('.pgno'); if (s) s.textContent = (i + 1) + '/' + pages.length; });
+  var lastPg = pages[pages.length - 1]; if (lastPg && lastPg.querySelector('.pv-sign')) lastPg.classList.add('pv-last');
   D.documentElement.setAttribute('data-pages', pages.length);
   W.PV22DONE = pages.length;
   try { parent.postMessage({ pv22: 'done', pages: pages.length }, '*'); } catch (e) {}
@@ -160,16 +178,24 @@ function pv22Build(html, meta) {
       '.pv-page{width:184mm;height:268mm;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
       '.pv-page:last-child{page-break-after:auto;break-after:auto}' +
       '.pv-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:7pt 0 5pt}.pv-c{display:flow-root}' +
-      '.pv-h .rh,.pv-f .rf{display:grid !important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8pt;white-space:nowrap}' +
-      '.pv-h .rh{border-bottom:.75pt solid #000;padding:0 0 3pt;margin:0 0 12pt}.pv-f .rf{border-top:.75pt solid #000;padding:3pt 0 0;margin:12pt 0 0;grid-template-columns:minmax(0,1fr) auto}' +
-      '.pv-h .rh *,.pv-f .rf *{font-size:13pt !important;line-height:1.25 !important;white-space:nowrap;text-indent:0 !important}' +
-      '.pv-h .rh .lt,.pv-f .rf>span:first-child{overflow:hidden;text-overflow:ellipsis}.pv-f .rf>span:last-child{text-align:right}' +
+      '.pv-h .rh{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:4pt 0 4pt;margin:0 0 10pt}' +
+      '.pv-f .rf{display:flex !important;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12pt;border-top:.75pt solid #000;padding:5pt 0 0;margin:10pt 0 0}' +
+      '.pv-h .rh *,.pv-f .rf *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}' +
+      '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf>span{white-space:normal;overflow-wrap:anywhere}.pv-f .rf>span:last-child{margin-left:auto;text-align:right}' +
+      'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
+      '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:10cm;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
+      '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:3pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
+      '.pv-sign .sg-note{margin:6pt 0 0;font-size:13pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:left !important}.pv-sign .sg-note *{font-size:13pt !important;line-height:1.4 !important}' +
+      '.pv-sign.sm .sg-img{height:1.4cm}.pv-sign.sm .sg-name{padding-top:2pt}.pv-sign.sm .sg-box *{font-size:14pt !important}.pv-sign.sm .sg-note,.pv-sign.sm .sg-note *{font-size:12pt !important;line-height:1.3 !important}' +
+      '.pv-sign.xs .sg-img{height:1.15cm}.pv-sign.xs .sg-name{padding-top:2pt}.pv-sign.xs .sg-box *{font-size:13pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note,.pv-sign.xs .sg-note *{font-size:11pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note{margin-top:3pt}' +
+      '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{margin-top:auto;padding-top:4pt}' +
       '.pv-h .pgno{text-align:center;font-weight:bold}.pv-h .brand{display:flex;align-items:center;justify-content:flex-end;gap:6pt;font-weight:bold}.pv-h .brand img{width:1.15cm;height:1.15cm;display:block}' +
       '.pv-cont{text-indent:0 !important;margin-top:0 !important;border-top:0 !important;padding-top:0 !important}p.pv-jl{text-align-last:justify !important}' +
       '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:calc(12.7mm + 4px) auto calc(25.4mm + 14px);outline:12.7mm solid #fff;box-shadow:0 0 0 12.7mm #fff,0 4px 18px 12.7mm rgba(0,0,0,.35);zoom:var(--z,1)}}' +
       '@media print{html,body{background:#fff}.pv-page{margin:0;box-shadow:none;outline:0;zoom:1 !important}}';
     var st = doc.createElement('style'); st.id = 'pv22css'; st.textContent = css; doc.head.appendChild(st);
-    var bodyHtml = doc.body.innerHTML;
+    [].slice.call(doc.querySelectorAll('style')).forEach(function (x) { x.textContent = x.textContent.replace(/@(top|bottom)-(left|center|right)\s*\{[^}]*\}/g, ''); });   // เลขหน้าแบบเดิมของเบราว์เซอร์ (ใช้เลขหน้าในหัวกระดาษแทน)
+    var bodyHtml = doc.body.innerHTML.replace(/ที่มา\s*:\s*ที่มา\s*:/g, 'ที่มา:');
     doc.body.innerHTML = '<div id="pv22src">' + bodyHtml + '</div><div id="pv22book"></div>';
     var sc = doc.createElement('script');
     sc.textContent = 'window.PV22META=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';window.pv22Go=' + pv22Paginator.toString() + ';' +
@@ -181,6 +207,21 @@ function pv22Build(html, meta) {
   });
 }
 
+/* ลายเซ็นผู้พัฒนาเว็บไซต์ (ภาพต้นฉบับ สีเดิม ปรับความคมชัด พื้นหลังโปร่งใส) — ฝังในเอกสารเป็น data URL */
+var SIGN23 = { p: null, url: '' };
+function sign23() {
+  if (SIGN23.p) return SIGN23.p;
+  SIGN23.p = fetch(DB_RAW + 'sign/signature.png').then(function (r) { if (!r.ok) throw new Error('sign'); return r.blob(); }).then(function (b) {
+    return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { SIGN23.url = fr.result; res(fr.result); }; fr.onerror = function () { res(''); }; fr.readAsDataURL(b); });
+  }).catch(function () { SIGN23.p = null; return ''; });
+  return SIGN23.p;
+}
+setTimeout(sign23, 5000);
+function sign23Html(img) {
+  return '<div class="pv-sign keep"><div class="sg-box">' + (img ? '<img class="sg-img" src="' + img + '" alt="ลายเซ็น">' : '<div style="height:1.5cm"></div>') +
+    '<div class="sg-line"></div><div class="sg-name">(นายบุญจันทร์ พรีพรม)</div><div class="sg-role">ผู้พัฒนาและผู้ดูแลเว็บไซต์คลังกฎหมาย (THAI LAW LIBRARY)</div></div>' +
+    '<p class="sg-note"><b>หมายเหตุ:</b> ลายเซ็นนี้เป็นลายเซ็นรับรองในฐานะผู้พัฒนาและผู้ดูแลเว็บไซต์ Thai Law Library เพื่อแสดงที่มาในการจัดทำและเผยแพร่เอกสารผ่านระบบเว็บไซต์เท่านั้น มิใช่ลายเซ็นของผู้พิพากษา เจ้าหน้าที่ศาล หรือผู้มีอำนาจรับรองเอกสารทางราชการ และไม่มีผลเป็นการรับรองความถูกต้อง แก้ไข เปลี่ยนแปลง เพิ่มเติม หรือตัดทอนเนื้อหาคำพิพากษาหรือคำวินิจฉัยของศาลแต่อย่างใด โดยให้ถือเอกสารต้นฉบับจากศาลหรือหน่วยงานเจ้าของข้อมูลเป็นหลัก</p></div>';
+}
 function pv22Close() { if (PV22.el) { PV22.el.remove(); PV22.el = null; document.documentElement.classList.remove('pv22-on'); } }
 function pv22IsIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function pv22Print() {
@@ -217,8 +258,8 @@ printHtml = function (html) {
   html = String(html || '');
   var el = pv22Open(); el.removeAttribute('data-pending');
   var title = ((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || 'เอกสาร').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s*—\s*คลังกฎหมาย\s*$/, '');
-  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '' };
-  return (typeof qr21 === 'function' ? qr21() : Promise.resolve('')).then(function (qr) { meta.qr = qr || ''; return pv22Build(html, meta); }).then(function (out) {
+  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '', sign: '' };
+  return Promise.all([typeof qr21 === 'function' ? qr21() : Promise.resolve(''), sign23()]).then(function (x) { meta.qr = x[0] || ''; meta.sign = sign23Html(x[1]); return pv22Build(html, meta); }).then(function (out) {
     if (PV22.el !== el) return;
     var fr = el.querySelector('iframe'), d = fr.contentWindow.document;
     d.open(); d.write(out); d.close();

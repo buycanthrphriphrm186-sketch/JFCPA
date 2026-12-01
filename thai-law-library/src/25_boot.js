@@ -87,7 +87,8 @@ onLoggedIn = function (r, remember) { _origOnLoggedIn(r, remember); startHeartbe
 
 /* v10: ใช้หน้าปิดปรับปรุงฉบับใหม่ (มีรายละเอียด + กลับมาใช้งานเองอัตโนมัติ) */
 if (typeof showMaintenance10 === 'function') showMaintenance = showMaintenance10;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+function bootStart() { if (window.PSESS_WAIT) window.PSESS_WAIT.then(boot, boot); else boot(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootStart); else bootStart();
 </script>
 </body>
 </html>

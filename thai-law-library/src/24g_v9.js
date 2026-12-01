@@ -341,7 +341,7 @@ printDoc = function (titleTh, titleEn, bodyHtml) {
     '<div class="hd"><img src="' + LOGO + '" alt=""><div class="n1">คลังกฎหมาย</div><div>THAI LAW LIBRARY</div><div class="t1">' + esc(titleTh) + '</div>' + (titleEn ? '<div>' + esc(titleEn) + '</div>' : '') + '</div>' +
     bodyHtml +
     '<section class="fin"><h2>ข้อมูลเว็บไซต์และข้อควรทราบ</h2>' +
-    '<p><b>เว็บไซต์:</b> คลังกฎหมาย (THAI LAW LIBRARY) — ' + esc((typeof BOOT !== 'undefined' && BOOT.url) || location.href.split('#')[0]) + '</p>' +
+    '<p><b>เว็บไซต์:</b> คลังกฎหมาย (THAI LAW LIBRARY) — ' + esc(typeof SITE21 !== 'undefined' ? SITE21 : 'https://thailawlibrary.vercel.app') + '</p>' +
     '<p><b>พิมพ์เมื่อ:</b> ' + esc(stamp) + ' <b>ผู้ใช้งาน:</b> ' + esc(who) + '</p>' +
     '<p><b>แหล่งข้อมูลของเอกสารนี้:</b> ' + esc(srcFull) + '</p>' +
     '<p><b>หมายเหตุ:</b> เอกสารนี้จัดทำจากฐานข้อมูลของเว็บไซต์เพื่อการศึกษาและค้นคว้า หากจะนำไปใช้ในการปฏิบัติงาน การดำเนินคดี หรือการสอบ โปรดตรวจสอบตัวบทฉบับล่าสุดกับแหล่งทางการ ได้แก่ ราชกิจจานุเบกษา (ratchakitcha.soc.go.th) และสำนักงานคณะกรรมการกฤษฎีกา (krisdika.go.th) สำหรับคำพิพากษาโปรดตรวจสอบกับศาลฎีกา (deka.supremecourt.or.th) เนื่องจากกฎหมายอาจมีการแก้ไขเพิ่มเติมหลังวันที่ข้อมูลในเว็บไซต์ปรับปรุงล่าสุด</p>' +

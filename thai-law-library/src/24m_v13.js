@@ -18,8 +18,8 @@ VIEWS.horo = function (el) {
   var st = { dow: saved.dow !== undefined && saved.dow !== '' ? +saved.dow : null, manual: !!saved.manual };
   el.innerHTML = '<div class="view-head"><div><h2>' + ic('sparkle') + ' ดูดวง</h2><p class="sub">ดวงชะตาเฉพาะบุคคลตามวันเกิด เวลาเกิด และชื่อ เพื่อเป็นกำลังใจในการใช้ชีวิต</p></div><button class="btn sm" id="hrClear">' + ic('eraser') + ' ล้าง</button></div>' +
     '<section class="panel horo-form"><div class="hf-grid">' +
-      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น บุญจันทร์"></div></div>' +
-      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น พรีพรม"></div></div>' +
+      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น แดง"></div></div>' +
+      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น ฟ้า"></div></div>' +
       '<div class="field"><label for="hrDate">วันเกิด</label><div class="input"><input id="hrDate" type="date" value="' + esc(bd) + '"></div></div>' +
       '<div class="field"><label for="hrTime">เวลาเกิด (ถ้าทราบ)</label><div class="input"><input id="hrTime" type="time" value="' + esc(saved.time || '') + '"></div></div>' +
     '</div><div class="field"><label>วันเกิดตามสัปดาห์</label><div class="hscroll hg-tabs" id="hrDow">' + HORO.DAYS.map(function (d, i) { return '<button type="button" class="chip" data-dw="' + i + '">' + esc(d.n) + '</button>'; }).join('') + '</div><div class="tiny muted" id="hrDowNote"></div></div>' +

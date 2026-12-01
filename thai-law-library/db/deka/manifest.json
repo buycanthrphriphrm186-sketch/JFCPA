@@ -18,5 +18,7 @@
  ],
  "dataset": "korakot/deka-bulk",
  "license": "CC0-1.0",
- "source": "deka.supremecourt.or.th"
+ "source": "deka.supremecourt.or.th",
+ "imported": "2026-11-17",
+ "importedNote": "วันที่นำเข้าชุดข้อมูลทั้งหมดเข้าฐานข้อมูลเว็บไซต์ (git commit b87c447) — ไม่ใช่วันที่มีคำพิพากษา"
 }

@@ -1529,6 +1529,27 @@ html.pv22-on,html.pv22-on body{overflow:hidden}
 </style>
 <style>html:not(.tts-on) .v18-g [data-v18g="f"]{display:none}html:not(.tts-on) .v18-pick label:nth-child(2){display:none}</style>
 <style>.liveban22{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:8000;max-width:min(680px,calc(100vw - 24px));display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 8px 26px rgba(15,23,42,.18);border-left:4px solid var(--sky-600,#1d5fd1)}.liveban22 .t{flex:1;overflow-wrap:anywhere}.liveban22.warn{border-left-color:#d97706}.liveban22.bad{border-left-color:#dc2626}.liveban22.ok{border-left-color:#16a34a}</style>
+<style>
+/* v23: ปุ่มกากบาทลบข้อความในทุกช่องกรอก */
+.xc23-w{position:relative;display:inline-block;max-width:100%}.xc23-w.blk{display:block}
+.xc23-w>input,.xc23-w>textarea{padding-right:34px !important}
+.xc23-h .xc23{display:none;flex:none;align-items:center;justify-content:center;width:26px;height:26px;min-width:26px;margin:0 2px;padding:0;border:0;border-radius:50%;background:var(--sky-100,#e3ecf9);color:var(--ink,#0e1116);font:600 18px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xc23-h .xc23.on{display:inline-flex}
+.xc23-w .xc23{position:absolute;right:6px;top:50%;transform:translateY(-50%)}.xc23-w.ta .xc23{top:8px;transform:none}
+.input.xc23-h{gap:4px}
+@media (hover:hover){.xc23-h .xc23:hover{background:var(--sky-200,#c9daf5)}}
+</style>
+<style>.dk-imp{display:block;margin-top:2px;font-size:.78rem;color:var(--muted,#5b6472)}</style>
+<style>
+/* v23: ปุ่มเลือกคำพิพากษาไทย/ฝรั่งเศส · หน้าอ่านคำพิพากษาฝรั่งเศส */
+.cty23{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cty23 button{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface,#fff);font-weight:600;color:inherit;cursor:pointer}
+.cty23 button.on{background:var(--ink,#0e1116);color:#fff;border-color:var(--ink,#0e1116)}
+.fr23 .input select{width:100%}
+.fr23-doc h2{margin:6px 0 10px;overflow-wrap:anywhere}.fr23-doc h3{margin:16px 0 6px}
+table.fr23-kv{width:100%;border-collapse:collapse;margin:6px 0 10px}table.fr23-kv th{text-align:left;vertical-align:top;width:34%;padding:4px 10px 4px 0;font-weight:600;color:var(--muted,#5b6472)}table.fr23-kv td{padding:4px 0;overflow-wrap:anywhere}
+.fr-text p,.fr-sum{text-align:justify;overflow-wrap:anywhere;line-height:1.7;margin:0 0 8px}
+.fr-item .li-t{overflow-wrap:anywhere}
+</style>
 <body>
 <div id="readbar" class="progress-read" aria-hidden="true"></div>
 <!-- Splash: โลโก้ต้นฉบับ (ไม่ได้สร้างใหม่) + วงแหวนหมุน -->
@@ -6832,7 +6853,7 @@ printDoc = function (titleTh, titleEn, bodyHtml) {
     '<div class="hd"><img src="' + LOGO + '" alt=""><div class="n1">คลังกฎหมาย</div><div>THAI LAW LIBRARY</div><div class="t1">' + esc(titleTh) + '</div>' + (titleEn ? '<div>' + esc(titleEn) + '</div>' : '') + '</div>' +
     bodyHtml +
     '<section class="fin"><h2>ข้อมูลเว็บไซต์และข้อควรทราบ</h2>' +
-    '<p><b>เว็บไซต์:</b> คลังกฎหมาย (THAI LAW LIBRARY) — ' + esc((typeof BOOT !== 'undefined' && BOOT.url) || location.href.split('#')[0]) + '</p>' +
+    '<p><b>เว็บไซต์:</b> คลังกฎหมาย (THAI LAW LIBRARY) — ' + esc(typeof SITE21 !== 'undefined' ? SITE21 : 'https://thailawlibrary.vercel.app') + '</p>' +
     '<p><b>พิมพ์เมื่อ:</b> ' + esc(stamp) + ' <b>ผู้ใช้งาน:</b> ' + esc(who) + '</p>' +
     '<p><b>แหล่งข้อมูลของเอกสารนี้:</b> ' + esc(srcFull) + '</p>' +
     '<p><b>หมายเหตุ:</b> เอกสารนี้จัดทำจากฐานข้อมูลของเว็บไซต์เพื่อการศึกษาและค้นคว้า หากจะนำไปใช้ในการปฏิบัติงาน การดำเนินคดี หรือการสอบ โปรดตรวจสอบตัวบทฉบับล่าสุดกับแหล่งทางการ ได้แก่ ราชกิจจานุเบกษา (ratchakitcha.soc.go.th) และสำนักงานคณะกรรมการกฤษฎีกา (krisdika.go.th) สำหรับคำพิพากษาโปรดตรวจสอบกับศาลฎีกา (deka.supremecourt.or.th) เนื่องจากกฎหมายอาจมีการแก้ไขเพิ่มเติมหลังวันที่ข้อมูลในเว็บไซต์ปรับปรุงล่าสุด</p>' +
@@ -8351,8 +8372,8 @@ VIEWS.horo = function (el) {
   var bd = saved.date || (/^\d{4}-\d{2}-\d{2}/.test(String(m.birthDate || '')) ? String(m.birthDate).slice(0, 10) : '');
   el.innerHTML = '<div class="view-head"><div><h2>' + ic('sparkle') + ' ดูดวง</h2><p class="sub">ดวงชะตาเฉพาะบุคคลตามวันเกิด เวลาเกิด และชื่อ เพื่อเป็นกำลังใจในการใช้ชีวิต</p></div></div>' +
     '<section class="panel horo-form"><div class="hf-grid">' +
-      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น บุญจันทร์"></div></div>' +
-      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น พรีพรม"></div></div>' +
+      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น แดง"></div></div>' +
+      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น ฟ้า"></div></div>' +
       '<div class="field"><label for="hrDate">วันเกิด</label><div class="input"><input id="hrDate" type="date" value="' + esc(bd) + '"></div></div>' +
       '<div class="field"><label for="hrTime">เวลาเกิด (ถ้าทราบ)</label><div class="input"><input id="hrTime" type="time" value="' + esc(saved.time || '') + '"></div></div>' +
     '</div><label class="hf-chk"><input type="checkbox" id="hrUseSur" ' + (saved.useSur ? 'checked' : '') + '> นำนามสกุลมาวิเคราะห์ด้วย</label>' +
@@ -8754,8 +8775,8 @@ VIEWS.horo = function (el) {
   var st = { dow: saved.dow !== undefined && saved.dow !== '' ? +saved.dow : null, manual: !!saved.manual };
   el.innerHTML = '<div class="view-head"><div><h2>' + ic('sparkle') + ' ดูดวง</h2><p class="sub">ดวงชะตาเฉพาะบุคคลตามวันเกิด เวลาเกิด และชื่อ เพื่อเป็นกำลังใจในการใช้ชีวิต</p></div><button class="btn sm" id="hrClear">' + ic('eraser') + ' ล้าง</button></div>' +
     '<section class="panel horo-form"><div class="hf-grid">' +
-      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น บุญจันทร์"></div></div>' +
-      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น พรีพรม"></div></div>' +
+      '<div class="field"><label for="hrName">ชื่อ</label><div class="input"><input id="hrName" maxlength="60" value="' + esc(saved.name || m.firstName || m.displayName || '') + '" placeholder="เช่น แดง"></div></div>' +
+      '<div class="field"><label for="hrSur">นามสกุล (ไม่บังคับ)</label><div class="input"><input id="hrSur" maxlength="60" value="' + esc(saved.surname || m.lastName || '') + '" placeholder="เช่น ฟ้า"></div></div>' +
       '<div class="field"><label for="hrDate">วันเกิด</label><div class="input"><input id="hrDate" type="date" value="' + esc(bd) + '"></div></div>' +
       '<div class="field"><label for="hrTime">เวลาเกิด (ถ้าทราบ)</label><div class="input"><input id="hrTime" type="time" value="' + esc(saved.time || '') + '"></div></div>' +
     '</div><div class="field"><label>วันเกิดตามสัปดาห์</label><div class="hscroll hg-tabs" id="hrDow">' + HORO.DAYS.map(function (d, i) { return '<button type="button" class="chip" data-dw="' + i + '">' + esc(d.n) + '</button>'; }).join('') + '</div><div class="tiny muted" id="hrDowNote"></div></div>' +
@@ -10686,11 +10707,12 @@ function pv22Paginator() {
     while ((n = tw.nextNode())) list.push(n);
     list.forEach(function (tn) {
       if (!/[฀-๿]/.test(tn.nodeValue)) return;
-      var f = D.createDocumentFragment(), prevWs = true;
+      var f = D.createDocumentFragment(), prevWs = true, prevW = '', TH = /[\u0E00-\u0E7F]/;
       words(tn.nodeValue).forEach(function (w) {
-        if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(w)); prevWs = true; return; }
-        if (!prevWs) { var z = D.createElement('span'); z.className = 'z'; z.textContent = ' '; f.appendChild(z); }
-        f.appendChild(D.createTextNode(w)); prevWs = false;
+        if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(w)); prevWs = true; prevW = ''; return; }
+        /* จุดยืดเฉพาะระหว่างคำภาษาไทยสองคำ (ไม่แยกวงเล็บ/เครื่องหมายออกจากคำ) */
+        if (!prevWs && TH.test(prevW.slice(-1)) && TH.test(w.charAt(0))) { var z = D.createElement('span'); z.className = 'z'; z.textContent = ' '; f.appendChild(z); }
+        f.appendChild(D.createTextNode(w)); prevWs = false; prevW = w;
       });
       tn.parentNode.replaceChild(f, tn);
     });
@@ -10711,6 +10733,11 @@ function pv22Paginator() {
   if (meta.qr && brand && !brand.querySelector('img')) { var im = D.createElement('img'); im.src = meta.qr; im.alt = 'QR'; brand.appendChild(im); }
   var left = hdrSrc.firstElementChild; if (left) left.classList.add('lt');
   var mid = D.createElement('span'); mid.className = 'pgno'; hdrSrc.insertBefore(mid, brand);
+  /* ไม่มีโลโก้และชื่อเว็บไซต์ส่วนหัวเอกสาร (มีในหัวกระดาษทุกหน้าแล้ว) */
+  [].slice.call(content.querySelectorAll('.hd img,.hd .n1')).forEach(function (x) { x.remove(); });
+  [].slice.call(content.querySelectorAll('.hd > div')).forEach(function (x) { if (/^\s*THAI LAW LIBRARY\s*$/.test(x.textContent)) x.remove(); });
+  /* ลายเซ็นผู้พัฒนาเว็บไซต์: มุมซ้ายล่างของหน้าสุดท้าย */
+  if (meta.sign) { var sgw = D.createElement('div'); sgw.innerHTML = meta.sign; content.appendChild(sgw.firstChild); }
   [].slice.call(content.querySelectorAll('p')).forEach(function (p) { var ta = W.getComputedStyle(p).textAlign; if (ta === 'justify') justify(p); });
 
   var book = D.getElementById('pv22book'), pages = [];
@@ -10722,7 +10749,15 @@ function pv22Paginator() {
     book.appendChild(pg); pages.push(pg);
     return pg.querySelector('.pv-c');
   }
-  var cur = newPage(), stack = [];   // stack = กล่องที่ซ้อนอยู่ (ต้องสร้างซ้ำบนหน้าใหม่)
+  var cur = newPage(), stack = [];
+  (function fitHead() {   // ชื่อเรื่องในหัวกระดาษ: ย่อขนาดจนพอดี ถ้ายังยาวให้ขึ้น 2 บรรทัด (ไม่ตัดข้อความ)
+    var lt = pages[0].querySelector('.pv-h .lt'); if (!lt) return;
+    var fs = 13;
+    while (lt.scrollWidth > lt.clientWidth + 1 && fs > 10) { fs -= 0.5; lt.style.setProperty('font-size', fs + 'pt', 'important'); }
+    var st = 'font-size:' + fs + 'pt !important;' + (lt.scrollWidth > lt.clientWidth + 1 ? 'white-space:normal !important;' : '');
+    lt.style.cssText = st; var l2 = hdrSrc.querySelector('.lt'); if (l2) l2.style.cssText = st;
+  })();
+  /* stack = กล่องที่ซ้อนอยู่ (ต้องสร้างซ้ำบนหน้าใหม่) */
   var body = function () { return cur.parentNode; };
   var padV = function () { var cs = W.getComputedStyle(body()); return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); };
   var fits = function () { return cur.offsetHeight <= body().clientHeight - padV() + 0.5; };
@@ -10736,7 +10771,7 @@ function pv22Paginator() {
   }
   var BLOCK = /^(P|DIV|SECTION|ARTICLE|H1|H2|H3|H4|H5|UL|OL|LI|TABLE|TBODY|THEAD|TR|DL|DT|DD|FIGURE|BLOCKQUOTE|PRE|HR|FORM|HEADER|FOOTER|MAIN|ASIDE|NAV)$/;
   var hasBlockKids = function (el) { return [].slice.call(el.children).some(function (c) { return BLOCK.test(c.tagName); }); };
-  function forcedBreak(el) { return el.nodeType === 1 && (el.classList.contains('newp') || /always|page/.test(el.style.pageBreakBefore + ' ' + el.style.breakBefore) || el.classList.contains('last')); }
+  function forcedBreak(el) { return el.nodeType === 1 && (el.classList.contains('newp') || el.classList.contains('fin') || /always|page/.test(el.style.pageBreakBefore + ' ' + el.style.breakBefore) || el.classList.contains('last')); }
   function splitInline(el) {
     /* แบ่งย่อหน้ายาวข้ามหน้า: วางคำให้มากที่สุดที่พอดีกับหน้า ส่วนที่เหลือไปหน้าถัดไป */
     var toks = [];
@@ -10765,6 +10800,9 @@ function pv22Paginator() {
     var t = target(), cl = node.cloneNode(true);
     t.appendChild(cl);
     if (fits()) return;
+    if (node.classList && node.classList.contains('pv-sign')) {   // ลายเซ็น: ลดขนาดเล็กน้อยให้อยู่หน้าสุดท้ายเดียวกับเนื้อหา
+      cl.classList.add('sm'); if (fits()) return; cl.classList.add('xs'); if (fits()) return;
+    }
     t.removeChild(cl);
     var kids = [].slice.call(node.childNodes);
     if (hasBlockKids(node) && !/^(TABLE|TR|THEAD|TBODY|FIGURE)$/.test(node.tagName) && !node.classList.contains('keep')) {
@@ -10793,6 +10831,7 @@ function pv22Paginator() {
   /* ลบหน้าว่างท้ายเอกสาร แล้วใส่เลขหน้า */
   pages = pages.filter(function (pg) { var c = pg.querySelector('.pv-c'); if (c.textContent.trim() === '' && !c.querySelector('img,table')) { pg.remove(); return false; } return true; });
   pages.forEach(function (pg, i) { var s = pg.querySelector('.pgno'); if (s) s.textContent = (i + 1) + '/' + pages.length; });
+  var lastPg = pages[pages.length - 1]; if (lastPg && lastPg.querySelector('.pv-sign')) lastPg.classList.add('pv-last');
   D.documentElement.setAttribute('data-pages', pages.length);
   W.PV22DONE = pages.length;
   try { parent.postMessage({ pv22: 'done', pages: pages.length }, '*'); } catch (e) {}
@@ -10819,16 +10858,24 @@ function pv22Build(html, meta) {
       '.pv-page{width:184mm;height:268mm;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
       '.pv-page:last-child{page-break-after:auto;break-after:auto}' +
       '.pv-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:7pt 0 5pt}.pv-c{display:flow-root}' +
-      '.pv-h .rh,.pv-f .rf{display:grid !important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8pt;white-space:nowrap}' +
-      '.pv-h .rh{border-bottom:.75pt solid #000;padding:0 0 3pt;margin:0 0 12pt}.pv-f .rf{border-top:.75pt solid #000;padding:3pt 0 0;margin:12pt 0 0;grid-template-columns:minmax(0,1fr) auto}' +
-      '.pv-h .rh *,.pv-f .rf *{font-size:13pt !important;line-height:1.25 !important;white-space:nowrap;text-indent:0 !important}' +
-      '.pv-h .rh .lt,.pv-f .rf>span:first-child{overflow:hidden;text-overflow:ellipsis}.pv-f .rf>span:last-child{text-align:right}' +
+      '.pv-h .rh{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:4pt 0 4pt;margin:0 0 10pt}' +
+      '.pv-f .rf{display:flex !important;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12pt;border-top:.75pt solid #000;padding:5pt 0 0;margin:10pt 0 0}' +
+      '.pv-h .rh *,.pv-f .rf *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}' +
+      '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf>span{white-space:normal;overflow-wrap:anywhere}.pv-f .rf>span:last-child{margin-left:auto;text-align:right}' +
+      'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
+      '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:10cm;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
+      '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:3pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
+      '.pv-sign .sg-note{margin:6pt 0 0;font-size:13pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:left !important}.pv-sign .sg-note *{font-size:13pt !important;line-height:1.4 !important}' +
+      '.pv-sign.sm .sg-img{height:1.4cm}.pv-sign.sm .sg-name{padding-top:2pt}.pv-sign.sm .sg-box *{font-size:14pt !important}.pv-sign.sm .sg-note,.pv-sign.sm .sg-note *{font-size:12pt !important;line-height:1.3 !important}' +
+      '.pv-sign.xs .sg-img{height:1.15cm}.pv-sign.xs .sg-name{padding-top:2pt}.pv-sign.xs .sg-box *{font-size:13pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note,.pv-sign.xs .sg-note *{font-size:11pt !important;line-height:1.25 !important}.pv-sign.xs .sg-note{margin-top:3pt}' +
+      '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{margin-top:auto;padding-top:4pt}' +
       '.pv-h .pgno{text-align:center;font-weight:bold}.pv-h .brand{display:flex;align-items:center;justify-content:flex-end;gap:6pt;font-weight:bold}.pv-h .brand img{width:1.15cm;height:1.15cm;display:block}' +
       '.pv-cont{text-indent:0 !important;margin-top:0 !important;border-top:0 !important;padding-top:0 !important}p.pv-jl{text-align-last:justify !important}' +
       '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:calc(12.7mm + 4px) auto calc(25.4mm + 14px);outline:12.7mm solid #fff;box-shadow:0 0 0 12.7mm #fff,0 4px 18px 12.7mm rgba(0,0,0,.35);zoom:var(--z,1)}}' +
       '@media print{html,body{background:#fff}.pv-page{margin:0;box-shadow:none;outline:0;zoom:1 !important}}';
     var st = doc.createElement('style'); st.id = 'pv22css'; st.textContent = css; doc.head.appendChild(st);
-    var bodyHtml = doc.body.innerHTML;
+    [].slice.call(doc.querySelectorAll('style')).forEach(function (x) { x.textContent = x.textContent.replace(/@(top|bottom)-(left|center|right)\s*\{[^}]*\}/g, ''); });   // เลขหน้าแบบเดิมของเบราว์เซอร์ (ใช้เลขหน้าในหัวกระดาษแทน)
+    var bodyHtml = doc.body.innerHTML.replace(/ที่มา\s*:\s*ที่มา\s*:/g, 'ที่มา:');
     doc.body.innerHTML = '<div id="pv22src">' + bodyHtml + '</div><div id="pv22book"></div>';
     var sc = doc.createElement('script');
     sc.textContent = 'window.PV22META=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';window.pv22Go=' + pv22Paginator.toString() + ';' +
@@ -10840,6 +10887,21 @@ function pv22Build(html, meta) {
   });
 }
 
+/* ลายเซ็นผู้พัฒนาเว็บไซต์ (ภาพต้นฉบับ สีเดิม ปรับความคมชัด พื้นหลังโปร่งใส) — ฝังในเอกสารเป็น data URL */
+var SIGN23 = { p: null, url: '' };
+function sign23() {
+  if (SIGN23.p) return SIGN23.p;
+  SIGN23.p = fetch(DB_RAW + 'sign/signature.png').then(function (r) { if (!r.ok) throw new Error('sign'); return r.blob(); }).then(function (b) {
+    return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { SIGN23.url = fr.result; res(fr.result); }; fr.onerror = function () { res(''); }; fr.readAsDataURL(b); });
+  }).catch(function () { SIGN23.p = null; return ''; });
+  return SIGN23.p;
+}
+setTimeout(sign23, 5000);
+function sign23Html(img) {
+  return '<div class="pv-sign keep"><div class="sg-box">' + (img ? '<img class="sg-img" src="' + img + '" alt="ลายเซ็น">' : '<div style="height:1.5cm"></div>') +
+    '<div class="sg-line"></div><div class="sg-name">(นายบุญจันทร์ พรีพรม)</div><div class="sg-role">ผู้พัฒนาและผู้ดูแลเว็บไซต์คลังกฎหมาย (THAI LAW LIBRARY)</div></div>' +
+    '<p class="sg-note"><b>หมายเหตุ:</b> ลายเซ็นนี้เป็นลายเซ็นรับรองในฐานะผู้พัฒนาและผู้ดูแลเว็บไซต์ Thai Law Library เพื่อแสดงที่มาในการจัดทำและเผยแพร่เอกสารผ่านระบบเว็บไซต์เท่านั้น มิใช่ลายเซ็นของผู้พิพากษา เจ้าหน้าที่ศาล หรือผู้มีอำนาจรับรองเอกสารทางราชการ และไม่มีผลเป็นการรับรองความถูกต้อง แก้ไข เปลี่ยนแปลง เพิ่มเติม หรือตัดทอนเนื้อหาคำพิพากษาหรือคำวินิจฉัยของศาลแต่อย่างใด โดยให้ถือเอกสารต้นฉบับจากศาลหรือหน่วยงานเจ้าของข้อมูลเป็นหลัก</p></div>';
+}
 function pv22Close() { if (PV22.el) { PV22.el.remove(); PV22.el = null; document.documentElement.classList.remove('pv22-on'); } }
 function pv22IsIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function pv22Print() {
@@ -10876,8 +10938,8 @@ printHtml = function (html) {
   html = String(html || '');
   var el = pv22Open(); el.removeAttribute('data-pending');
   var title = ((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || 'เอกสาร').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s*—\s*คลังกฎหมาย\s*$/, '');
-  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '' };
-  return (typeof qr21 === 'function' ? qr21() : Promise.resolve('')).then(function (qr) { meta.qr = qr || ''; return pv22Build(html, meta); }).then(function (out) {
+  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '', sign: '' };
+  return Promise.all([typeof qr21 === 'function' ? qr21() : Promise.resolve(''), sign23()]).then(function (x) { meta.qr = x[0] || ''; meta.sign = sign23Html(x[1]); return pv22Build(html, meta); }).then(function (out) {
     if (PV22.el !== el) return;
     var fr = el.querySelector('iframe'), d = fr.contentWindow.document;
     d.open(); d.write(out); d.close();
@@ -10939,6 +11001,297 @@ function liveUiApply(ui, flags) {
   var base = applyModes;
   applyModes = function (m) { var r = base.apply(this, arguments); try { if (m && (m.ui || m.uiFlags || LIVE22.sig)) liveUiApply(m.ui, m.uiFlags); } catch (e) {} return r; };
 })();
+</script>
+<script>
+/* ==========================================================================
+   v23 — ช่องกรอกข้อความทั้งเว็บไซต์
+   1) แก้ข้อความเพิ่มขึ้นเอง/ซ้ำ/เด้งขณะพิมพ์ (โดยเฉพาะ iPhone/iPad/Android):
+      สาเหตุ — ระบบวาดหน้าใหม่ทั้งหน้า (ค้นหาแบบทันที หรืออัปเดตข้อมูลเบื้องหลัง) แล้วสร้างช่องกรอกใหม่แทนช่องที่กำลังพิมพ์
+      แป้นพิมพ์มือถือยังจำคำที่กำลังพิมพ์/คำแนะนำไว้ จึงใส่คำนั้นซ้ำลงในช่องใหม่
+      แก้ — ระหว่างพิมพ์ ช่องที่กำลังพิมพ์จะไม่ถูกแทนที่ (วาดส่วนอื่นของหน้ารอบ ๆ ช่องเดิม) และรอให้แป้นพิมพ์ประกอบคำเสร็จก่อน
+   2) ปุ่มกากบาท (×) ลบข้อความในทุกช่องกรอกข้อความ
+   ========================================================================== */
+var TYPE23 = { composing: false, pending: [] };
+document.addEventListener('compositionstart', function () { TYPE23.composing = true; }, true);
+document.addEventListener('compositionend', function () {
+  TYPE23.composing = false;
+  setTimeout(function () { var q = TYPE23.pending.splice(0); q.forEach(function (f) { try { f(); } catch (e) {} }); }, 60);
+}, true);
+function type23Field(root) {
+  var a = document.activeElement;
+  if (!a || !root || !root.contains(a) || !a.id) return null;
+  if (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|hidden|image)$/i.test(a.type))) return a;
+  return null;
+}
+/* วาดเนื้อหาใหม่ลงกล่องชั่วคราว แล้วสลับเข้าแทนของเดิม โดยคงช่องที่กำลังพิมพ์ (และกล่องที่ครอบช่องนั้น) ไว้ตำแหน่งเดิม */
+function morph23(live, field, renderInto) {
+  var fid = field.id, rid = live.id;
+  field.id = fid + '__live'; if (rid) live.id = rid + '__live';
+  var tmp = live.cloneNode(false); if (rid) tmp.id = rid; tmp.style.display = 'none';
+  live.parentNode.insertBefore(tmp, live.nextSibling);
+  try { renderInto(tmp); } finally { field.id = fid; if (rid) live.id = rid; }
+  tmp.style.display = '';
+  var nf = tmp.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(fid) : fid));
+  var chainOf = function (el, root) { var c = []; while (el && el !== root) { c.unshift(el); el = el.parentNode; } return el === root ? c : null; };
+  var leaf = (field.parentNode && field.parentNode.classList.contains('xc23-w')) ? field.parentNode : field;   // ช่องที่มีกรอบปุ่ม × ครอบอยู่
+  var oc = chainOf(leaf, live), nc = nf ? chainOf(nf, tmp) : null;
+  var ok = oc && nc && oc.length === nc.length && oc.every(function (n, i) { return i === oc.length - 1 || n.tagName === nc[i].tagName; });
+  if (!ok) {   // โครงสร้างหน้าเปลี่ยน (ไม่มีช่องเดิมแล้ว) → แทนที่ทั้งหมดตามปกติ
+    while (live.firstChild) live.removeChild(live.firstChild);
+    while (tmp.firstChild) live.appendChild(tmp.firstChild);
+    tmp.remove(); return;
+  }
+  var ON = ['onclick', 'oninput', 'onchange', 'onkeydown', 'onkeyup', 'onsubmit', 'onfocus', 'onblur', 'onscroll'];
+  var op = live, np = tmp;
+  for (var i = 0; i < oc.length; i++) {
+    var o = oc[i], n = nc[i];
+    [].slice.call(op.childNodes).forEach(function (x) { if (x !== o && !(x.classList && x.classList.contains('xc23'))) op.removeChild(x); });
+    var before = true;
+    [].slice.call(np.childNodes).forEach(function (x) { if (x === n) { before = false; return; } if (before) op.insertBefore(x, o); else op.appendChild(x); });
+    if (o !== leaf) {
+      [].slice.call(o.attributes).forEach(function (at) { if (!n.hasAttribute(at.name)) o.removeAttribute(at.name); });
+      [].slice.call(n.attributes).forEach(function (at) { if (at.name !== 'id' || true) o.setAttribute(at.name, at.value); });
+    } else {
+      ['placeholder', 'maxlength', 'class', 'inputmode', 'aria-label'].forEach(function (k) { if (n.hasAttribute(k)) o.setAttribute(k, n.getAttribute(k)); });
+    }
+    ON.forEach(function (k) { if (n[k]) o[k] = n[k]; });
+    op = o; np = n;
+  }
+  ON.forEach(function (k) { if (tmp[k]) live[k] = tmp[k]; });
+  tmp.remove();
+}
+(function () {
+  var baseRefresh = refreshCurrent;
+  refreshCurrent = function () {
+    var box = document.getElementById('view'), f = type23Field(box);
+    if (!f) return baseRefresh.apply(this, arguments);
+    if (TYPE23.composing) { if (TYPE23.pending.indexOf(refreshCurrent) < 0) TYPE23.pending.push(refreshCurrent); return; }
+    var self = this, args = arguments;
+    try { morph23(box, f, function () { baseRefresh.apply(self, args); }); } catch (e) { baseRefresh.apply(self, args); }
+  };
+  if (typeof ex19Render === 'function') {
+    var baseEx = ex19Render;
+    ex19Render = function (box) {
+      var f = type23Field(box);
+      if (!f) return baseEx.apply(this, arguments);
+      if (TYPE23.composing) { TYPE23.pending.push(function () { ex19Render(box); }); return; }
+      try { morph23(box, f, function (t) { baseEx(t); }); } catch (e) { baseEx(box); }
+    };
+  }
+})();
+
+/* ---------- ปุ่มกากบาท (×) ลบข้อความ: ทุกช่องกรอกข้อความ ---------- */
+var XC23_SKIP = /^(checkbox|radio|button|submit|reset|range|color|file|hidden|image|date|time|datetime-local|month|week)$/i;
+function xc23Attach(inp) {
+  if (!inp || inp.__xc || inp.readOnly || inp.disabled || inp.hasAttribute('data-noclear')) return;
+  if (inp.tagName === 'INPUT' && XC23_SKIP.test(inp.type || 'text')) return;
+  if (inp.tagName !== 'INPUT' && inp.tagName !== 'TEXTAREA') return;
+  if (inp.closest('.pv22,.no-xc,#otpBoxes')) return;
+  inp.__xc = 1;
+  var host = inp.parentNode;
+  if (!host.classList.contains('input')) {
+    var w = document.createElement('span'); w.className = 'xc23-w' + (inp.tagName === 'TEXTAREA' ? ' ta' : '');
+    var cs = getComputedStyle(inp); if (cs.display === 'block' || /100%/.test(inp.style.width) || inp.offsetWidth >= (host.clientWidth || 1) - 2) w.classList.add('blk');
+    host.insertBefore(w, inp); w.appendChild(inp); host = w;
+  }
+  host.classList.add('xc23-h');
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'xc23'; b.setAttribute('aria-label', 'ลบข้อความ'); b.tabIndex = -1; b.innerHTML = '&times;';
+  if (inp.nextSibling) host.insertBefore(b, inp.nextSibling); else host.appendChild(b);
+  var sync = function () { b.classList.toggle('on', !!inp.value); };
+  inp.addEventListener('input', sync); inp.addEventListener('change', sync); sync();
+  /* กดแล้วไม่ทำให้แป้นพิมพ์หุบ (pointerdown + preventDefault) และลบเฉพาะช่องนี้ */
+  b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  b.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    inp.value = ''; sync();
+    inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+    try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); }
+  });
+}
+function xc23Scan(root) { try { [].slice.call((root || document).querySelectorAll('input,textarea')).forEach(xc23Attach); } catch (e) {} }
+(function () {
+  var t = null;
+  var run = function () { t = null; xc23Scan(document); [].slice.call(document.querySelectorAll('.xc23-h')).forEach(function (h) { var i = h.querySelector('input,textarea'), b = h.querySelector('.xc23'); if (i && b) b.classList.toggle('on', !!i.value); }); };
+  try { new MutationObserver(function () { if (!t) t = setTimeout(run, 120); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  document.addEventListener('focusin', function (e) { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) xc23Attach(e.target); }, true);
+  setTimeout(run, 800);
+})();
+
+/* ---------- คำพิพากษาศาลฎีกา: ปีที่มีคำพิพากษา (ตามต้นฉบับ) และวันที่นำเข้าฐานข้อมูล (วันที่ระบบนำเข้าจริง) แยกจากกัน ---------- */
+var DKIMP = { iso: '2026-11-17' };   // ค่าตั้งต้น = วันที่นำเข้าชุดข้อมูลจริง (db/deka/manifest.json › imported)
+try { fetch(DB_RAW + 'deka/manifest.json').then(function (r) { return r.json(); }).then(function (m) { if (m && /^\d{4}-\d{2}-\d{2}$/.test(m.imported || '')) DKIMP.iso = m.imported; }).catch(function () {}); } catch (e) {}
+function dkImpText() {
+  var p = DKIMP.iso.split('-');
+  return 'นำเข้าฐานข้อมูลวันที่ ' + thd(String(+p[2])) + ' ' + TH_MONTHS[+p[1] - 1] + ' พ.ศ. ' + thd(String(+p[0] + 543));
+}
+(function () {
+  var baseInfo = dk20Info;
+  dk20Info = function (r, rel) {
+    var html = baseInfo.apply(this, arguments);
+    var yr = r && (r.year || String(r.caseNo || r.label || '').split('/').pop());
+    var row = '<div class="dk20-i"><span class="dk20-ic" aria-hidden="true">' + ic('calendar') + '</span><div class="grow"><div class="dk20-l">วันที่ของคำพิพากษาและการนำเข้าข้อมูล</div>' +
+      '<p><b>ปีที่มีคำพิพากษา:</b> พ.ศ. ' + esc(yr || '–') + ' <span class="small muted">(ข้อมูลต้นฉบับระบุเฉพาะปี ไม่ได้ระบุวันที่มีคำพิพากษา)</span><br><b>' + esc(dkImpText()) + '</b></p></div></div>';
+    return html.replace('</section>', row + '</section>');
+  };
+  var basePrint = dk20Print;
+  dk20Print = function (r, rel) {
+    var r2 = Object.assign({}, r);
+    r2.remark = [r.remark, 'ปีที่มีคำพิพากษา พ.ศ. ' + (r.year || '–') + ' (ต้นฉบับไม่ได้ระบุวันที่) · ' + dkImpText()].filter(Boolean).join(' · ');
+    return basePrint(r2, rel);
+  };
+})();
+/* วันที่นำเข้าฐานข้อมูลในทุกรายการคำพิพากษา */
+(function () {
+  var t = null;
+  var deco = function () { t = null; [].slice.call(document.querySelectorAll('.law-item[data-dk]:not([data-imp])')).forEach(function (b) { b.setAttribute('data-imp', '1'); var g = b.querySelector('.grow') || b; g.insertAdjacentHTML('beforeend', '<span class="dk-imp">' + esc(dkImpText()) + '</span>'); }); };
+  try { new MutationObserver(function () { if (!t) t = setTimeout(deco, 150); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+})();
+
+/* ---------- คงสถานะการเข้าสู่ระบบเมื่อเปิดผ่าน thailawlibrary.vercel.app (iPhone/iPad/Safari) ----------
+   สาเหตุที่ต้องเข้าสู่ระบบใหม่: เว็บไซต์ทำงานในกรอบของโดเมน Google ภายในหน้า Vercel เบราว์เซอร์ (โดยเฉพาะ Safari)
+   ถือว่าที่เก็บข้อมูลในกรอบนั้นเป็นของบุคคลที่สาม จึงแยกเก็บ/ล้างข้อมูลการเข้าสู่ระบบ
+   แก้: เก็บโทเค็นการเข้าสู่ระบบไว้ที่หน้า Vercel ด้วย (เฉพาะเมื่อเลือก “จดจำการเข้าสู่ระบบ”) และส่งกลับมาให้เมื่อเปิดเว็บไซต์ครั้งถัดไป
+   - ส่งเฉพาะไปยัง https://thailawlibrary.vercel.app · ไม่เก็บรหัสผ่าน · กด “ออกจากระบบ” แล้วลบทันที */
+var PSESS = { origin: 'https://thailawlibrary.vercel.app', inFrame: false };
+try { PSESS.inFrame = window.top !== window; } catch (e) { PSESS.inFrame = true; }
+function psessPost(msg) { if (!PSESS.inFrame) return; try { window.top.postMessage(msg, PSESS.origin); } catch (e) {} }
+window.PSESS_WAIT = (!S.token && PSESS.inFrame) ? new Promise(function (res) {
+  var done = false, fin = function () { if (done) return; done = true; window.removeEventListener('message', on); res(); };
+  var on = function (e) {
+    if (e.origin !== PSESS.origin || !e.data || e.data.tll !== 'sess') return;
+    var d = e.data;
+    if (d.token && d.member && typeof d.token === 'string' && d.token.length < 400) { S.token = d.token; S.member = d.member; store.set('token', d.token); store.set('member', d.member); store.del('tempSession'); }
+    fin();
+  };
+  window.addEventListener('message', on);
+  psessPost({ tll: 'sess-get' });
+  setTimeout(fin, 900);
+}) : null;
+(function () {
+  var baseSet = store.set, baseDel = store.del;
+  var sync = function () {
+    setTimeout(function () {
+      var tok = store.get('token', ''), mem = store.get('member', null), temp = store.get('tempSession', false);
+      if (tok && mem && !temp) psessPost({ tll: 'sess-set', token: tok, member: mem });
+      else psessPost({ tll: 'sess-del' });
+    }, 0);
+  };
+  store.set = function (k, v) { var r = baseSet.apply(this, arguments); if (k === 'token' || k === 'tempSession') sync(); return r; };
+  store.del = function (k) { var r = baseDel.apply(this, arguments); if (k === 'token' || k === 'tempSession') sync(); return r; };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v23 — คำพิพากษาศาลฝรั่งเศส (Cour de cassation) แยกปุ่มจากคำพิพากษาศาลฎีกาไทย
+   - รายการล่าสุดก่อน · เลือกดูตามปี · ค้นหาเลขคดี/ข้อความ (เมื่อดัชนีของแหล่งข้อมูลพร้อม)
+   - อ่านฉบับเต็มตามต้นฉบับภาษาฝรั่งเศส · ชื่อเรื่องใช้หัวเรื่องทางการของศาล (themes) ตามต้นฉบับ
+   - พิมพ์ PDF รูปแบบมาตรฐานเดียวกับคำพิพากษาศาลฎีกาไทย (หัว/ท้ายกระดาษ เลขหน้า ลายเซ็นผู้พัฒนาเว็บไซต์)
+   ========================================================================== */
+var FR23C = { cache: {} };
+var FR_SOL = { 'Cassation': 'เพิกถอนคำพิพากษา', 'Cassation partielle': 'เพิกถอนคำพิพากษาบางส่วน', 'Rejet': 'ยกฎีกา', 'Annulation': 'เพิกถอน', 'Irrecevabilité': 'ไม่รับวินิจฉัย',
+  'Non-lieu à statuer': 'ไม่มีประเด็นต้องวินิจฉัย', 'Désistement': 'ถอนฎีกา', 'Déchéance': 'สิทธิฎีกาสิ้นไป', 'Renvoi': 'ส่งเรื่องกลับ', 'Qpc incidente - Renvoi au Conseil constitutionnel': 'ส่งประเด็นรัฐธรรมนูญไปยัง Conseil constitutionnel',
+  'Qpc incidente - Non-lieu à renvoi au Conseil constitutionnel': 'ไม่ส่งประเด็นรัฐธรรมนูญไปยัง Conseil constitutionnel' };
+var FR_MON = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function frDate(iso) {
+  var p = String(iso || '').split('-'); if (p.length < 3) return iso || '–';
+  return (+p[2]) + ' ' + TH_MONTHS[+p[1] - 1] + ' พ.ศ. ' + (+p[0] + 543) + ' (' + (+p[2]) + ' ' + FR_MON[+p[1] - 1] + ' ' + p[0] + ')';
+}
+function frImp(iso) { var p = String(iso || '2026-12-01').split('-'); return 'นำเข้าฐานข้อมูลวันที่ ' + thd(String(+p[2])) + ' ' + TH_MONTHS[+p[1] - 1] + ' พ.ศ. ' + thd(String(+p[0] + 543)); }
+function frSol(s) { return s ? esc(s) + (FR_SOL[s] ? ' <span class="muted">(' + FR_SOL[s] + ')</span>' : '') : '–'; }
+function frType(t) { return !t || t === 'Autre' ? 'Décision' : t; }
+function frTitle(x) { return (x.themes && x.themes.length) ? x.themes.join(' · ') : (frType(x.type) + ' n° ' + (x.number || '–')); }
+function frSwitch(on) {
+  return '<div class="seg cty23" role="tablist" aria-label="เลือกประเทศ"><button data-cty="th" class="' + (on === 'th' ? 'on' : '') + '">' + ic('gavel') + ' คำพิพากษาศาลฎีกาไทย</button><button data-cty="fr" class="' + (on === 'fr' ? 'on' : '') + '">' + ic('globe') + ' คำพิพากษาศาลฝรั่งเศส</button></div>';
+}
+(function () {
+  var base = VIEWS.deka;
+  VIEWS.deka = function (el, opt) {
+    var c = (S.ui.dkc || 'th');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cty]'); if (!b) return;
+      S.ui.dkc = b.getAttribute('data-cty'); store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    if (c === 'fr') return frView(el);
+    base.apply(this, arguments);
+    var head = el.querySelector('.view-head');
+    if (head) head.insertAdjacentHTML('afterend', frSwitch('th'));
+  };
+})();
+function frView(el) {
+  var st = S.ui.fr = S.ui.fr || { page: 0, year: '', q: '', open: null };
+  if (st.open !== null && st.open !== undefined) return frReader(el, st);
+  var years = []; for (var y = 2025; y >= 1860; y--) years.push(y);
+  el.innerHTML = '<div class="view-head"><div><h1>คำพิพากษาศาลฝรั่งเศส</h1><p class="sub">Cour de cassation · ข้อมูลเปิดของศาล (Judilibre, Licence Ouverte 2.0) · ข้อความตามต้นฉบับภาษาฝรั่งเศส</p></div></div>' +
+    frSwitch('fr') +
+    '<section class="panel fr23"><div class="row wrapr" style="gap:8px"><div class="input grow" style="min-width:220px">' + ic('search') + '<input id="frQ" placeholder="เลขคดี เช่น 23-19.154 หรือคำค้นภาษาฝรั่งเศส" value="' + esc(st.q || '') + '"></div>' +
+    '<button class="btn k" id="frGo">' + ic('search') + ' ค้นหา</button>' +
+    '<div class="input" style="min-width:150px"><select id="frY" aria-label="เลือกปี"><option value="">รายการล่าสุด</option>' + years.map(function (y) { return '<option value="' + y + '"' + (String(st.year) === String(y) ? ' selected' : '') + '>ปี ค.ศ. ' + y + ' (พ.ศ. ' + (y + 543) + ')</option>'; }).join('') + '</select></div></div>' +
+    '<p class="small muted" id="frInfo" style="margin:8px 0 0"></p></section><div id="frList" class="col"><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการคำพิพากษา…</div></div></div><div id="frPager" class="row" style="justify-content:space-between;margin-top:10px"></div>';
+  var list = $('#frList', el), info = $('#frInfo', el), pager = $('#frPager', el);
+  var load = function () {
+    list.innerHTML = '<div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการคำพิพากษา…</div></div>'; pager.innerHTML = '';
+    api('frList', { page: st.page, year: st.year, q: st.q }, { timeout: 90000 }).then(function (r) {
+      info.innerHTML = 'ในฐานข้อมูล ' + fmtN(r.total) + ' ฉบับ · ' + esc(frImp(r.imported)) + (st.q && r.found !== undefined ? ' · ผลการค้นหา ' + fmtN(r.found) + ' ฉบับ' : '') + (r.year ? ' · ตั้งแต่ปี ค.ศ. ' + r.year : (!st.q ? ' · เรียงจากล่าสุด' : ''));
+      if (r.searchPending) { list.innerHTML = '<div class="panel flat"><p>' + esc(r.msg) + '</p></div>'; return; }
+      if (!r.items.length) { list.innerHTML = '<div class="panel flat"><p class="small muted">ไม่พบคำพิพากษา</p></div>'; return; }
+      list.innerHTML = r.items.map(function (x) {
+        return '<button class="law-item fr-item" data-fr="' + x.row + '"><span class="li-ic">' + ic('gavel') + '</span><span class="grow"><span class="li-t">' + esc(frTitle(x)) + '</span><br>' +
+          '<span class="li-s">' + esc(frType(x.type) + ' · Pourvoi n° ' + (x.number || '–') + ' · ' + (x.chamber || '')) + '</span><br><span class="li-s">' + esc(frDate(x.date)) + ' · ' + frSol(x.solution) + '</span>' +
+          '<span class="dk-imp">' + esc(frImp(r.imported)) + '</span></span>' + ic('chevR') + '</button>';
+      }).join('');
+      pager.innerHTML = (st.page > 0 ? '<button class="btn" id="frPrev">' + ic('arrowL') + ' ก่อนหน้า</button>' : '<span></span>') + '<span class="small muted">หน้า ' + (st.page + 1) + '</span>' + (r.items.length >= 20 ? '<button class="btn" id="frNext">ถัดไป ' + ic('chevR') + '</button>' : '<span></span>');
+    }).catch(function (e) { list.innerHTML = '<div class="panel flat"><p>' + esc((e && e.msg) || 'โหลดรายการไม่สำเร็จ') + '</p><button class="btn" id="frRetry">ลองอีกครั้ง</button></div>'; });
+  };
+  el.onclick = function (e) {
+    var t = e.target.closest('[data-fr],#frGo,#frPrev,#frNext,#frRetry'); if (!t) return;
+    if (t.hasAttribute('data-fr')) { st.open = +t.getAttribute('data-fr'); store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    if (t.id === 'frGo') { st.q = $('#frQ', el).value.trim(); st.page = 0; }
+    else if (t.id === 'frPrev') st.page = Math.max(0, st.page - 1);
+    else if (t.id === 'frNext') st.page++;
+    store.set('ui', S.ui); load(); if (t.id !== 'frGo') window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  $('#frQ', el).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#frGo', el).click(); } });
+  $('#frQ', el).addEventListener('input', function () { if (!this.value && st.q) { st.q = ''; st.page = 0; store.set('ui', S.ui); load(); } });
+  $('#frY', el).onchange = function () { st.year = this.value; st.page = 0; st.q = ''; $('#frQ', el).value = ''; store.set('ui', S.ui); load(); };
+  load();
+}
+function frReader(el, st) {
+  el.innerHTML = '<div class="view-head"><div><button class="btn sm ghost" id="frBack">' + ic('arrowL') + ' ย้อนกลับ</button><h1>คำพิพากษาศาลฝรั่งเศส</h1></div></div>' +
+    '<article class="panel fr23-doc" id="frDoc"><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดคำพิพากษาฉบับเต็ม…</div></div></article>';
+  $('#frBack', el).onclick = function () { st.open = null; store.set('ui', S.ui); refreshCurrent(); };
+  var box = $('#frDoc', el), row = st.open;
+  var p = FR23C.cache[row] ? Promise.resolve(FR23C.cache[row]) : api('frGet', { row: row }, { timeout: 60000 }).then(function (r) { FR23C.cache[row] = r; return r; });
+  p.then(function (r) {
+    var kv = function (k, v) { return '<tr><th>' + esc(k) + '</th><td>' + v + '</td></tr>'; };
+    var paras = String(r.text || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    box.innerHTML = '<div class="ex19-h"><button class="btn sm k" id="frPrint">' + ic('download') + ' พิมพ์ PDF</button><span class="st-badge">' + ic('gavel') + ' ' + esc(r.jurisdiction) + '</span><h2>' + esc(frTitle(r)) + '</h2></div>' +
+      '<table class="kv fr23-kv">' + kv('ศาล (Juridiction)', esc(r.jurisdiction) + (r.chamber ? ' · ' + esc(r.chamber) : '')) + kv('ประเภท', esc(frType(r.type)) + (r.formation ? ' · ' + esc(r.formation) : '')) + kv('เลขคดี (Pourvoi n°)', esc(r.number || '–')) +
+      (r.ecli ? kv('ECLI', esc(r.ecli)) : '') + kv('วันที่มีคำพิพากษา', esc(frDate(r.date))) + kv('ผลคำพิพากษา (Solution)', frSol(r.solution)) + (r.publication && r.publication.length ? kv('การเผยแพร่', esc(r.publication.join(' · '))) : '') +
+      (r.contested ? kv('คำพิพากษาที่ถูกฎีกา', esc(r.contested)) : '') + kv('วันที่นำเข้าฐานข้อมูล', esc(frImp(r.imported))) + '</table>' +
+      (r.summary ? '<h3>สรุปย่อตามต้นฉบับ (Sommaire)</h3><p class="fr-sum">' + esc(r.summary) + '</p>' : '') +
+      (r.visa && r.visa.length ? '<h3>บทบัญญัติที่อ้าง (Visa)</h3><ul>' + r.visa.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul>' : '') +
+      '<h3>ข้อความคำพิพากษาฉบับเต็ม (ภาษาฝรั่งเศส ตามต้นฉบับ)</h3><div class="fr-text" lang="fr">' + paras.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
+      '<p class="tiny muted">ที่มา: <a href="' + esc(r.source) + '" target="_blank" rel="noopener">' + esc(r.source) + '</a> · ข้อมูลเปิด Judilibre ของ Cour de cassation (Licence Ouverte 2.0) · ข้อความไม่ได้แก้ไขหรือตัดทอน</p>';
+    $('#frPrint', box).onclick = function () { pv22Open(); frPrint(r); };
+  }).catch(function (e) { box.innerHTML = '<p>' + esc((e && e.msg) || 'โหลดคำพิพากษาไม่สำเร็จ') + '</p>'; });
+}
+function frPrint(r) {
+  var paras = String(r.text || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var kv = function (k, v) { return '<tr><th>' + esc(k) + '</th><td>' + (v ? esc(v) : '–') + '</td></tr>'; };
+  return printDoc21({
+    title: 'Cour de cassation n° ' + (r.number || ''), hdrLeft: 'Cour de cassation · Pourvoi n° ' + (r.number || '–'), footLeft: 'คลังกฎหมาย · ที่มา: Cour de cassation (Judilibre)',
+    srcNote: 'ข้อความคำพิพากษาเป็นไปตามต้นฉบับของ Cour de cassation ที่เผยแพร่เป็นข้อมูลเปิด (Judilibre, Licence Ouverte 2.0) ' + frImp(r.imported),
+    body: '<div class="ti">' + esc(frType(r.type) + ' de la ' + (r.jurisdiction || 'Cour de cassation')) + '</div>' +
+      '<p class="ni"><b>' + esc(frTitle(r)) + '</b></p>' +
+      '<p class="ni">' + esc((r.chamber || '') + ' · Pourvoi n° ' + (r.number || '–') + ' · ' + frDate(r.date) + ' · ' + (r.solution || '')) + '</p>' +
+      (r.summary ? '<h3>Sommaire (สรุปย่อตามต้นฉบับ)</h3>' + paras21(r.summary) + '<div class="sep"></div>' : '') +
+      paras.map(function (x) { return '<p class="pa" lang="fr">' + esc(x) + '</p>'; }).join(''),
+    extra: '<h2>ข้อมูลประกอบคำพิพากษา</h2><table class="kv">' + kv('ศาล', (r.jurisdiction || '') + (r.chamber ? ' · ' + r.chamber : '')) + kv('เลขคดี', r.number) + kv('ECLI', r.ecli) +
+      kv('วันที่มีคำพิพากษา', frDate(r.date)) + kv('ผลคำพิพากษา', (r.solution || '') + (FR_SOL[r.solution] ? ' (' + FR_SOL[r.solution] + ')' : '')) + kv('บทบัญญัติที่อ้าง', (r.visa || []).join(' · ')) +
+      kv('คำพิพากษาที่ถูกฎีกา', r.contested) + kv('วันที่นำเข้าฐานข้อมูล', frImp(r.imported)) + kv('แหล่งข้อมูลต้นฉบับ', r.source) + '</table>'
+  });
+}
 </script>
 <script>
 /* ==========================================================================
@@ -11029,7 +11382,8 @@ onLoggedIn = function (r, remember) { _origOnLoggedIn(r, remember); startHeartbe
 
 /* v10: ใช้หน้าปิดปรับปรุงฉบับใหม่ (มีรายละเอียด + กลับมาใช้งานเองอัตโนมัติ) */
 if (typeof showMaintenance10 === 'function') showMaintenance = showMaintenance10;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+function bootStart() { if (window.PSESS_WAIT) window.PSESS_WAIT.then(boot, boot); else boot(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootStart); else bootStart();
 </script>
 </body>
 </html>
