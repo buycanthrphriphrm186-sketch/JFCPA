@@ -37,6 +37,14 @@ function pv22Paginator() {
       tn.parentNode.replaceChild(f, tn);
     });
   }
+  var meta0 = W.PV22META || {};
+  if (meta0.mode === 'raw') {   // แบบฟอร์มที่จัดหน้าแล้ว (กรอกข้อความลงบน PDF ต้นฉบับ) — พิมพ์ตามหน้าเดิมทุกประการ
+    var srcR = D.getElementById('pv22src'), bookR = D.getElementById('pv22book');
+    [].slice.call(srcR.querySelectorAll('.pv-page')).forEach(function (pg) { bookR.appendChild(pg); }); srcR.remove();
+    var nR = bookR.querySelectorAll('.pv-page').length; D.documentElement.setAttribute('data-pages', nR); W.PV22DONE = nR;
+    try { parent.postMessage({ pv22: 'done', pages: nR }, '*'); } catch (e) {}
+    return;
+  }
   var src = D.getElementById('pv22src');
   var hdrSrc = src.querySelector('.rh'), ftrSrc = src.querySelector('.rf');
   var content;
@@ -45,7 +53,8 @@ function pv22Paginator() {
   if (hdrSrc) hdrSrc = hdrSrc.cloneNode(true);
   if (ftrSrc) ftrSrc = ftrSrc.cloneNode(true);
   var meta = W.PV22META || {};
-  if (hdrSrc && !hdrSrc.querySelector('.brand')) hdrSrc = null;   // หัวกระดาษแบบเดิม → ใช้หัวกระดาษมาตรฐาน
+  if (meta.mode === 'plain') { hdrSrc = D.createElement('div'); hdrSrc.className = 'rh pv-none'; ftrSrc = D.createElement('div'); ftrSrc.className = 'rf pv-none'; }
+  else if (hdrSrc && !hdrSrc.querySelector('.brand')) hdrSrc = null;   // หัวกระดาษแบบเดิม → ใช้หัวกระดาษมาตรฐาน
   if (!hdrSrc) { hdrSrc = D.createElement('div'); hdrSrc.className = 'rh'; hdrSrc.innerHTML = '<span></span><span class="brand">คลังกฎหมาย</span>'; hdrSrc.firstChild.textContent = meta.title || D.title || 'คลังกฎหมาย'; }
   if (!ftrSrc) { ftrSrc = D.createElement('div'); ftrSrc.className = 'rf'; ftrSrc.innerHTML = '<span>คลังกฎหมาย · thailawlibrary.vercel.app</span><span></span>'; ftrSrc.lastChild.textContent = 'พิมพ์เมื่อ ' + (meta.stamp || ''); }
   (function () {   // ท้ายกระดาษ: บรรทัดแรก = แหล่งที่มา · บรรทัดที่สอง = ที่อยู่เว็บไซต์แหล่งข้อมูล (ซ้าย) และวันเวลาที่พิมพ์ (ขวา) · ไม่ตัดข้อความ
@@ -59,7 +68,7 @@ function pv22Paginator() {
   var brand = hdrSrc.querySelector('.brand') || hdrSrc.lastElementChild;
   if (meta.qr && brand && !brand.querySelector('img')) { var im = D.createElement('img'); im.src = meta.qr; im.alt = 'QR'; brand.appendChild(im); }
   var left = hdrSrc.firstElementChild; if (left) left.classList.add('lt');
-  var mid = D.createElement('span'); mid.className = 'pgno'; hdrSrc.insertBefore(mid, brand);
+  var mid = D.createElement('span'); mid.className = 'pgno'; if (brand) hdrSrc.insertBefore(mid, brand); else hdrSrc.appendChild(mid);
   /* ไม่มีโลโก้และชื่อเว็บไซต์ส่วนหัวเอกสาร (มีในหัวกระดาษทุกหน้าแล้ว) */
   [].slice.call(content.querySelectorAll('.hd img,.hd .n1')).forEach(function (x) { x.remove(); });
   [].slice.call(content.querySelectorAll('.hd > div')).forEach(function (x) { if (/^\s*THAI LAW LIBRARY\s*$/.test(x.textContent)) x.remove(); });
@@ -191,6 +200,7 @@ function pv22Build(html, meta) {
       '.pv-h .rh *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}.pv-f .rf,.pv-f .rf *{font-size:12pt !important;line-height:1.45 !important;text-indent:0 !important}' +
       '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf span{white-space:normal;overflow-wrap:anywhere;text-align:justify;text-align-last:left}.pv-f .rf .r2>span:last-child{margin-left:auto;text-align:right;text-align-last:right;white-space:nowrap}.pv-f .rf>span{display:block}' +
       'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
+      '.pv-none{display:none !important}.pv-page.raw{padding:0;height:auto}.pv-page.raw .fz{position:relative;width:100%}.pv-page.raw .fz img{display:block;width:100%;height:auto}.pv-page.raw .tb{position:absolute;white-space:pre-wrap;line-height:1.25;color:#000;font-family:"TH Sarabun New",sans-serif}' +
       '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:fit-content;min-width:9cm;max-width:100%;margin:0 auto;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
       '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:7pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
       '.pv-sign .sg-note{margin:22pt 0 0;padding-top:4pt;font-size:12pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:justify !important;text-align-last:left !important}.pv-sign .sg-note *{font-size:12pt !important;line-height:1.4 !important}' +
@@ -266,8 +276,9 @@ printHtml = function (html) {
   html = String(html || '');
   var el = pv22Open(); el.removeAttribute('data-pending');
   var title = ((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || 'เอกสาร').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s*—\s*คลังกฎหมาย\s*$/, '');
-  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '', sign: '' };
-  return Promise.all([typeof qr21 === 'function' ? qr21() : Promise.resolve(''), sign23()]).then(function (x) { meta.qr = x[0] || ''; meta.sign = sign23Html(x[1]); return pv22Build(html, meta); }).then(function (out) {
+  var mode = ((html.match(/<meta name="pv22mode" content="(raw|plain)"/) || [])[1]) || '';
+  var meta = { title: title, stamp: printStamp().replace(/^วันที่ /, ''), qr: '', sign: '', mode: mode };
+  return Promise.all([typeof qr21 === 'function' ? qr21() : Promise.resolve(''), sign23()]).then(function (x) { meta.qr = x[0] || ''; meta.sign = mode ? '' : sign23Html(x[1]); return pv22Build(html, meta); }).then(function (out) {
     if (PV22.el !== el) return;
     var fr = el.querySelector('iframe'), d = fr.contentWindow.document;
     d.open(); d.write(out); d.close();
