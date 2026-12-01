@@ -11017,9 +11017,12 @@ document.addEventListener('compositionend', function () {
   TYPE23.composing = false;
   setTimeout(function () { var q = TYPE23.pending.splice(0); q.forEach(function (f) { try { f(); } catch (e) {} }); }, 60);
 }, true);
+TYPE23.lastKey = 0;
+document.addEventListener('input', function (e) { if (e.isTrusted && e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) TYPE23.lastKey = Date.now(); }, true);
 function type23Field(root) {
   var a = document.activeElement;
   if (!a || !root || !root.contains(a) || !a.id) return null;
+  if (Date.now() - TYPE23.lastKey > 2000) return null;   // ใช้เฉพาะช่วงที่กำลังพิมพ์จริง
   if (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|hidden|image)$/i.test(a.type))) return a;
   return null;
 }
@@ -11072,7 +11075,8 @@ function morph23(live, field, renderInto) {
   if (typeof ex19Render === 'function') {
     var baseEx = ex19Render;
     ex19Render = function (box) {
-      var f = type23Field(box);
+      var ex = S.ui.content && S.ui.content.ex19;
+      var f = ex && ex.sec ? null : type23Field(box);   // เปิดคำอธิบายรายมาตรา (โหลดเบื้องหลัง) → วาดตามปกติ
       if (!f) return baseEx.apply(this, arguments);
       if (TYPE23.composing) { TYPE23.pending.push(function () { ex19Render(box); }); return; }
       try { morph23(box, f, function (t) { baseEx(t); }); } catch (e) { baseEx(box); }
