@@ -8,7 +8,7 @@
    3) แสดงวงกลมหมุนทุกครั้งที่รอข้อมูลจากระบบ (ไม่ปล่อยหน้าว่าง) · เครื่องเล่นเสียงแสดงวงกลมหมุนระหว่างเตรียมเสียง
    4) ปุ่ม “เข้าสู่ระบบด้วย Google” แสดงในหน้าเข้าสู่ระบบเสมอ
    ========================================================================== */
-var SITE21 = 'https://thailawlibrary.vercel.app';
+var SITE21 = 'https://thailawlibrary.vercel.app'; var QRURL21 = 'https://thailawlibrary.vercel.app/welcome';
 
 /* ---------- ข้อความชิดซ้าย–ขวาพอดี: แบ่งคำภาษาไทยแล้วแทรกจุดยืดที่มองไม่เห็นระหว่างคำ (ไม่ตัดคำ ไม่มีเครื่องหมาย -) ---------- */
 function just21(t) {
@@ -31,7 +31,7 @@ function paras21(t) { return String(t || '').split(/\n+/).map(function (s) { ret
 var QR21 = null;
 function qr21() {
   if (QR21) return Promise.resolve(QR21);
-  return loadQrLib().then(function () { var q = qrcode(0, 'M'); q.addData(SITE21); q.make(); QR21 = q.createDataURL(4, 0); return QR21; }).catch(function () { return ''; });
+  return loadQrLib().then(function () { var q = qrcode(0, 'M'); q.addData(QRURL21); q.make(); QR21 = q.createDataURL(4, 0); return QR21; }).catch(function () { return ''; });
 }
 
 /* ---------- แม่แบบเอกสารพิมพ์ (คำพิพากษา / คำอธิบายกฎหมาย) ---------- */

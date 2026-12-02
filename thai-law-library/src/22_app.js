@@ -546,7 +546,7 @@ VIEWS.content = function (el) {
       box.innerHTML = '<div class="panel"><div class="empty"><div class="eic">' + ic('layers') + '</div><h3>กรุณาเลือกหมวดกฎหมาย</h3><p>เลือกหมวดกฎหมายจากปุ่มด้านบนก่อน ได้แก่ รัฐธรรมนูญ พระราชบัญญัติประกอบรัฐธรรมนูญ พระราชบัญญัติ/พระราชกำหนด ปร./ปว./คปค./คสช. หรือประมวลกฎหมาย จากนั้นพิมพ์ชื่อกฎหมายที่ต้องการในช่องค้นหา ระบบจะแสดงรายชื่อกฎหมายให้เลือก</p></div></div>';
       return;
     }
-    box.innerHTML = '<div class="input">' + ic('search') + '<input id="ctQ" placeholder="พิมพ์ชื่อกฎหมายหรือคำย่อในหมวด ' + esc(st.cat) + '" value="' + esc(st.q) + '">' + (st.q ? '<button class="icon-btn" id="ctClear" aria-label="ล้าง" style="width:38px;height:38px">' + ic('x') + '</button>' : '') + '</div><div id="ctRes" style="margin-top:14px"></div>';
+    box.innerHTML = '<div class="input">' + ic('search') + '<input id="ctQ" placeholder="พิมพ์ชื่อกฎหมายหรือคำย่อในหมวด ' + esc(st.cat) + '" value="' + esc(st.q) + '"></div><div id="ctRes" style="margin-top:14px"></div>';
     var inp = $('#ctQ', box);
     attachSuggest(inp, { cat: function () { return st.cat; } });
     inp.addEventListener('input', debounce(function () { st.q = inp.value; st.law = ''; store.set('ui', S.ui); results(); }, 160));

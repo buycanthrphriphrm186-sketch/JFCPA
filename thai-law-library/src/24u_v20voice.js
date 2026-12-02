@@ -54,7 +54,7 @@ function v20WebAt(i) {
     }
     V20.pos.i = k;
     var u = new SpeechSynthesisUtterance(pieces[k].t), v = v20Voice(g);
-    u.lang = 'th-TH'; if (v) u.voice = v; u.rate = 0.95;
+    u.lang = 'th-TH'; if (v) u.voice = v; u.rate = Math.min(2, 0.95 * (typeof V25V !== 'undefined' ? V25V.rate : 1));
     u.pitch = g === 'm' && !(v && /niwat|pattara|male|ชาย/i.test(v.name)) ? 0.8 : 1;
     var fired = false, next = function () { if (fired) return; fired = true; setTimeout(function () { speak(k + 1); }, pieces[k].gap); };
     u.onend = next;

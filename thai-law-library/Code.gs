@@ -6869,3 +6869,119 @@ function installImportCheck24() {
   importCheck24();
   Logger.log('ติดตั้งการตรวจคำพิพากษาใหม่ทุกวันเวลา 03:00 แล้ว (ผลอยู่ในชีต ImportLog)');
 }
+/* =========================================================================
+ *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0) — ให้เว็บไซต์ทุกหน้า (Apps Script / Vercel) ใช้โค้ดล่าสุดตรงกันเสมอ
+ *  - CONFIG.BUILD (เลข build ต่อท้ายไฟล์) ส่งไปกับ ping/pulse ทุก 2–5 วินาที → หน้าเว็บที่เปิดอยู่โหลดใหม่เองเมื่อมีโค้ดใหม่
+ *  - ?api=version บอกเวอร์ชัน เลข build และแหล่งที่ตัวโหลดใช้ (ตรวจได้ว่าเว็บไซต์ใช้โค้ดล่าสุดหรือไม่)
+ * ========================================================================= */
+CONFIG.VERSION = '25.0.0';
+var liveModesV24_ = liveModes_;
+liveModes_ = function (cfg) {
+  var m = liveModesV24_(cfg);
+  try { m.build = CONFIG.BUILD || ''; } catch (e) {}
+  return m;
+};
+function tllInfo25_() {
+  var o = { v: CONFIG.VERSION, build: CONFIG.BUILD || '', loader: null, lastError: '' };
+  try { if (typeof TLL_INFO !== 'undefined') o.loader = TLL_INFO; } catch (e) {}
+  try { o.lastError = PropertiesService.getScriptProperties().getProperty('TLL_LAST_ERR') || ''; } catch (e) {}
+  return o;
+}
+var apiHttpV24_ = apiHttp_;
+apiHttp_ = function (p) {
+  if (String(p.api || '') === 'version') {
+    var u = ''; try { u = ScriptApp.getService().getUrl(); } catch (e) {}
+    var o = tllInfo25_(); o.ok = true; o.label = CONFIG.VERSION_LABEL || CONFIG.VERSION; o.url = u;
+    return jsonOut_(o);
+  }
+  return apiHttpV24_(p);
+};
+/* =========================================================================
+ *  v25 — เสียงอ่านกฎหมายด้วย Gemini (Google AI Studio) · เสียงผู้ชายวัยหนุ่มเท่านั้น
+ *  ตั้งค่าใน Script Properties:
+ *    GEMINI_API_KEY   (จำเป็น — คีย์ชื่อ “Gemini API Key” จาก aistudio.google.com/api-keys)
+ *    GEMINI_TTS_VOICE (ไม่บังคับ ค่าเริ่มต้น Puck = เสียงผู้ชายวัยหนุ่ม) · GEMINI_TTS_MODEL (ไม่บังคับ)
+ *  - อ่านทีละวรรคพร้อมกัน (fetchAll) แล้วต่อเสียงเป็นไฟล์เดียว โดยเว้นช่วงเงียบระหว่างวรรคอย่างแน่นอน
+ *  - เก็บไฟล์เสียงที่สร้างแล้วไว้ใน Google Drive (โฟลเดอร์เดิมของเสียงอ่าน) ไม่ต้องสร้างซ้ำ
+ *  - ไม่มีคีย์ Gemini → ใช้ระบบเดิม (ElevenLabs เสียงผู้ชาย ถ้ามีคีย์) → ถ้าไม่มีทั้งสอง หน้าเว็บอ่านด้วยเสียงของอุปกรณ์
+ * ========================================================================= */
+var TTS25 = { model: 'gemini-2.5-flash-preview-tts', voice: 'Puck', rate: 24000, gapMs: 750, headGapMs: 500, maxParts: 10,
+  style: 'Read the following Thai legal text aloud in Thai, in the natural, warm and clear voice of a young Thai man, at a calm natural pace like a real person reading — not robotic. Read every word exactly as written, do not add or skip anything:\n' };
+
+function tts25Key_() { return PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || ''; }
+/** แบ่งข้อความเป็นวรรค (บรรทัด) · บรรทัดแรก = ชื่อกฎหมาย ชื่อมาตรา และเลขมาตรา · รวมบรรทัดสั้นเมื่อมีวรรคมากเกินไป */
+function tts25Parts_(text) {
+  var lines = String(text || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(String);
+  while (lines.length > TTS25.maxParts) {
+    var best = 1, bl = 1e9;
+    for (var i = 1; i < lines.length - 1; i++) { var l = lines[i].length + lines[i + 1].length; if (l < bl) { bl = l; best = i; } }
+    lines.splice(best, 2, lines[best] + ' ' + lines[best + 1]);
+  }
+  return lines;
+}
+/** ส่วนหัวไฟล์ WAV (PCM 16 บิต โมโน) — ไบต์ใน Apps Script เป็นค่ามีเครื่องหมาย (-128..127) */
+function tts25Wav_(pcmBytes, rate) {
+  var n = pcmBytes.length, h = [];
+  var s = function (str) { for (var i = 0; i < str.length; i++) h.push(str.charCodeAt(i)); };
+  var u32 = function (v) { h.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); };
+  var u16 = function (v) { h.push(v & 255, (v >>> 8) & 255); };
+  s('RIFF'); u32(36 + n); s('WAVE'); s('fmt '); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16); s('data'); u32(n);
+  return h.map(function (b) { return b > 127 ? b - 256 : b; }).concat(pcmBytes);
+}
+function tts25Silence_(ms, rate) { var n = Math.round(rate * ms / 1000) * 2, a = new Array(n); for (var i = 0; i < n; i++) a[i] = 0; return a; }
+function tts25Req_(key, model, voice, txt) {
+  return {
+    url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+    method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
+    payload: JSON.stringify({ contents: [{ parts: [{ text: TTS25.style + txt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } })
+  };
+}
+/** อ่านเสียง PCM จากคำตอบของ Gemini · คืน { bytes, rate } หรือ { err } */
+function tts25Pcm_(res) {
+  var code = res.getResponseCode();
+  if (code !== 200) return { err: code, msg: String(res.getContentText() || '').slice(0, 300) };
+  try {
+    var j = JSON.parse(res.getContentText()), parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+    for (var i = 0; i < parts.length; i++) {
+      var d = parts[i].inlineData || parts[i].inline_data;
+      if (d && d.data) { var m = String(d.mimeType || d.mime_type || '').match(/rate=(\d+)/); return { bytes: Utilities.base64Decode(d.data), rate: m ? +m[1] : TTS25.rate }; }
+    }
+  } catch (e) {}
+  return { err: 'noaudio', msg: 'no audio' };
+}
+function apiTts25_(p, ctx) {
+  var key = tts25Key_();
+  if (!key) return apiTts18_(Object.assign({}, p, { voice: 'm' }), ctx);   // ระบบเดิม (เสียงผู้ชายเท่านั้น)
+  var P = PropertiesService.getScriptProperties();
+  var text = String(p.text || '').replace(/[ \t ]+/g, ' ').replace(/\s+\n/g, '\n').trim().slice(0, 4800);
+  if (!text) return fail_('EMPTY', 'ไม่มีข้อความสำหรับอ่าน');
+  var model = P.getProperty('GEMINI_TTS_MODEL') || TTS25.model, voice = P.getProperty('GEMINI_TTS_VOICE') || TTS25.voice;
+  var hsh = sha256Hex_('g25|' + model + '|' + voice + '|' + TTS25.gapMs + '|' + text).slice(0, 40), name = hsh + '.wav', folder = null;
+  try { folder = ttsFolder18_(); var it = folder.getFilesByName(name); if (it.hasNext()) return { b64: Utilities.base64Encode(it.next().getBlob().getBytes()), mime: 'audio/wav', cached: true, engine: 'gemini' }; } catch (e) {}
+  var c = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd'), used = Number(c.get('ttsd_' + day) || 0), cap = Number(P.getProperty('TTS_DAILY_CHARS') || TTS18.daily);
+  if (used + text.length > cap) return fail_('TTS_LIMIT', 'วันนี้ใช้เสียงอ่านครบโควตาแล้ว กรุณาลองใหม่พรุ่งนี้ (มาตราที่เคยเปิดฟังแล้วยังฟังได้ตามปกติ)');
+  var parts = tts25Parts_(text), out = new Array(parts.length), todo = parts.map(function (x, i) { return i; }), rate = TTS25.rate, lastErr = null;
+  for (var round = 0; round < 3 && todo.length; round++) {
+    if (round) Utilities.sleep(1500 * round);
+    var rs = UrlFetchApp.fetchAll(todo.map(function (i) { return tts25Req_(key, model, voice, parts[i]); })), left = [];
+    rs.forEach(function (r, k) { var i = todo[k], o = tts25Pcm_(r); if (o.bytes) { out[i] = o.bytes; rate = o.rate; } else { lastErr = o; left.push(i); } });
+    todo = left;
+    if (lastErr && (lastErr.err === 400 || lastErr.err === 401 || lastErr.err === 403)) break;
+  }
+  if (todo.length) {
+    logError_('tts.gemini', new Error(lastErr.err + ' ' + lastErr.msg), '');
+    return fail_('TTS_FAIL', lastErr.err === 400 || lastErr.err === 401 || lastErr.err === 403 ? 'คีย์ Gemini ไม่ถูกต้องหรือยังไม่เปิดใช้งาน' : lastErr.err === 429 ? 'บริการเสียง Gemini มีผู้ใช้จำนวนมาก กรุณาลองอีกครั้ง' : 'สร้างเสียงไม่สำเร็จ กรุณาลองอีกครั้ง');
+  }
+  var segs = [];
+  out.forEach(function (b, i) { if (i) segs.push(tts25Silence_(i === 1 ? TTS25.headGapMs : TTS25.gapMs, rate)); segs.push(b); });
+  segs.push(tts25Silence_(250, rate));
+  var pcm = Array.prototype.concat.apply([], segs);
+  var blob = Utilities.newBlob(tts25Wav_(pcm, rate), 'audio/wav', name);
+  c.put('ttsd_' + day, String(used + text.length), 90000);
+  try { if (folder) folder.createFile(blob); } catch (e) {}
+  return { b64: Utilities.base64Encode(blob.getBytes()), mime: 'audio/wav', cached: false, engine: 'gemini' };
+}
+ROUTES.tts = { fn: apiTts25_, auth: true, limit: 300 };
+ROUTES.ttsStatus = { fn: function () { var P = PropertiesService.getScriptProperties(); return { on: !!(P.getProperty('GEMINI_API_KEY') || P.getProperty('ELEVENLABS_API_KEY')), engine: P.getProperty('GEMINI_API_KEY') ? 'gemini' : (P.getProperty('ELEVENLABS_API_KEY') ? 'eleven' : 'device') }; }, limit: 300 };
+
+CONFIG.BUILD = '20261202073317';

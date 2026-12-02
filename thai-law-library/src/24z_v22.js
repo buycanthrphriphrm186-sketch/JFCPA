@@ -180,7 +180,7 @@ function pv22Build(html, meta) {
     /* ข้อความหลายบรรทัด → แยกเป็นย่อหน้า (อนุมาตรา (1) (ก) เยื้องเข้า) */
     [].slice.call(doc.querySelectorAll('.pre')).forEach(function (pre) {
       var w = doc.createElement('div'); w.className = 'pre15';
-      var lns = []; String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { (typeof splitInlineItems === 'function' ? splitInlineItems(ln) : [ln]).forEach(function (x) { if (String(x).trim()) lns.push(String(x).trim()); }); });   // อนุมาตรา (๑) (๒) … และ (ก) (ข) … ขึ้นบรรทัดใหม่ ไม่ต่อกันในบรรทัดเดียว
+      var lns = []; String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { (typeof v25DefSplit === 'function' ? v25DefSplit(ln) : [ln]).forEach(function (d) { (typeof splitInlineItems === 'function' ? splitInlineItems(d) : [d]).forEach(function (x) { if (String(x).trim()) lns.push(String(x).trim()); }); }); });   // อนุมาตรา (๑) (๒) … และ (ก) (ข) … ขึ้นบรรทัดใหม่ ไม่ต่อกันในบรรทัดเดียว
       lns.forEach(function (ln) { var p = doc.createElement('p'); if (/^\(?\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(ln)) p.className = /^\(\s*[ก-ฮ]\s*\)/.test(ln) ? 'item sub' : 'item'; p.textContent = ln; w.appendChild(p); });
       pre.parentNode.replaceChild(w, pre);
     });
@@ -188,11 +188,11 @@ function pv22Build(html, meta) {
     var own = !!doc.getElementById('pdf11');   // เอกสารรุ่นใหม่ (คำพิพากษา/คำอธิบาย) มีรูปแบบของตัวเองแล้ว
     /* ขอบกระดาษ 12.7 มม. (ค่ามาตรฐานของเครื่องพิมพ์ทุกยี่ห้อ รวมถึง iPad/iPhone) + ระยะภายใน = ขอบบน 1.6 ซม. ขวา 2 ซม. ล่าง 1.5 ซม. ซ้าย 3 ซม. (2.5 ซม.)
        หน้าเอกสารจึงไม่ล้นกระดาษ (เดิมล้นจนเกิดหน้าว่างสลับกันเมื่อพิมพ์บน iPad) */
-    var pageM = own ? '3.3mm 7.3mm 2.3mm 17.3mm' : '3.3mm 7.3mm 2.3mm 12.3mm';
+    var pageM = own ? '16mm 20mm 15mm 30mm' : '16mm 20mm 15mm 25mm';   // v25: ขอบกระดาษอยู่ในหน้าเอกสาร (@page margin 0) เบราว์เซอร์จึงไม่พิมพ์ URL/วันที่ของตัวเองทับ
     var css = ff + (own ? '' : PV22_CSS15) +
-      '@page{size:A4;margin:12.7mm}html,body{margin:0;padding:0}' +
+      '@page{size:A4;margin:0}html,body{margin:0;padding:0}' +
       'span.z,.pv-sign .sg-note span.z,.pv-sign.sm .sg-note span.z,.pv-sign.xs .sg-note span.z,.pv-f .rf span.z{font-size:0 !important}' +
-      '.pv-page{width:184mm;height:268mm;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
+      '.pv-page{width:210mm;height:296mm;box-sizing:border-box;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
       '.pv-page:last-child{page-break-after:auto;break-after:auto}' +
       '.pv-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:7pt 0 5pt}.pv-c{display:flow-root}' +
       '.pv-h .rh{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:4pt 0 4pt;margin:0 0 10pt}' +
@@ -200,7 +200,7 @@ function pv22Build(html, meta) {
       '.pv-h .rh *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}.pv-f .rf,.pv-f .rf *{font-size:12pt !important;line-height:1.45 !important;text-indent:0 !important}' +
       '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf span{white-space:normal;overflow-wrap:anywhere;text-align:justify;text-align-last:left}.pv-f .rf .r2>span:last-child{margin-left:auto;text-align:right;text-align-last:right;white-space:nowrap}.pv-f .rf>span{display:block}' +
       'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
-      '.pv-none{display:none !important}.pv-page.raw{padding:0;height:auto}.pv-page.raw .fz{position:relative;width:100%}.pv-page.raw .fz img{display:block;width:100%;height:auto}.pv-page.raw .tb{position:absolute;white-space:pre-wrap;line-height:1.25;color:#000;font-family:"TH Sarabun New",sans-serif}' +
+      '.pv-none{display:none !important}.pv-page.raw{padding:0;height:auto}.pv-page.raw .fz{position:relative;width:100%}.pv-page.raw .fz img{display:block;width:100%;height:auto}.pv-page.raw .tb{position:absolute;white-space:pre-wrap;line-height:1.25;color:#000;font-family:"TH Sarabun New",sans-serif}.pv-page.raw .tb.f25p{display:flex;align-items:center;line-height:1.1;overflow:hidden;padding:0 1.5pt;box-sizing:border-box;white-space:pre-wrap}.pv-page.raw .tb.f25p.ck{justify-content:center;font-weight:700;padding:0}' +
       '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:fit-content;min-width:9cm;max-width:100%;margin:0 auto;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
       '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:7pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
       '.pv-sign .sg-note{margin:22pt 0 0;padding-top:4pt;font-size:12pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:justify !important;text-align-last:left !important}.pv-sign .sg-note *{font-size:12pt !important;line-height:1.4 !important}' +
@@ -209,7 +209,7 @@ function pv22Build(html, meta) {
       '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{flex:1 1 auto;display:flex;flex-direction:column;margin-top:0;padding-top:18pt}.pv-last .pv-sign .sg-note{margin-top:auto}' +
       '.pv-h .pgno{text-align:center;font-weight:bold}.pv-h .brand{display:flex;align-items:center;justify-content:flex-end;gap:6pt;font-weight:bold}.pv-h .brand img{width:1.15cm;height:1.15cm;display:block}' +
       '.pv-cont{text-indent:0 !important;margin-top:0 !important;border-top:0 !important;padding-top:0 !important}p.pv-jl{text-align-last:justify !important}' +
-      '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:calc(12.7mm + 4px) auto calc(25.4mm + 14px);outline:12.7mm solid #fff;box-shadow:0 0 0 12.7mm #fff,0 4px 18px 12.7mm rgba(0,0,0,.35);zoom:var(--z,1)}}' +
+      '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:4px auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);zoom:var(--z,1)}}' +
       '@media print{html,body{background:#fff}.pv-page{margin:0;box-shadow:none;outline:0;zoom:1 !important}}';
     var st = doc.createElement('style'); st.id = 'pv22css'; st.textContent = css; doc.head.appendChild(st);
     [].slice.call(doc.querySelectorAll('style')).forEach(function (x) { x.textContent = x.textContent.replace(/@(top|bottom)-(left|center|right)\s*\{[^}]*\}/g, ''); });   // เลขหน้าแบบเดิมของเบราว์เซอร์ (ใช้เลขหน้าในหัวกระดาษแทน)
@@ -256,7 +256,7 @@ function pv22Print() {
 window.addEventListener('message', function (e) {
   var m = e.data; if (!m || !m.pv22 || !PV22.el) return;
   var s = PV22.el.querySelector('.pv22-st'), b = PV22.el.querySelector('[data-pv22p]');
-  if (m.pv22 === 'done') { s.innerHTML = ic('check') + ' จัดหน้าเรียบร้อย ' + m.pages + ' หน้า'; b.disabled = false; }
+  if (m.pv22 === 'done') { s.innerHTML = ic('check') + ' จัดหน้าเรียบร้อย ' + m.pages + ' หน้า'; b.disabled = false; if (typeof v25PdfBuild === 'function' && pv22IsIOS()) setTimeout(v25PdfBuild, 300); }
   if (m.pv22 === 'error') { s.textContent = 'จัดหน้าไม่สำเร็จ: ' + m.msg; b.disabled = false; }
 });
 /* แสดงหน้าตัวอย่างก่อนพิมพ์ทันทีที่กดปุ่ม (ก่อนเตรียมแบบอักษรและข้อมูลเสร็จ) */
@@ -266,8 +266,8 @@ function pv22Open() {
   var el = PV22.el = h('<div class="pv22" role="dialog" aria-modal="true" aria-label="ตัวอย่างก่อนพิมพ์"><div class="pv22-bar"><div class="pv22-t"><b>ตัวอย่างก่อนพิมพ์</b><span class="pv22-st small"><span class="sp21 sm"></span> กำลังจัดหน้าเอกสาร…</span></div>' +
     '<button class="btn k" data-pv22p disabled>' + ic('download') + ' พิมพ์ / บันทึกเป็น PDF</button><button class="btn" data-pv22x>' + ic('x') + ' ปิด</button></div><iframe title="ตัวอย่างก่อนพิมพ์"></iframe></div>');
   document.body.appendChild(el); document.documentElement.classList.add('pv22-on');
-  el.querySelector('[data-pv22x]').onclick = pv22Close;
-  el.querySelector('[data-pv22p]').onclick = pv22Print;
+  el.querySelector('[data-pv22x]').onclick = function () { pv22Close(); };
+  el.querySelector('[data-pv22p]').onclick = function () { pv22Print(); };
   el.setAttribute('data-pending', '1');
   return el;
 }

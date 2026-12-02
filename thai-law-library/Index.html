@@ -1438,6 +1438,7 @@ html.tp18-lock,html.tp18-lock body{overflow:hidden}
 body.focus11 .v18-bar{bottom:calc(10px + var(--safe-b,0px))}
 .v18-t{display:flex;flex-direction:column;min-width:0;flex:1}.v18-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v18-c{display:flex;align-items:center;gap:4px}.v18-pp{background:var(--sky-600,#1F5F99);color:#fff}
+.v25-rate{display:inline-flex;align-items:center;gap:2px;margin:0 4px;padding:0 2px;border:1.5px solid var(--line-strong,#cfd8e3);border-radius:12px}.v25-rate b{min-width:3.1em;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums}.v25-rate .icon-btn{font-size:1.2rem;font-weight:700;width:34px;height:34px}
 .v18-g{margin:0 4px}.v18-g button.on{background:var(--sky-600,#1F5F99);color:#fff}
 .focus .v18-bar,.v18-bar{z-index:130}
 .v18-pick{display:flex;flex-direction:column;gap:10px}.v18-pick label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px;border:1px solid var(--line);border-radius:14px;cursor:pointer}.v18-pick label span{flex-basis:100%;padding-left:24px}
@@ -1565,6 +1566,9 @@ table.fr23-kv{width:100%;border-collapse:collapse;margin:6px 0 10px}table.fr23-k
 .f24-ed{position:fixed;inset:0;z-index:9450;display:flex;flex-direction:column;background:#5b6472}
 .f24-pages{flex:1;overflow:auto;padding:12px}.f24-pg{position:relative;width:min(820px,100%);margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .f24-pg img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.f24-pg{container-type:inline-size}.f24-pg .f25f{position:absolute;box-sizing:border-box;display:flex;align-items:center;background:rgba(200,210,224,.45);outline:1.5px dashed #1d5fd1;outline-offset:-1px;color:#000;font-family:"TH Sarabun New",sans-serif;font-size:calc(var(--f25fs) * 1cqw);line-height:1.1;overflow:hidden;cursor:text;padding:0 2px}
+.f24-pg .f25f .tbt{flex:1;min-width:0;outline:none;white-space:pre-wrap}.f24-pg .f25f:focus-within{background:rgba(255,246,196,.75);outline-style:solid}
+.f24-pg .f25f.ck{justify-content:center;cursor:pointer;font-weight:700;padding:0}.f24-pg .f25f.ck.on{background:rgba(255,246,196,.6)}
 .f24-pg .tb{position:absolute;min-width:1.5em;padding:0 2px;outline:1px dashed #1d5fd1;background:rgba(255,255,255,.35);color:#000;font-family:"TH Sarabun New",sans-serif;line-height:1.25;white-space:pre-wrap}
 .f24-pg .tbt{outline:none;min-width:1.5em;min-height:1em}.f24-pg .tbx{position:absolute;right:-10px;top:-12px;width:18px;height:18px;border-radius:50%;background:#dc2626;color:#fff;font:600 13px/18px sans-serif;text-align:center;cursor:pointer}
 .f24-word{flex:1;overflow:auto;padding:12px}.f24-doc{width:min(820px,100%);min-height:60vh;margin:0 auto;background:#fff;color:#000;padding:16mm 14mm;font-family:"TH Sarabun New",sans-serif;font-size:16pt;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.35)}
@@ -3327,7 +3331,7 @@ VIEWS.content = function (el) {
       box.innerHTML = '<div class="panel"><div class="empty"><div class="eic">' + ic('layers') + '</div><h3>กรุณาเลือกหมวดกฎหมาย</h3><p>เลือกหมวดกฎหมายจากปุ่มด้านบนก่อน ได้แก่ รัฐธรรมนูญ พระราชบัญญัติประกอบรัฐธรรมนูญ พระราชบัญญัติ/พระราชกำหนด ปร./ปว./คปค./คสช. หรือประมวลกฎหมาย จากนั้นพิมพ์ชื่อกฎหมายที่ต้องการในช่องค้นหา ระบบจะแสดงรายชื่อกฎหมายให้เลือก</p></div></div>';
       return;
     }
-    box.innerHTML = '<div class="input">' + ic('search') + '<input id="ctQ" placeholder="พิมพ์ชื่อกฎหมายหรือคำย่อในหมวด ' + esc(st.cat) + '" value="' + esc(st.q) + '">' + (st.q ? '<button class="icon-btn" id="ctClear" aria-label="ล้าง" style="width:38px;height:38px">' + ic('x') + '</button>' : '') + '</div><div id="ctRes" style="margin-top:14px"></div>';
+    box.innerHTML = '<div class="input">' + ic('search') + '<input id="ctQ" placeholder="พิมพ์ชื่อกฎหมายหรือคำย่อในหมวด ' + esc(st.cat) + '" value="' + esc(st.q) + '"></div><div id="ctRes" style="margin-top:14px"></div>';
     var inp = $('#ctQ', box);
     attachSuggest(inp, { cat: function () { return st.cat; } });
     inp.addEventListener('input', debounce(function () { st.q = inp.value; st.law = ''; store.set('ui', S.ui); results(); }, 160));
@@ -10204,7 +10208,7 @@ function v20WebAt(i) {
     }
     V20.pos.i = k;
     var u = new SpeechSynthesisUtterance(pieces[k].t), v = v20Voice(g);
-    u.lang = 'th-TH'; if (v) u.voice = v; u.rate = 0.95;
+    u.lang = 'th-TH'; if (v) u.voice = v; u.rate = Math.min(2, 0.95 * (typeof V25V !== 'undefined' ? V25V.rate : 1));
     u.pitch = g === 'm' && !(v && /niwat|pattara|male|ชาย/i.test(v.name)) ? 0.8 : 1;
     var fired = false, next = function () { if (fired) return; fired = true; setTimeout(function () { speak(k + 1); }, pieces[k].gap); };
     u.onend = next;
@@ -10542,7 +10546,7 @@ document.addEventListener('click', function (e) { var a = e.target.closest && e.
    3) แสดงวงกลมหมุนทุกครั้งที่รอข้อมูลจากระบบ (ไม่ปล่อยหน้าว่าง) · เครื่องเล่นเสียงแสดงวงกลมหมุนระหว่างเตรียมเสียง
    4) ปุ่ม “เข้าสู่ระบบด้วย Google” แสดงในหน้าเข้าสู่ระบบเสมอ
    ========================================================================== */
-var SITE21 = 'https://thailawlibrary.vercel.app';
+var SITE21 = 'https://thailawlibrary.vercel.app'; var QRURL21 = 'https://thailawlibrary.vercel.app/welcome';
 
 /* ---------- ข้อความชิดซ้าย–ขวาพอดี: แบ่งคำภาษาไทยแล้วแทรกจุดยืดที่มองไม่เห็นระหว่างคำ (ไม่ตัดคำ ไม่มีเครื่องหมาย -) ---------- */
 function just21(t) {
@@ -10565,7 +10569,7 @@ function paras21(t) { return String(t || '').split(/\n+/).map(function (s) { ret
 var QR21 = null;
 function qr21() {
   if (QR21) return Promise.resolve(QR21);
-  return loadQrLib().then(function () { var q = qrcode(0, 'M'); q.addData(SITE21); q.make(); QR21 = q.createDataURL(4, 0); return QR21; }).catch(function () { return ''; });
+  return loadQrLib().then(function () { var q = qrcode(0, 'M'); q.addData(QRURL21); q.make(); QR21 = q.createDataURL(4, 0); return QR21; }).catch(function () { return ''; });
 }
 
 /* ---------- แม่แบบเอกสารพิมพ์ (คำพิพากษา / คำอธิบายกฎหมาย) ---------- */
@@ -10881,7 +10885,7 @@ function pv22Build(html, meta) {
     /* ข้อความหลายบรรทัด → แยกเป็นย่อหน้า (อนุมาตรา (1) (ก) เยื้องเข้า) */
     [].slice.call(doc.querySelectorAll('.pre')).forEach(function (pre) {
       var w = doc.createElement('div'); w.className = 'pre15';
-      var lns = []; String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { (typeof splitInlineItems === 'function' ? splitInlineItems(ln) : [ln]).forEach(function (x) { if (String(x).trim()) lns.push(String(x).trim()); }); });   // อนุมาตรา (๑) (๒) … และ (ก) (ข) … ขึ้นบรรทัดใหม่ ไม่ต่อกันในบรรทัดเดียว
+      var lns = []; String(pre.textContent || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(String).forEach(function (ln) { (typeof v25DefSplit === 'function' ? v25DefSplit(ln) : [ln]).forEach(function (d) { (typeof splitInlineItems === 'function' ? splitInlineItems(d) : [d]).forEach(function (x) { if (String(x).trim()) lns.push(String(x).trim()); }); }); });   // อนุมาตรา (๑) (๒) … และ (ก) (ข) … ขึ้นบรรทัดใหม่ ไม่ต่อกันในบรรทัดเดียว
       lns.forEach(function (ln) { var p = doc.createElement('p'); if (/^\(?\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(ln)) p.className = /^\(\s*[ก-ฮ]\s*\)/.test(ln) ? 'item sub' : 'item'; p.textContent = ln; w.appendChild(p); });
       pre.parentNode.replaceChild(w, pre);
     });
@@ -10889,11 +10893,11 @@ function pv22Build(html, meta) {
     var own = !!doc.getElementById('pdf11');   // เอกสารรุ่นใหม่ (คำพิพากษา/คำอธิบาย) มีรูปแบบของตัวเองแล้ว
     /* ขอบกระดาษ 12.7 มม. (ค่ามาตรฐานของเครื่องพิมพ์ทุกยี่ห้อ รวมถึง iPad/iPhone) + ระยะภายใน = ขอบบน 1.6 ซม. ขวา 2 ซม. ล่าง 1.5 ซม. ซ้าย 3 ซม. (2.5 ซม.)
        หน้าเอกสารจึงไม่ล้นกระดาษ (เดิมล้นจนเกิดหน้าว่างสลับกันเมื่อพิมพ์บน iPad) */
-    var pageM = own ? '3.3mm 7.3mm 2.3mm 17.3mm' : '3.3mm 7.3mm 2.3mm 12.3mm';
+    var pageM = own ? '16mm 20mm 15mm 30mm' : '16mm 20mm 15mm 25mm';   // v25: ขอบกระดาษอยู่ในหน้าเอกสาร (@page margin 0) เบราว์เซอร์จึงไม่พิมพ์ URL/วันที่ของตัวเองทับ
     var css = ff + (own ? '' : PV22_CSS15) +
-      '@page{size:A4;margin:12.7mm}html,body{margin:0;padding:0}' +
+      '@page{size:A4;margin:0}html,body{margin:0;padding:0}' +
       'span.z,.pv-sign .sg-note span.z,.pv-sign.sm .sg-note span.z,.pv-sign.xs .sg-note span.z,.pv-f .rf span.z{font-size:0 !important}' +
-      '.pv-page{width:184mm;height:268mm;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
+      '.pv-page{width:210mm;height:296mm;box-sizing:border-box;padding:' + pageM + ';display:flex;flex-direction:column;background:#fff;overflow:hidden;position:relative;page-break-after:always;break-after:page}' +
       '.pv-page:last-child{page-break-after:auto;break-after:auto}' +
       '.pv-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:7pt 0 5pt}.pv-c{display:flow-root}' +
       '.pv-h .rh{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:4pt 0 4pt;margin:0 0 10pt}' +
@@ -10901,7 +10905,7 @@ function pv22Build(html, meta) {
       '.pv-h .rh *{font-size:13pt !important;line-height:1.45 !important;text-indent:0 !important;text-align:left}.pv-f .rf,.pv-f .rf *{font-size:12pt !important;line-height:1.45 !important;text-indent:0 !important}' +
       '.pv-h .rh>*{white-space:nowrap}.pv-h .rh .lt{min-width:0;overflow:hidden}.pv-f .rf span{white-space:normal;overflow-wrap:anywhere;text-align:justify;text-align-last:left}.pv-f .rf .r2>span:last-child{margin-left:auto;text-align:right;text-align-last:right;white-space:nowrap}.pv-f .rf>span{display:block}' +
       'p.ni,p.st,.ni,.st{text-indent:0 !important;text-align:left !important}' +
-      '.pv-none{display:none !important}.pv-page.raw{padding:0;height:auto}.pv-page.raw .fz{position:relative;width:100%}.pv-page.raw .fz img{display:block;width:100%;height:auto}.pv-page.raw .tb{position:absolute;white-space:pre-wrap;line-height:1.25;color:#000;font-family:"TH Sarabun New",sans-serif}' +
+      '.pv-none{display:none !important}.pv-page.raw{padding:0;height:auto}.pv-page.raw .fz{position:relative;width:100%}.pv-page.raw .fz img{display:block;width:100%;height:auto}.pv-page.raw .tb{position:absolute;white-space:pre-wrap;line-height:1.25;color:#000;font-family:"TH Sarabun New",sans-serif}.pv-page.raw .tb.f25p{display:flex;align-items:center;line-height:1.1;overflow:hidden;padding:0 1.5pt;box-sizing:border-box;white-space:pre-wrap}.pv-page.raw .tb.f25p.ck{justify-content:center;font-weight:700;padding:0}' +
       '.pv-sign{margin:4pt 0 0;page-break-inside:avoid}.pv-sign .sg-box{width:fit-content;min-width:9cm;max-width:100%;margin:0 auto;text-align:center}.pv-sign .sg-img{display:block;height:1.7cm;width:auto;max-width:5cm;margin:0 auto -0.08cm;position:relative}' +
       '.pv-sign .sg-line{border-bottom:.9pt dotted #000;margin:0 0 2pt}.pv-sign .sg-name{padding-top:7pt}.pv-sign .sg-box div{text-indent:0 !important;white-space:nowrap}.pv-sign .sg-name,.pv-sign .sg-role,.pv-sign .sg-box *{font-size:15pt !important;line-height:1.35 !important}' +
       '.pv-sign .sg-note{margin:22pt 0 0;padding-top:4pt;font-size:12pt !important;line-height:1.4 !important;text-indent:0 !important;text-align:justify !important;text-align-last:left !important}.pv-sign .sg-note *{font-size:12pt !important;line-height:1.4 !important}' +
@@ -10910,7 +10914,7 @@ function pv22Build(html, meta) {
       '.pv-last .pv-b{display:flex;flex-direction:column}.pv-last .pv-c{flex:1 1 auto;display:flex;flex-direction:column}.pv-last .pv-sign{flex:1 1 auto;display:flex;flex-direction:column;margin-top:0;padding-top:18pt}.pv-last .pv-sign .sg-note{margin-top:auto}' +
       '.pv-h .pgno{text-align:center;font-weight:bold}.pv-h .brand{display:flex;align-items:center;justify-content:flex-end;gap:6pt;font-weight:bold}.pv-h .brand img{width:1.15cm;height:1.15cm;display:block}' +
       '.pv-cont{text-indent:0 !important;margin-top:0 !important;border-top:0 !important;padding-top:0 !important}p.pv-jl{text-align-last:justify !important}' +
-      '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:calc(12.7mm + 4px) auto calc(25.4mm + 14px);outline:12.7mm solid #fff;box-shadow:0 0 0 12.7mm #fff,0 4px 18px 12.7mm rgba(0,0,0,.35);zoom:var(--z,1)}}' +
+      '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.pv-page{margin:4px auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);zoom:var(--z,1)}}' +
       '@media print{html,body{background:#fff}.pv-page{margin:0;box-shadow:none;outline:0;zoom:1 !important}}';
     var st = doc.createElement('style'); st.id = 'pv22css'; st.textContent = css; doc.head.appendChild(st);
     [].slice.call(doc.querySelectorAll('style')).forEach(function (x) { x.textContent = x.textContent.replace(/@(top|bottom)-(left|center|right)\s*\{[^}]*\}/g, ''); });   // เลขหน้าแบบเดิมของเบราว์เซอร์ (ใช้เลขหน้าในหัวกระดาษแทน)
@@ -10957,7 +10961,7 @@ function pv22Print() {
 window.addEventListener('message', function (e) {
   var m = e.data; if (!m || !m.pv22 || !PV22.el) return;
   var s = PV22.el.querySelector('.pv22-st'), b = PV22.el.querySelector('[data-pv22p]');
-  if (m.pv22 === 'done') { s.innerHTML = ic('check') + ' จัดหน้าเรียบร้อย ' + m.pages + ' หน้า'; b.disabled = false; }
+  if (m.pv22 === 'done') { s.innerHTML = ic('check') + ' จัดหน้าเรียบร้อย ' + m.pages + ' หน้า'; b.disabled = false; if (typeof v25PdfBuild === 'function' && pv22IsIOS()) setTimeout(v25PdfBuild, 300); }
   if (m.pv22 === 'error') { s.textContent = 'จัดหน้าไม่สำเร็จ: ' + m.msg; b.disabled = false; }
 });
 /* แสดงหน้าตัวอย่างก่อนพิมพ์ทันทีที่กดปุ่ม (ก่อนเตรียมแบบอักษรและข้อมูลเสร็จ) */
@@ -10967,8 +10971,8 @@ function pv22Open() {
   var el = PV22.el = h('<div class="pv22" role="dialog" aria-modal="true" aria-label="ตัวอย่างก่อนพิมพ์"><div class="pv22-bar"><div class="pv22-t"><b>ตัวอย่างก่อนพิมพ์</b><span class="pv22-st small"><span class="sp21 sm"></span> กำลังจัดหน้าเอกสาร…</span></div>' +
     '<button class="btn k" data-pv22p disabled>' + ic('download') + ' พิมพ์ / บันทึกเป็น PDF</button><button class="btn" data-pv22x>' + ic('x') + ' ปิด</button></div><iframe title="ตัวอย่างก่อนพิมพ์"></iframe></div>');
   document.body.appendChild(el); document.documentElement.classList.add('pv22-on');
-  el.querySelector('[data-pv22x]').onclick = pv22Close;
-  el.querySelector('[data-pv22p]').onclick = pv22Print;
+  el.querySelector('[data-pv22x]').onclick = function () { pv22Close(); };
+  el.querySelector('[data-pv22p]').onclick = function () { pv22Print(); };
   el.setAttribute('data-pending', '1');
   return el;
 }
@@ -11382,39 +11386,60 @@ I18N.th.courtforms = 'แบบพิมพ์ศาล'; I18N.th.govforms = '�
 VIEWS.courtforms = function (el) { f24View(el, 'court'); };
 VIEWS.govforms = function (el) { f24View(el, 'gov'); };
 
-function f24View(el, kind) {
+function f24View(el, kind) {   // v25: รูปแบบเดียวกับหน้าตัวบทกฎหมาย (ช่องค้นหา · แท็บเรียงลำดับ · สารบัญ · ป้ายการ์ด)
   var st = S.ui['f24' + kind] = S.ui['f24' + kind] || { q: '' };
   var title = kind === 'court' ? 'แบบพิมพ์ศาล' : 'แบบพิมพ์เอกสารราชการ';
+  var tabs = kind === 'court' ? [['no', 'เลขแบบ'], ['name', 'ชื่อ ก-ฮ'], ['pdf', 'มีไฟล์ PDF']] : [['no', 'หน่วยงาน'], ['name', 'ชื่อ ก-ฮ'], ['pdf', 'มีไฟล์ PDF']];
+  if (!st.sort) st.sort = 'no';
   el.innerHTML = '<div class="view-head f24-head"><div><h1>' + title + '</h1><p class="sub" id="f24Sub">กำลังโหลดรายการ…</p></div></div>' +
-    '<div class="input f24-q">' + ic('search') + '<input id="f24Q" placeholder="' + (kind === 'court' ? 'ค้นหาเลขแบบหรือชื่อแบบพิมพ์ เช่น แบบ 4 คำฟ้อง' : 'ค้นหาชื่อเอกสาร หน่วยงาน หรือประเภทแบบพิมพ์') + '" value="' + esc(st.q) + '"></div>' +
-    '<div id="f24List" class="col f24-list"><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการแบบพิมพ์…</div></div></div>';
+    '<section class="panel corner f25-panel"><div class="row wrapr" style="gap:8px"><div class="input f24-q" style="min-height:44px;flex:1 1 100%">' + ic('search') + '<input id="f24Q" placeholder="' + (kind === 'court' ? 'ค้นหาเลขแบบหรือชื่อแบบพิมพ์ เช่น แบบ 4 คำฟ้อง' : 'ค้นหาชื่อเอกสาร หน่วยงาน หรือประเภทแบบพิมพ์') + '" value="' + esc(st.q) + '"></div>' +
+    '<div class="seg" id="f24Sort">' + tabs.map(function (t) { return '<button data-s="' + t[0] + '" class="' + (st.sort === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<details class="acc toc" style="flex:1 1 100%"><summary>' + ic('list') + ' สารบัญแบบพิมพ์ <span class="cnt" id="f24TocN"></span>' + ic('chevD', 'chev') + '</summary><div class="acc-b" id="f24Toc"></div></details></div></section>' +
+    '<div id="f24List" class="f24-list" style="margin-top:14px"><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการแบบพิมพ์…</div></div></div>';
   var list = $('#f24List', el), sub = $('#f24Sub', el);
+  var num = function (x) { var m = String(x.code || '').replace(/[๐-๙]/g, function (d) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(d); }).match(/\d+/); return m ? +m[0] : 1e9; };
+  var grp = function (x) { return kind === 'court' ? (x.group || 'แบบพิมพ์ศาล') : ((x.level ? x.level + ' · ' : '') + (x.agency || 'หน่วยงานราชการ')); };
+  var pill = function (x) { return x.code || x.type || 'แบบพิมพ์'; };
+  var card = function (x) {
+    var hs = f24Has(x);
+    return '<div class="flip gcard f25c" data-f24o="' + esc(x.id) + '" id="f25-' + esc(x.id) + '" tabindex="0" role="button" aria-label="' + esc(pill(x) + ' ' + (x.title || '')) + ' กดเพื่อเปิดแบบพิมพ์"><div class="flip-in"><div class="face front">' +
+      '<div class="top"><span class="law-s">' + esc(x.agency || '') + '<br><span class="hd">' + esc(kind === 'court' ? (x.group || '') : (x.type || x.level || '')) + '</span></span></div>' +
+      '<div class="center"><span class="secno">' + esc(pill(x)) + '</span><div class="pname">' + esc(x.title || '') + '</div></div>' +
+      '<div class="bar">' + (hs.pdf ? '<span class="tag">PDF</span>' : '') + (hs.word ? '<span class="tag">Word</span>' : '') + (!hs.pdf && !hs.word ? '<span class="tag">ดูที่แหล่งต้นฉบับ</span>' : '') + '<span class="open-hint">' + ic('maximize') + ' แตะเพื่อเปิด</span></div>' +
+      '</div></div></div>';
+  };
   var draw = function () {
-    var d = F24.data, items = d[kind] || [], q = norm(st.q || '');
+    var d = F24.data, items = (d[kind] || []).slice(), q = norm(st.q || '');
     var hit = items.filter(function (x) { return !q || norm([x.code, x.title, x.agency, x.type, x.group, x.level].join(' ')).indexOf(q) > -1; });
-    sub.textContent = fmtN(items.length) + ' รายการ · ' + f24Imp(d.imported) + (q ? ' · ผลการค้นหา ' + fmtN(hit.length) + ' รายการ' : '');
-    if (!hit.length) { list.innerHTML = '<div class="panel flat"><p class="small muted">ไม่พบแบบพิมพ์ที่ค้นหา กดปุ่ม × เพื่อล้างคำค้น</p></div>'; return; }
-    var groups = {}, order = [];
-    hit.forEach(function (x) { var g = kind === 'court' ? x.group : (x.level + ' · ' + x.agency); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(x); });
-    list.innerHTML = order.map(function (g) {
-      return '<div class="group-h">' + esc(g) + ' <span class="cnt">' + fmtN(groups[g].length) + '</span></div>' + groups[g].map(function (x) {
-        var hs = f24Has(x), openx = !!F24.open[x.id];
-        return '<div class="f24-card' + (openx ? ' open' : '') + '" data-f24="' + x.id + '"><div class="f24-top"><button class="f24-main" data-f24o="' + x.id + '"><span class="li-ic">' + ic(kind === 'court' ? 'gavel' : 'file') + '</span><span class="grow"><b>' + esc((x.code ? x.code + ' ' : '') + (x.title || '')) + '</b><span class="f24-tags">' +
-          (hs.pdf ? '<span class="tag">PDF</span>' : '') + (hs.word ? '<span class="tag">Word</span>' : '') + '</span></span></button>' +
-          '<button class="icon-btn f24-x" data-f24t="' + x.id + '" aria-label="' + (openx ? 'ย่อ' : 'ขยาย') + '" aria-expanded="' + openx + '">' + ic('chevD') + '</button></div>' +
-          (openx ? '<div class="f24-more"><table class="fr23-kv"><tr><th>หน่วยงาน</th><td>' + esc(x.agency || '–') + '</td></tr>' + (x.type ? '<tr><th>ประเภทเอกสาร</th><td>' + esc(x.type) + '</td></tr>' : '') +
-            '<tr><th>ไฟล์ PDF</th><td>' + (hs.pdf ? 'มี' + (x.pdf.note ? ' (' + esc(x.pdf.note) + ')' : '') : 'ต้นฉบับไม่มีไฟล์ PDF') + '</td></tr><tr><th>ไฟล์ Word</th><td>' + (h.word ? 'มี (.' + esc(x.word.ext === 'gdoc' ? 'Google Docs' : x.word.ext) + ')' : 'ต้นฉบับไม่มีไฟล์ Word') + '</td></tr>' +
-            '<tr><th>แหล่งที่มา</th><td><a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(x.srcName || x.src) + '</a></td></tr></table><button class="btn sm k" data-f24o="' + x.id + '">' + ic('file') + ' เปิดแบบพิมพ์</button></div>' : '') + '</div>';
-      }).join('');
+    if (st.sort === 'pdf') hit = hit.filter(function (x) { return f24Has(x).pdf; });
+    if (st.sort === 'name') hit.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), 'th'); });
+    else if (kind === 'court') hit.sort(function (a, b) { return num(a) - num(b); });
+    sub.textContent = fmtN(items.length) + ' รายการ · ' + f24Imp(d.imported) + (q || st.sort === 'pdf' ? ' · แสดง ' + fmtN(hit.length) + ' รายการ' : '');
+    // สารบัญ: จัดกลุ่มเหมือนสารบัญมาตรา (พับเก็บได้)
+    var groups = [], gi = {};
+    (kind === 'court' ? items.slice().sort(function (a, b) { return num(a) - num(b); }) : items).forEach(function (x) { var g = grp(x); if (!(g in gi)) { gi[g] = groups.length; groups.push({ h: g, list: [] }); } groups[gi[g]].list.push(x); });
+    $('#f24TocN', el).textContent = fmtN(items.length) + ' รายการ';
+    $('#f24Toc', el).innerHTML = groups.map(function (g, i) {
+      return '<details class="toc-g"' + (groups.length <= 3 || i === 0 ? ' open' : '') + '><summary><span class="grow">' + esc(g.h) + '</span><span class="cnt">' + fmtN(g.list.length) + ' รายการ</span>' + ic('chevD', 'chev') + '</summary><div class="toc-chips">' +
+        g.list.map(function (x) { var t = x.title || ''; return '<button class="chip" data-f24j="' + esc(x.id) + '" title="' + esc(t) + '">' + esc(kind === 'court' ? pill(x) : t.slice(0, 28) + (t.length > 28 ? '…' : '')) + '</button>'; }).join('') + '</div></details>';
     }).join('');
+    list.innerHTML = hit.length ? '<div class="cards anim-list">' + hit.map(card).join('') + '</div>' : '<div class="panel"><div class="empty"><div class="eic">' + ic('search') + '</div><h3>ไม่พบแบบพิมพ์ที่ตรงกับเงื่อนไข</h3><p>กดปุ่ม × เพื่อล้างคำค้น หรือเลือกแท็บอื่น</p></div></div>';
   };
   f24Load().then(draw).catch(function () { list.innerHTML = '<div class="panel flat"><p>ยังโหลดรายการแบบพิมพ์ไม่สำเร็จ</p><button class="btn" id="f24Retry">ลองอีกครั้ง</button></div>'; });
+  var openId = function (id) { var x = ((F24.data || {})[kind] || []).filter(function (i) { return i.id === id; })[0]; if (x) f24Popup(x, kind); };
   el.onclick = function (e) {
-    var t = e.target.closest('[data-f24o],[data-f24t],#f24Retry'); if (!t) return;
+    var t = e.target.closest('[data-f24o],[data-f24j],#f24Sort [data-s],#f24Retry'); if (!t) return;
     if (t.id === 'f24Retry') return refreshCurrent();
-    if (t.hasAttribute('data-f24t')) { var id = t.getAttribute('data-f24t'); F24.open[id] = !F24.open[id]; var y = window.scrollY; draw(); window.scrollTo({ top: y, behavior: 'instant' }); return; }
-    var x = (F24.data[kind] || []).filter(function (i) { return i.id === t.getAttribute('data-f24o'); })[0]; if (x) f24Popup(x, kind);
+    if (t.hasAttribute('data-s')) { st.sort = t.getAttribute('data-s'); store.set('ui', S.ui); $$('#f24Sort button', el).forEach(function (b) { b.classList.toggle('on', b === t); }); if (F24.data) draw(); return; }
+    if (t.hasAttribute('data-f24j')) {
+      var id = t.getAttribute('data-f24j'), c = document.getElementById('f25-' + id);
+      if (!c) { st.q = ''; st.sort = 'no'; var qi = $('#f24Q', el); if (qi) qi.value = ''; $$('#f24Sort button', el).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === 'no'); }); store.set('ui', S.ui); draw(); c = document.getElementById('f25-' + id); }
+      if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 600 }); }
+      return;
+    }
+    openId(t.getAttribute('data-f24o'));
   };
+  el.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.f25c')) { e.preventDefault(); openId(e.target.getAttribute('data-f24o')); } };
   $('#f24Q', el).addEventListener('input', debounce(function () { st.q = this.value; store.set('ui', S.ui); if (F24.data) draw(); }, 140));
 }
 
@@ -11462,7 +11487,7 @@ function f24PdfEditor(x, bytes, fill) {
     (fill ? '<label class="small">ขนาดตัวอักษร <select id="f24Fs"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option></select> pt</label>' : '<button class="btn" id="f24Fill">' + ic('edit') + ' กรอกข้อความ</button>') +
     '<button class="btn k" id="f24Print" disabled>' + ic('download') + ' พิมพ์ / บันทึกเป็น PDF</button><button class="btn" id="f24EdX">' + ic('x') + ' ปิด</button></div><div class="f24-pages" id="f24Pages"></div></div>');
   document.body.appendChild(w);
-  var pagesEl = $('#f24Pages', w), st = $('#f24EdSt', w), pages = [];
+  var pagesEl = $('#f24Pages', w), st = $('#f24EdSt', w), pages = [], nFields = 0;
   $('#f24EdX', w).onclick = function () { w.remove(); };
   if (!fill) $('#f24Fill', w).onclick = function () { w.remove(); f24PdfEditor(x, bytes, true); };
   f24Script(F24_PDFJS).then(function (src) {
@@ -11479,13 +11504,15 @@ function f24PdfEditor(x, bytes, fill) {
           var box = h('<div class="f24-pg" data-n="' + n + '"><img alt="หน้า ' + n + '"></div>'); box.firstChild.src = cv.toDataURL('image/jpeg', 0.92);
           box.style.aspectRatio = vp1.width + ' / ' + vp1.height; pagesEl.appendChild(box);
           pages.push({ box: box, img: box.firstChild.src, w: vp1.width, h: vp1.height });
+          if (!fill) return;
+          return f25Fields(pg, vp1, cv).then(function (fs) { nFields += fs.length; fs.forEach(function (f) { box.appendChild(f25FieldEl(f, vp1, +$('#f24Fs', w).value)); }); });
         });
       });
     })(i);
-    return seq.then(function () { st.innerHTML = ic('check') + ' ' + pdf.numPages + ' หน้า' + (fill ? ' · แตะตำแหน่งบนแบบฟอร์มเพื่อเพิ่มข้อความ' : ''); $('#f24Print', w).disabled = false; });
+    return seq.then(function () { st.innerHTML = ic('check') + ' ' + pdf.numPages + ' หน้า' + (fill ? (nFields ? ' · ช่องกรอก ' + nFields + ' ช่อง พิมพ์ในช่องสีเทาได้ทันที (แตะตำแหน่งอื่นเพื่อเพิ่มข้อความ)' : ' · แตะตำแหน่งบนแบบฟอร์มเพื่อเพิ่มข้อความ') : ''); $('#f24Print', w).disabled = false; });
   }).catch(function () { st.textContent = 'เปิดไฟล์ PDF ไม่สำเร็จ (ไฟล์ต้นฉบับอาจเสียหาย) กรุณาดาวน์โหลดจากต้นฉบับ'; });
   if (fill) pagesEl.addEventListener('click', function (e) {
-    var pg = e.target.closest('.f24-pg'); if (!pg || e.target.closest('.tb')) return;
+    var pg = e.target.closest('.f24-pg'); if (!pg || e.target.closest('.tb,.f25f')) return;
     var r = pg.getBoundingClientRect(), fs = +$('#f24Fs', w).value;
     var tb = h('<div class="tb" data-fs="' + fs + '"><span class="tbx" title="ลบข้อความนี้">×</span><div class="tbt" contenteditable="true" spellcheck="false"></div></div>');
     tb.style.left = ((e.clientX - r.left) / r.width * 100).toFixed(3) + '%'; tb.style.top = ((e.clientY - r.top) / r.height * 100).toFixed(3) + '%';
@@ -11495,15 +11522,74 @@ function f24PdfEditor(x, bytes, fill) {
   pagesEl.addEventListener('click', function (e) { var bx = e.target.closest('.tbx'); if (bx) { e.stopPropagation(); bx.parentNode.remove(); } });
   $('#f24Print', w).onclick = function () {
     var html = '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="pv22mode" content="raw"><title>' + esc(x.title) + '</title></head><body>' + pages.map(function (p) {
-      var hmm = (184 * p.h / p.w).toFixed(2);
+      var hmm = Math.min(296, 210 * p.h / p.w).toFixed(2);
       var tbs = [].slice.call(p.box.querySelectorAll('.tb')).map(function (t) {
         var txt = (t.querySelector('.tbt') || t).innerText.replace(/\u00a0/g, ' ').replace(/\n$/, '');
-        return txt.trim() ? '<div class="tb" style="left:' + t.style.left + ';top:' + t.style.top + ';font-size:' + (Number(t.getAttribute('data-fs')) * 184 / 210).toFixed(2) + 'pt">' + esc(txt) + '</div>' : '';
+        return txt.trim() ? '<div class="tb" style="left:' + t.style.left + ';top:' + t.style.top + ';font-size:' + Number(t.getAttribute('data-fs')).toFixed(2) + 'pt">' + esc(txt) + '</div>' : '';
+      }).join('') + [].slice.call(p.box.querySelectorAll('.f25f')).map(function (t) {
+        var ck = t.classList.contains('ck'), txt = ck ? (t.classList.contains('on') ? '✓' : '') : (t.querySelector('.tbt') || t).innerText.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+        if (!txt.trim()) return '';
+        return '<div class="tb f25p' + (ck ? ' ck' : '') + '" style="left:' + t.style.left + ';top:' + t.style.top + ';width:' + t.style.width + ';height:' + t.style.height + ';font-size:' + Number(t.getAttribute('data-fs')).toFixed(2) + 'pt">' + esc(txt) + '</div>';
       }).join('');
       return '<div class="pv-page raw" style="height:' + hmm + 'mm"><div class="fz"><img src="' + p.img + '" alt="">' + tbs + '</div></div>';
     }).join('') + '</body></html>';
     pv22Open(); printHtml(html);
   };
+}
+
+/* ---------- v25: ช่องกรอกของแบบฟอร์ม ----------
+ * 1) ไฟล์ PDF ที่มีฟิลด์ฟอร์มจริง (AcroForm) → ใช้ตำแหน่งฟิลด์ตามไฟล์ (ช่องข้อความ / ช่องทำเครื่องหมาย)
+ * 2) ไฟล์ที่ไม่มีฟิลด์ → หากล่องสีเทาที่พิมพ์ไว้บนแบบฟอร์ม (สีเทาเรียบ ไม่มีตัวอักษร) แล้ววางช่องกรอกตรงตำแหน่งนั้น */
+function f25Fields(pg, vp1, cv) {
+  return pg.getAnnotations().then(function (an) {
+    var out = (an || []).filter(function (a) { return a.subtype === 'Widget' && (a.fieldType === 'Tx' || (a.fieldType === 'Btn' && (a.checkBox || a.radioButton))) && !a.hidden && a.rect; }).map(function (a) {
+      var r = vp1.convertToViewportRectangle(a.rect), x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]);
+      return { x: x / vp1.width, y: y / vp1.height, w: Math.abs(r[2] - r[0]) / vp1.width, h: Math.abs(r[3] - r[1]) / vp1.height, ck: a.fieldType === 'Btn', multi: !!a.multiLine, v: a.fieldType === 'Tx' ? String(a.fieldValue || '') : '', src: 'field' };
+    }).filter(function (f) { return f.w > 0.004 && f.h > 0.004; });
+    return out.length ? out : f25Grey(cv);
+  }).catch(function () { return f25Grey(cv); });
+}
+function f25Grey(cv) {
+  try {
+    var W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data;
+    var minRun = Math.round(W * 0.012), act = [], done = [];
+    var isG = function (i) { var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx - mn <= 12 && mn >= 170 && mx <= 240; };
+    for (var y = 0; y < H; y++) {
+      var runs = [], x = 0, row = y * W * 4;
+      while (x < W) { if (isG(row + x * 4)) { var x0 = x; while (x < W && isG(row + x * 4)) x++; if (x - x0 >= minRun) runs.push([x0, x - 1]); } else x++; }
+      var next = [];
+      runs.forEach(function (r) {
+        var m = null; for (var i = 0; i < act.length; i++) { var a = act[i]; if (!a.used && Math.abs(a.x0 - r[0]) <= 3 && Math.abs(a.x1 - r[1]) <= 3) { m = a; break; } }
+        if (m) { m.used = true; m.y1 = y; m.x0 = Math.min(m.x0, r[0]); m.x1 = Math.max(m.x1, r[1]); next.push(m); } else next.push({ x0: r[0], x1: r[1], y0: y, y1: y, used: true });
+      });
+      act.forEach(function (a) { if (!a.used) { if (y - a.y1 <= 2) next.push(a); else done.push(a); } });
+      next.forEach(function (a) { a.used = false; }); act = next;
+    }
+    done = done.concat(act);
+    var minH = Math.round(H * 0.006), maxH = Math.round(H * 0.06);
+    return done.filter(function (a) { var h = a.y1 - a.y0 + 1; return h >= minH && h <= maxH && (a.x1 - a.x0) < W * 0.95; }).map(function (a) {
+      var w = a.x1 - a.x0 + 1, h = a.y1 - a.y0 + 1;
+      return { x: a.x0 / W, y: a.y0 / H, w: w / W, h: h / H, ck: Math.abs(w - h) <= Math.max(4, h * 0.2) && w < W * 0.04, multi: false, v: '', src: 'grey' };
+    }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+  } catch (e) { return []; }
+}
+function f25FieldEl(f, vp1, fs) {
+  var hpt = f.h * vp1.height, size = Math.max(8, Math.min(fs, f.multi ? fs : hpt * 0.82));
+  var el = h(f.ck ? '<div class="f25f ck" role="checkbox" aria-checked="false" tabindex="0" title="แตะเพื่อทำเครื่องหมาย ✓"></div>' : '<div class="f25f"><div class="tbt" contenteditable="true" spellcheck="false" role="textbox" aria-label="ช่องกรอกข้อความ"></div></div>');
+  el.style.left = (f.x * 100).toFixed(3) + '%'; el.style.top = (f.y * 100).toFixed(3) + '%';
+  el.style.width = (f.w * 100).toFixed(3) + '%'; el.style.height = (f.h * 100).toFixed(3) + '%';
+  el.setAttribute('data-fs', size.toFixed(2));
+  el.style.setProperty('--f25fs', (size / vp1.width * 100).toFixed(4));
+  if (!f.ck && f.v) el.firstChild.textContent = f.v;
+  if (f.ck) {
+    var tog = function () { var on = !el.classList.contains('on'); el.classList.toggle('on', on); el.textContent = on ? '✓' : ''; el.setAttribute('aria-checked', String(on)); };
+    el.addEventListener('click', function (e) { e.stopPropagation(); tog(); });
+    el.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tog(); } });
+  } else {
+    el.addEventListener('click', function (e) { e.stopPropagation(); el.firstChild.focus(); });
+    el.firstChild.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !f.multi) { e.preventDefault(); var all = [].slice.call(document.querySelectorAll('.f24-ed .f25f:not(.ck) .tbt')), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); } });
+  }
+  return el;
 }
 
 /* ---------- Word (.docx / Google Docs): แก้ไข เพิ่ม ลบ จัดรูปแบบ แล้วพิมพ์หรือบันทึก ---------- */
@@ -11619,6 +11705,232 @@ function jpPrint(r) {
     var r2 = Object.assign({}, r); r2.remark = ['ชื่อเรื่องตามเนื้อหา: ' + r.subject, r.remark].filter(Boolean).join(' · ');
     return basePrint(r2, rel);
   };
+})();
+</script>
+<script>
+/* =========================================================================
+ *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
+ *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
+ * ========================================================================= */
+var V25 = { build: '20261202073317', want: '', timer: 0 };
+function v25Busy() {
+  try {
+    if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return true;
+    if (document.querySelector('.pv22, #layer .modal-wrap, .f24-ed, .v25pdf')) return true;
+    if ([].some.call(document.querySelectorAll('audio,video'), function (x) { return !x.paused; })) return true;
+    if (window.speechSynthesis && speechSynthesis.speaking) return true;
+  } catch (e) {}
+  return false;
+}
+function v25MaybeReload() {
+  clearTimeout(V25.timer);
+  if (!V25.want || V25.want === V25.build) return;
+  if (v25Busy() || document.visibilityState !== 'visible') { V25.timer = setTimeout(v25MaybeReload, 5000); return; }
+  var last = 0; try { last = Number(sessionStorage.getItem('tll.v25rl') || 0); } catch (e) {}
+  if (Date.now() - last < 90000) { V25.timer = setTimeout(v25MaybeReload, 30000); return; }
+  try { sessionStorage.setItem('tll.v25rl', String(Date.now())); } catch (e) {}
+  try { if (typeof S !== 'undefined' && S.ui && typeof store !== 'undefined') store.set('ui', S.ui); } catch (e) {}
+  if (PSESS && PSESS.inFrame) { try { window.top.postMessage({ tll: 'reload' }, PSESS.origin); } catch (e) {} setTimeout(function () { location.reload(); }, 1500); }
+  else location.reload();
+}
+(function () {
+  if (/^__TLL/.test(V25.build)) return;   // ไฟล์ที่ไม่ได้สร้างผ่านขั้นตอน build
+  var base = applyModes;
+  applyModes = function (m) {
+    var r = base.apply(this, arguments);
+    try { if (m && m.build && m.build !== V25.build && m.build > V25.build) { V25.want = m.build; v25MaybeReload(); } } catch (e) {}
+    return r;
+  };
+})();
+
+/* =========================================================================
+ *  2) บทนิยาม: แต่ละคำนิยาม “…” หมายความว่า … ขึ้นบรรทัดใหม่ (ตามรูปแบบตัวบทของสำนักงานคณะกรรมการกฤษฎีกา)
+ *     ใช้เมื่อมาตรานั้นมีคำนิยามตั้งแต่ 2 คำขึ้นไป · ข้อความตัวบทไม่เปลี่ยน · หน้าเว็บ (อยู่ในวรรคเดิม ไม่นับเป็นวรรคใหม่) และเอกสารพิมพ์ PDF
+ * ========================================================================= */
+var V25_DEF = /\s+(?=“[^”\n]{1,120}”\s*(?:ให้)?หมายความ)/g;
+function v25DefCount(t) { var m = String(t || '').match(/“[^”\n]{1,120}”\s*(?:ให้)?หมายความ/g); return m ? m.length : 0; }
+function v25DefSplit(line) {
+  line = String(line || '');
+  if (v25DefCount(line) < 2) return [line];
+  return line.split(V25_DEF).map(function (x) { return x.trim(); }).filter(String);
+}
+(function () {
+  if (typeof lawHtml === 'function') {
+    var baseLaw = lawHtml;
+    lawHtml = function (text, q, opt) {
+      var out = baseLaw.apply(this, arguments);
+      if (v25DefCount(text) < 2) return out;
+      // แทรกการขึ้นบรรทัดก่อนคำนิยาม เฉพาะในส่วนข้อความ (ไม่แตะแท็ก HTML)
+      return out.replace(/>([^<]+)</g, function (m, txt) { return v25DefCount(txt) ? '>' + txt.replace(V25_DEF, '<br class="v25d">') + '<' : m; });
+    };
+  }
+  if (typeof docSecHtml === 'function') {
+    var baseDoc = docSecHtml;
+    docSecHtml = function (s) {
+      if (s && v25DefCount(s.text) >= 2) { s = Object.assign({}, s, { text: String(s.text).split('\n').map(function (ln) { return v25DefSplit(ln).join('\n'); }).join('\n') }); }
+      return baseDoc(s);
+    };
+  }
+})();
+
+/* =========================================================================
+ *  3) iPad/iPhone: สร้างไฟล์ PDF จริงจากหน้าที่จัดแล้ว (จำนวนหน้าเท่ากับตัวอย่างก่อนพิมพ์)
+ *     - Safari บน iOS ไม่ยอมให้เว็บไซต์ปิดบรรทัด URL/วันที่ที่ Safari พิมพ์เอง และใช้ขอบกระดาษของตัวเอง → เกิดหน้าว่างสลับกัน
+ *     - ไฟล์ PDF ที่สร้างเองจึงไม่มี URL/วันที่ของเบราว์เซอร์ และไม่มีหน้าว่าง · กดแชร์ → พิมพ์ / บันทึกลงไฟล์ ได้ทันที
+ * ========================================================================= */
+var V25_H2C = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
+var V25_JSPDF = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+function v25ScriptIn(win, srcs, test) {
+  if (test(win)) return Promise.resolve();
+  var d = win.document, i = 0;
+  return new Promise(function (res, rej) {
+    var next = function () {
+      if (i >= srcs.length) return rej(new Error('lib'));
+      var s = d.createElement('script'); s.src = srcs[i++];
+      s.onload = function () { test(win) ? res() : next(); }; s.onerror = function () { s.remove(); next(); };
+      (d.head || d.documentElement).appendChild(s);
+    };
+    next();
+  });
+}
+var V25PDF = { busy: false, url: '', file: null };
+function v25PdfName() {
+  var t = ''; try { t = (PV22.el.querySelector('iframe').contentDocument.title || '').trim(); } catch (e) {}
+  return (t || 'เอกสารคลังกฎหมาย').replace(/[\\\/:*?"<>|]+/g, ' ').slice(0, 90) + '.pdf';
+}
+function v25PdfBuild() {
+  if (V25PDF.busy || !PV22.el) return;
+  var fr = PV22.el.querySelector('iframe'), w = fr && fr.contentWindow, d = w && w.document;
+  if (!d) return;
+  var st = PV22.el.querySelector('.pv22-st'), btn = PV22.el.querySelector('[data-pv22p]');
+  var say = function (t) { if (st) st.innerHTML = '<span class="sp21 sm"></span> ' + esc(t); };
+  V25PDF.busy = true; btn.disabled = true; say('กำลังสร้างไฟล์ PDF…');
+  Promise.all([v25ScriptIn(w, V25_H2C, function (x) { return typeof x.html2canvas === 'function'; }), v25ScriptIn(window, V25_JSPDF, function (x) { return !!(x.jspdf && x.jspdf.jsPDF); })]).then(function () {
+    var pages = [].slice.call(d.querySelectorAll('.pv-page'));
+    if (!pages.length) throw new Error('ไม่มีหน้าเอกสาร');
+    var root = d.documentElement, z0 = root.style.getPropertyValue('--z');
+    root.style.setProperty('--z', '1'); d.body.classList.add('v25cap');
+    var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), i = 0;
+    var one = function () {
+      if (i >= pages.length) return Promise.resolve();
+      var pg = pages[i];
+      say('กำลังสร้างไฟล์ PDF หน้า ' + (i + 1) + '/' + pages.length);
+      var r = pg.getBoundingClientRect();
+      return w.html2canvas(pg, { scale: 1.8, backgroundColor: '#ffffff', useCORS: true, logging: false, width: r.width, height: r.height, windowWidth: d.documentElement.scrollWidth, scrollX: 0, scrollY: -w.scrollY }).then(function (cv) {
+        var hmm = Math.min(297, 210 * cv.height / cv.width);
+        if (i) pdf.addPage('a4', 'portrait');
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 210, hmm, undefined, 'FAST');
+        cv.width = cv.height = 0; i++;
+        return new Promise(function (res) { setTimeout(res, 0); }).then(one);
+      });
+    };
+    return one().then(function () {
+      root.style.setProperty('--z', z0 || '1'); d.body.classList.remove('v25cap');
+      var blob = pdf.output('blob'), name = v25PdfName();
+      if (V25PDF.url) { try { URL.revokeObjectURL(V25PDF.url); } catch (e) {} }
+      V25PDF.url = URL.createObjectURL(blob);
+      try { V25PDF.file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { V25PDF.file = null; }
+      if (st) st.innerHTML = ic('check') + ' ไฟล์ PDF พร้อมแล้ว ' + pages.length + ' หน้า';
+      btn.disabled = false; btn.setAttribute('data-v25ready', '1');
+      btn.innerHTML = ic('download') + ' เปิดไฟล์ PDF เพื่อพิมพ์ / บันทึก';
+    }, function (e) { root.style.setProperty('--z', z0 || '1'); d.body.classList.remove('v25cap'); throw e; });
+  }).catch(function (e) {
+    if (st) st.textContent = 'สร้างไฟล์ PDF ไม่สำเร็จ (' + (e && e.message || 'ไม่ทราบสาเหตุ') + ') กรุณากดอีกครั้ง';
+    btn.disabled = false;
+  }).then(function () { V25PDF.busy = false; });
+}
+function v25PdfOpen() {
+  var f = V25PDF.file;
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: f.name }).catch(function (e) { if (!e || e.name !== 'AbortError') window.open(V25PDF.url, '_blank'); });
+    return;
+  }
+  var a = document.createElement('a'); a.href = V25PDF.url; a.target = '_blank'; a.rel = 'noopener'; a.download = (f && f.name) || 'document.pdf';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+(function () {
+  var basePrint = pv22Print;
+  pv22Print = function () {
+    if (!pv22IsIOS()) return basePrint.apply(this, arguments);
+    var btn = PV22.el && PV22.el.querySelector('[data-pv22p]');
+    if (btn && btn.getAttribute('data-v25ready')) return v25PdfOpen();
+    v25PdfBuild();
+  };
+  var baseClose = pv22Close;
+  pv22Close = function () { V25PDF.file = null; if (V25PDF.url) { try { URL.revokeObjectURL(V25PDF.url); } catch (e) {} V25PDF.url = ''; } return baseClose.apply(this, arguments); };
+})();
+</script>
+<script>
+/* =========================================================================
+ *  v25 — เสียงอ่านกฎหมาย: เสียงผู้ชายวัยหนุ่มเท่านั้น (Gemini) · ลำดับการอ่าน ชื่อกฎหมาย › ชื่อมาตรา › มาตรา › เนื้อหา
+ *  - เว้นช่วงระหว่างวรรค (เซิร์ฟเวอร์ต่อเสียงทีละวรรคพร้อมช่วงเงียบ) · เว้น 2 วินาทีระหว่างมาตรา (ตามเดิม)
+ *  - ปรับความเร็วได้จริง 0.5×–2× (เสียงไม่เพี้ยน) · ปุ่มมาตราก่อนหน้า / ถัดไป ตามเดิม
+ *  - ไม่มีตัวเลือกเสียงผู้หญิงอีกต่อไป
+ * ========================================================================= */
+var V25V = { rate: 1, RATES: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };
+try { var r25 = Number(localStorage.getItem('tll.v25.rate')); if (V25V.RATES.indexOf(r25) > -1) V25V.rate = r25; } catch (e) {}
+V18.voice = 'm';
+try { localStorage.setItem('tll.v18.voice', 'm'); } catch (e) {}
+v18Pick = function () { V18.voice = 'm'; return Promise.resolve('m'); };
+
+/* ชื่อมาตราที่ตั้งไว้ (อ่านเมื่อเป็นชื่อจริง ไม่ใช่ข้อความต้นมาตราที่ตัดมาแสดงบนป้าย ซึ่งจะถูกอ่านซ้ำในเนื้อหาอยู่แล้ว) */
+function v25SecTitle(s) {
+  var n = String(s && s.name || '').trim(), t = String(s && s.text || '').replace(/\s+/g, ' ').trim();
+  if (!n || /…$/.test(n) || t.indexOf(n.replace(/\s+/g, ' ')) === 0) return '';
+  return n;
+}
+(function () {
+  var baseText = v18Text;
+  v18Text = function (s, withLaw) {
+    var out = baseText(s, false).split('\n');   // บรรทัดแรก = “มาตรา …”
+    var l = LAWS[s.law] || {}, title = v25SecTitle(s);
+    out[0] = [(l.title || '').trim(), title, out[0].replace(/\.$/, '')].filter(String).map(function (x) { return x.replace(/[.\s]+$/, ''); }).join('. ') + '.';
+    return out.join('\n');
+  };
+})();
+
+/* ความเร็ว: ใช้กับไฟล์เสียง (คงระดับเสียงเดิม) และเสียงของอุปกรณ์ */
+function v25ApplyRate() {
+  var a = V18.audio;
+  if (a) { try { a.preservesPitch = true; a.webkitPreservesPitch = true; a.mozPreservesPitch = true; } catch (e) {} a.defaultPlaybackRate = V25V.rate; a.playbackRate = V25V.rate; }
+  var b = V18.bar; if (b) { var l = b.querySelector('.v25-rate b'); if (l) l.textContent = V25V.rate.toFixed(2).replace(/0$/, '') + '×'; }
+}
+function v25SetRate(r) {
+  V25V.rate = r; try { localStorage.setItem('tll.v25.rate', String(r)); } catch (e) {}
+  v25ApplyRate();
+  // เสียงของอุปกรณ์เปลี่ยนความเร็วกลางประโยคไม่ได้ → อ่านช่วงเดิมต่อด้วยความเร็วใหม่
+  if (typeof V20 !== 'undefined' && V20.mode === 'web' && V18.playing && window.speechSynthesis && speechSynthesis.speaking) v20WebAt(V18.idx);
+}
+(function () {
+  var baseAudio = v18Audio;
+  v18Audio = function () {
+    var fresh = !V18.audio, a = baseAudio.apply(this, arguments);
+    if (fresh && a) { ['play', 'loadedmetadata', 'playing'].forEach(function (ev) { a.addEventListener(ev, v25ApplyRate); }); v25ApplyRate(); }
+    return a;
+  };
+  var baseBar = v18Bar;
+  v18Bar = function () {
+    var b = baseBar.apply(this, arguments);
+    if (b && !b.querySelector('.v25-rate')) {
+      var g = b.querySelector('.v18-g'); if (g) g.remove();   // ไม่มีตัวเลือกเสียงผู้หญิง
+      var c = b.querySelector('.v18-c') || b;
+      var st = c.querySelector('[data-v18c="stop"]');
+      var sp = h('<div class="v25-rate" role="group" aria-label="ความเร็วเสียงอ่าน"><button class="icon-btn" data-v25r="-1" aria-label="อ่านช้าลง">−</button><b aria-live="polite"></b><button class="icon-btn" data-v25r="1" aria-label="อ่านเร็วขึ้น">+</button></div>');
+      if (st) c.insertBefore(sp, st); else c.appendChild(sp);
+      sp.addEventListener('click', function (e) {
+        var x = e.target.closest('[data-v25r]'); if (!x) return; e.stopPropagation();
+        var i = V25V.RATES.indexOf(V25V.rate) + Number(x.getAttribute('data-v25r'));
+        v25SetRate(V25V.RATES[Math.max(0, Math.min(V25V.RATES.length - 1, i))]);
+      });
+      v25ApplyRate();
+    }
+    return b;
+  };
+  var basePaint = v18Paint;
+  v18Paint = function (status) { V18.voice = 'm'; var r = basePaint.apply(this, arguments); var s = V18.bar && V18.bar.querySelector('#v18S'); if (s && !status) s.textContent = s.textContent.replace(/เสียงผู้ชาย$/, 'เสียงผู้ชาย · ความเร็ว ' + V25V.rate + '×'); return r; };
+  // เสียงของอุปกรณ์: เลือกเสียงผู้ชายภาษาไทยถ้าอุปกรณ์มี (ถ้าไม่มี ใช้เสียงไทยที่มีโดยลดระดับเสียงลง)
+  if (typeof v20Voice === 'function') { var baseVoice = v20Voice; v20Voice = function () { return baseVoice('m'); }; }
 })();
 </script>
 <script>

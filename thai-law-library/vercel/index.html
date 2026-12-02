@@ -83,6 +83,7 @@
       if (m.tll === 'sess-get') { var v = null; try { v = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (x) {} e.source.postMessage({ tll: 'sess', token: v && v.token || '', member: v && v.member || null }, e.origin); }
       else if (m.tll === 'sess-set' && typeof m.token === 'string' && m.token.length < 400) localStorage.setItem(SK, JSON.stringify({ token: m.token, member: m.member || null, at: Date.now() }));
       else if (m.tll === 'sess-del') localStorage.removeItem(SK);
+      else if (m.tll === 'reload') { var fr = document.getElementById('app'); if (fr && Date.now() - (window.__tllRl || 0) > 60000) { window.__tllRl = Date.now(); var u = fr.src; fr.src = 'about:blank'; setTimeout(function () { fr.src = u; }, 50); } }
     } catch (x) {}
   });
   var t0 = setTimeout(function () { open(URL0); }, 1200);
