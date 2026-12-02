@@ -1,6 +1,5 @@
 # THAI LAW LIBRARY | คลังกฎหมาย
 User-agent: *
 Allow: /
-Disallow: /config.js
 
 Sitemap: https://thailawlibrary.vercel.app/sitemap.xml
