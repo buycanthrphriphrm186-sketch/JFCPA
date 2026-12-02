@@ -49,7 +49,7 @@ function frView(el) {
   var load = function () {
     list.innerHTML = '<div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการคำพิพากษา…</div></div>'; pager.innerHTML = '';
     api('frList', { page: st.page, year: st.year, q: st.q }, { timeout: 90000 }).then(function (r) {
-      info.innerHTML = 'ในฐานข้อมูล ' + fmtN(r.total) + ' ฉบับ · ' + esc(frImp(r.imported)) + (st.q && r.found !== undefined ? ' · ผลการค้นหา ' + fmtN(r.found) + ' ฉบับ' : '') + (r.year ? ' · ตั้งแต่ปี ค.ศ. ' + r.year : (!st.q ? ' · เรียงจากล่าสุด' : ''));
+      info.innerHTML = (r.total ? 'ในฐานข้อมูล ' + fmtN(r.total) + ' ฉบับ · ' : (r.pages ? 'ผลลัพธ์ ' + fmtN(r.pages) + ' หน้า · ' : '')) + 'ข้อมูลจากเว็บไซต์ Cour de cassation · ' + esc(frImp(r.imported)) + (st.q && r.found ? ' · ผลการค้นหา ' + fmtN(r.found) + ' ฉบับ' : '') + (r.year ? ' · ตั้งแต่ปี ค.ศ. ' + r.year : (!st.q ? ' · เรียงจากล่าสุด' : ''));
       if (r.searchPending) { list.innerHTML = '<div class="panel flat"><p>' + esc(r.msg) + '</p></div>'; return; }
       if (!r.items.length) { list.innerHTML = '<div class="panel flat"><p class="small muted">ไม่พบคำพิพากษา</p></div>'; return; }
       list.innerHTML = r.items.map(function (x) {
@@ -62,7 +62,7 @@ function frView(el) {
   };
   el.onclick = function (e) {
     var t = e.target.closest('[data-fr],#frGo,#frPrev,#frNext,#frRetry'); if (!t) return;
-    if (t.hasAttribute('data-fr')) { st.open = +t.getAttribute('data-fr'); store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    if (t.hasAttribute('data-fr')) { var fv = t.getAttribute('data-fr'); st.open = /^\d+$/.test(fv) ? +fv : fv; store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     if (t.id === 'frGo') { st.q = $('#frQ', el).value.trim(); st.page = 0; }
     else if (t.id === 'frPrev') st.page = Math.max(0, st.page - 1);
     else if (t.id === 'frNext') st.page++;

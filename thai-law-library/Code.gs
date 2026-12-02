@@ -6988,5 +6988,252 @@ function apiTts25_(p, ctx) {
 }
 ROUTES.tts = { fn: apiTts25_, auth: true, limit: 300 };
 ROUTES.ttsStatus = { fn: function () { var on = !!tts25Key_(); return { on: on, engine: on ? 'gemini' : 'off' }; }, limit: 300 };
+/* =========================================================================
+ *  v26 — คำพิพากษาศาลฎีกาญี่ปุ่น ฉบับต้นฉบับภาษาญี่ปุ่น (最高裁判所 · courts.go.jp/hanrei)
+ *  - รายการล่าสุดจากหน้า “最近の最高裁判例” ของศาล (20 รายการล่าสุด) + โหลดเพิ่ม (ไล่เลขเอกสารของศาลย้อนหลัง เฉพาะศาลฎีกา)
+ *  - เปิดอ่าน: ข้อมูลคดีตามต้นฉบับ + ไฟล์คำพิพากษาฉบับเต็ม (PDF ของศาล) ส่งให้หน้าเว็บแสดงข้อความต้นฉบับ
+ *  - แปลญี่ปุ่น → ไทย เมื่อผู้ใช้กดปุ่มเท่านั้น: Gemini API (GEMINI_API_KEY) → สำรอง Google Translate (LanguageApp)
+ *    ข้อความต้นฉบับไม่ถูกแก้ไข คำแปลแสดงแยกต่างหาก
+ * ========================================================================= */
+var JP26 = {
+  base: 'https://www.courts.go.jp',
+  recent: '/hanrei/search2/index.html?courtCaseType=1&filter[recent]=1',
+  scan: 240, ttl: 21600,
+  trModels: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash'],
+  trSys: 'You are a professional legal translator from Japanese to Thai (ภาษาไทย). Always answer in Thai script only. Translate faithfully and completely, keep the numbering, headings and line breaks of the source, keep names and case numbers, do not summarise, do not add commentary. Never convert Japanese era years to another calendar: write 令和8年 as "ปีเรวะที่ 8", 平成9年 as "ปีเฮเซที่ 9", 昭和32年 as "ปีโชวะที่ 32" (days and months may be translated). Terms: 主文 = "ข้อความส่วนวินิจฉัย (主文)", 理由 = "เหตุผล (理由)", 最高裁判所 = "ศาลฎีกา", 第一小法廷 = "องค์คณะย่อยที่หนึ่ง", 大法廷 = "องค์คณะใหญ่", 原決定 = "คำสั่งศาลชั้นก่อน", 原々裁判 = "คำสั่งศาลชั้นต้นเดิม", 刑訴法 = "ประมวลกฎหมายวิธีพิจารณาความอาญา", 憲法 = "รัฐธรรมนูญ"; keep 事件番号 such as 令和８年（し）第７９７号 unchanged in Japanese.'
+};
+function jp26Metas_(html) {
+  var o = {}, re = /<meta\s+([^>]*?)\/?>/gi, m;
+  while ((m = re.exec(html))) {
+    var a = m[1], n = /\bname="([^"]*)"/i.exec(a), c = /\bcontent="([^"]*)"/i.exec(a);
+    if (n && c && !(n[1] in o)) o[n[1]] = jp26Ent_(c[1]);
+  }
+  return o;
+}
+function jp26Ent_(s) { return String(s || '').replace(/&#x([0-9a-f]+);/gi, function (x, h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/&#(\d+);/g, function (x, d) { return String.fromCharCode(+d); }).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'); }
+/** ตารางข้อมูลคดี <dt>หัวข้อ</dt><dd>ข้อความ</dd> ตามที่ศาลแสดง */
+function jp26Dl_(html) {
+  var o = {}, re = /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi, m;
+  while ((m = re.exec(html))) {
+    var k = jp26Ent_(m[1].replace(/<[^>]+>/g, '')).trim(), v = jp26Ent_(m[2].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (k && !(k in o)) o[k] = v.split('\n').map(function (x) { return x.trim(); }).join('\n').trim();
+  }
+  return o;
+}
+function jp26Parse_(html, id) {
+  var mt = jp26Metas_(html), dl = jp26Dl_(html);
+  if (!mt.composite_jiken_number && !dl['事件番号']) return { id: id, ok: false };
+  var pdf = (mt.pdf_url || '').replace(/\/\/+hanrei-pdf/, '/hanrei-pdf') || (JP26.base + '/assets/hanrei/hanrei-pdf-' + id + '.pdf');
+  var o = {
+    id: id, sc: String(mt.court_case_type || '') === '1' || /最高裁判所/.test(mt.court_name || dl['法廷名'] || ''),
+    caseNo: mt.composite_jiken_number || dl['事件番号'] || '', caseName: mt.jiken_name || dl['事件名'] || '',
+    date: String(mt.judge_date || '').slice(0, 10), dateJa: mt.judge_date_wareki || dl['裁判年月日'] || '',
+    court: mt.court_name || dl['法廷名'] || '', kind: mt.judge_type_name || dl['裁判種別'] || '', result: mt.judge_result_name || dl['結果'] || '',
+    reporter: dl['判例集等巻・号・頁'] || '',
+    prior: [mt.genshin_court_name, mt.genshin_branch_name].filter(String).join(' ') || dl['原審裁判所名'] || '',
+    priorNo: mt.genshin_composite_jiken_number || dl['原審事件番号'] || '', priorDate: mt.genshin_judge_date_wareki || dl['原審裁判年月日'] || '',
+    issues: dl['判示事項'] || mt.note_1 || '', gist: dl['裁判要旨'] || '', refs: dl['参照法条'] || mt.reference || '',
+    pdf: pdf, source: JP26.base + '/hanrei/' + id + '/detail2/index.html'
+  };
+  o.ok = !!o.caseNo;
+  return o;
+}
+function jp26Fetch_(ids) {
+  var out = {}, need = [];
+  ids.forEach(function (id) { var h = cacheGetBig_('jp26d_' + id); if (h) out[id] = h; else need.push(id); });
+  for (var i = 0; i < need.length; i += 60) {
+    var part = need.slice(i, i + 60);
+    var res = UrlFetchApp.fetchAll(part.map(function (id) { return { url: JP26.base + '/hanrei/' + id + '/detail2/index.html', muteHttpExceptions: true, followRedirects: true }; }));
+    res.forEach(function (r, k) {
+      var id = part[k], code = r.getResponseCode(), o;
+      if (code === 404) o = { id: id, ok: false };
+      else if (code !== 200) { out[id] = { id: id, ok: false, retry: true }; return; }
+      else o = jp26Parse_(r.getContentText('UTF-8'), id);
+      out[id] = o;
+      try { cachePutBig_('jp26d_' + id, o, JP26.ttl); } catch (e) {}
+    });
+  }
+  return out;
+}
+function jp26Recent_() {
+  var hit = cacheGetBig_('jp26recent'); if (hit && hit.length) return hit;
+  var r = UrlFetchApp.fetch(JP26.base + JP26.recent, { muteHttpExceptions: true, followRedirects: true });
+  if (r.getResponseCode() !== 200) return [];
+  var t = r.getContentText('UTF-8'), re = /\/hanrei\/(\d+)\/detail2\/index\.html/g, m, ids = [];
+  while ((m = re.exec(t))) { var n = Number(m[1]); if (ids.indexOf(n) < 0) ids.push(n); }
+  if (ids.length) try { cachePutBig_('jp26recent', ids, 3600); } catch (e) {}
+  return ids;
+}
+function jp26Item_(o) { return { id: o.id, caseNo: o.caseNo, caseName: o.caseName, date: o.date, dateJa: o.dateJa, court: o.court, kind: o.kind, result: o.result, issues: String(o.issues || '').slice(0, 500) }; }
+function apiJp26List_(p) {
+  var before = Math.floor(Number(p.before) || 0), ids;
+  if (!before) {
+    ids = jp26Recent_();
+    if (!ids.length) return fail_('UPSTREAM', 'เว็บไซต์ศาลฎีกาญี่ปุ่นตอบสนองช้าชั่วคราว กรุณาลองอีกครั้ง');
+  } else { ids = []; for (var id = before - 1; id > before - 1 - JP26.scan && id > 0; id--) ids.push(id); }
+  var got = jp26Fetch_(ids);
+  var items = ids.map(function (i) { return got[i]; }).filter(function (o) { return o && o.ok && o.sc; }).map(jp26Item_);
+  items.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; });
+  var minId = ids.reduce(function (a, b) { return Math.min(a, b); }, Infinity);
+  return { items: items, next: minId > 1 ? minId : 0, scanned: ids.length, source: JP26.base + JP26.recent };
+}
+function apiJp26Get_(p) {
+  var id = Math.max(1, Math.floor(Number(p.id) || 0)), o = jp26Fetch_([id])[id];
+  if (!o || !o.ok) return fail_('NOT_FOUND', 'ไม่พบคำพิพากษานี้บนเว็บไซต์ศาลญี่ปุ่น');
+  var res = Object.assign({}, o);
+  if (p.pdf !== false) {
+    try {
+      var r = UrlFetchApp.fetch(o.pdf, { muteHttpExceptions: true, followRedirects: true });
+      var b = r.getResponseCode() === 200 ? r.getBlob().getBytes() : null;
+      if (b && b.length > 4 && b[0] === 37 && b[1] === 80 && b.length < 9 * 1024 * 1024) res.pdfB64 = Utilities.base64Encode(b);
+      else res.pdfErr = 'ไฟล์ฉบับเต็มของศาลยังโหลดไม่ได้ในขณะนี้';
+    } catch (e) { res.pdfErr = 'ไฟล์ฉบับเต็มของศาลยังโหลดไม่ได้ในขณะนี้'; }
+  }
+  return res;
+}
+/* ---------- แปลญี่ปุ่น → ไทย (เมื่อผู้ใช้กดปุ่มเท่านั้น) ---------- */
+function jp26Chunks_(text, max) {
+  var out = [], cur = '';
+  String(text || '').split('\n').forEach(function (ln) {
+    while (ln.length > max) { if (cur) { out.push(cur); cur = ''; } out.push(ln.slice(0, max)); ln = ln.slice(max); }
+    if ((cur + '\n' + ln).length > max && cur) { out.push(cur); cur = ln; } else cur = cur ? cur + '\n' + ln : ln;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function jp26Gemini_(key, chunks) {
+  var out = new Array(chunks.length), todo = chunks.map(function (x, i) { return i; }), last = '';
+  for (var mi = 0; mi < JP26.trModels.length && todo.length; mi++) {
+    for (var round = 0; round < 2 && todo.length; round++) {
+      if (round) Utilities.sleep(1500);
+      var rs = UrlFetchApp.fetchAll(todo.map(function (i) {
+        return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + JP26.trModels[mi] + ':generateContent', method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+          payload: JSON.stringify({ systemInstruction: { parts: [{ text: JP26.trSys }] }, contents: [{ parts: [{ text: 'แปลข้อความภาษาญี่ปุ่นต่อไปนี้เป็นภาษาไทย:\n\n' + chunks[i] }] }], generationConfig: { temperature: 0 } }) };
+      })), left = [];
+      rs.forEach(function (r, k) {
+        var i = todo[k], t = '';
+        if (r.getResponseCode() === 200) { try { var j = JSON.parse(r.getContentText()); t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (x) { return x.text || ''; }).join('').trim(); } catch (e) {} }
+        else last = r.getResponseCode() + ' ' + String(r.getContentText() || '').slice(0, 160);
+        // ต้องเป็นภาษาไทยจริง (ไม่ใช่ส่งข้อความญี่ปุ่นกลับมา)
+        if (t && /[฀-๿]/.test(t) && (t.match(/[฀-๿]/g) || []).length > (t.match(/[぀-ヿ一-鿿]/g) || []).length) out[i] = t; else left.push(i);
+      });
+      todo = left;
+    }
+  }
+  if (todo.length) throw new Error('gemini ' + last);
+  return out;
+}
+function apiJp26Tr_(p) {
+  var text = String(p.text || '').replace(/\r/g, '').trim().slice(0, 24000);
+  if (!text) return fail_('EMPTY', 'ไม่มีข้อความสำหรับแปล');
+  var hsh = sha256Hex_('jp26tr|' + text).slice(0, 40), c = CacheService.getScriptCache(), hit = cacheGetBig_('jp26tr_' + hsh);
+  if (hit) return hit;
+  var chunks = jp26Chunks_(text, 3500), th = null, engine = '', key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (key) { try { th = jp26Gemini_(key, chunks); engine = 'gemini'; } catch (e) { logError_('jp26.tr.gemini', e, ''); } }
+  if (!th) {
+    try { th = chunks.map(function (x) { return LanguageApp.translate(x, 'ja', 'th'); }); engine = 'google'; }
+    catch (e) { logError_('jp26.tr.google', e, ''); return fail_('TR_FAIL', 'ระบบแปลภาษาไม่ตอบสนองในขณะนี้ กรุณากดแปลอีกครั้ง'); }
+  }
+  var out = { th: th.join('\n'), engine: engine, chars: text.length };
+  try { cachePutBig_('jp26tr_' + hsh, out, JP26.ttl); } catch (e) {}
+  return out;
+}
+ROUTES.jp26List = Object.assign({}, ROUTES.dekaGet || {}, { fn: apiJp26List_, limit: 600 });
+ROUTES.jp26Get = Object.assign({}, ROUTES.dekaGet || {}, { fn: apiJp26Get_, limit: 600 });
+ROUTES.jp26Tr = Object.assign({}, ROUTES.dekaGet || {}, { fn: apiJp26Tr_, limit: 120 });
+/* =========================================================================
+ *  v26 — คำพิพากษาศาลฝรั่งเศส (Cour de cassation) ดึงจากเว็บไซต์ทางการของศาลโดยตรง
+ *  เหตุผล: ชุดข้อมูลเดิม (Hugging Face datasets-server) ใช้งานไม่ได้แล้ว — ตอบกลับ “Scan size limit exceeded”
+ *  แหล่งข้อมูล: courdecassation.fr (Judilibre · ข้อมูลเปิด Licence Ouverte 2.0)
+ *  - รายการ: หน้าค้นหาของศาล เรียงจากล่าสุด · ค้นหาด้วยคำหรือเลข Pourvoi · กรองตามปี
+ *  - ฉบับเต็ม: หน้าคำพิพากษาของศาล ข้อความตามต้นฉบับ ไม่แก้ไข ไม่ตัดทอน
+ *  รูปแบบข้อมูลที่ส่งให้หน้าเว็บเหมือนเดิม (frList / frGet)
+ * ========================================================================= */
+var FR26 = { base: 'https://www.courdecassation.fr', per: 20, ttl: 21600 };
+function fr26Lines_(html) {
+  var h = String(html || '').replace(/<(script|style|noscript|svg|form)[\s\S]*?<\/\1>/gi, '');
+  h = h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h\d|li|dt|dd|tr|section|article|header|span class="[^"]*title[^"]*")>/gi, '\n').replace(/<(h\d)[^>]*>/gi, '\n').replace(/<[^>]+>/g, '');
+  return jp26Ent_(h).split('\n').map(function (s) { return s.replace(/[ \t ]+/g, ' ').trim(); }).filter(Boolean);
+}
+var FR26_MON = { janvier: 1, 'février': 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, 'août': 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, 'décembre': 12, decembre: 12 };
+function fr26Iso_(s) {
+  var m = /(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i.exec(String(s || '')); if (!m) return '';
+  var mo = FR26_MON[m[2].toLowerCase()]; if (!mo) return '';
+  return m[3] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+/** หน้าคำพิพากษา → ข้อมูลตามต้นฉบับ */
+function fr26Parse_(html, id) {
+  var h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html), head = h1 ? jp26Ent_(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : '';
+  var lines = fr26Lines_(html), at = function (re, from) { for (var i = from || 0; i < lines.length; i++) if (re.test(lines[i])) return i; return -1; };
+  var i0 = head ? at(/Pourvoi n°|Cour de cassation/) : -1;
+  var num = (/Pourvoi n°\s*([0-9]{2}-[0-9]{2}\.[0-9]{3})/.exec(head) || /n°\s*([0-9]{2}-[0-9]{2}\.[0-9]{3})/.exec(lines.join(' ')) || [])[1] || '';
+  if (!num && !/Cour de cassation/.test(head)) return { id: id, ok: false };
+  var iTit = at(/^Titres et sommaires$/i), iTxt = at(/^Texte de la d[ée]cision$/i), iEnd = at(/^(Travaux Pr[ée]paratoires|D[ée]cision attaqu[ée]e|Textes appliqu[ée]s|Les dates cl[ée]s|Restez inform[ée])$/i, iTxt > -1 ? iTxt : 0);
+  var iAtt = at(/^D[ée]cision attaqu[ée]e$/i), iApp = at(/^Textes appliqu[ée]s$/i), iKey = at(/^(Les dates cl[ée]s|Restez inform[ée]|Rapprochements de jurisprudence)$/i, Math.max(iApp, iAtt, 0));
+  var meta = i0 > -1 ? lines.slice(i0 + 1, iTit > -1 ? iTit : (iTxt > -1 ? iTxt : i0 + 6)) : [];
+  var text = iTxt > -1 ? lines.slice(iTxt + 1, iEnd > iTxt ? iEnd : lines.length) : [];
+  var themes = iTit > -1 ? lines.slice(iTit + 1, iTxt > iTit ? iTxt : iTit + 4) : [];
+  var sol = ''; for (var k = 0; k < Math.min(text.length, 14); k++) { if (/^(Arr[êe]t|Ordonnance|D[ée]cision) du /i.test(text[k]) && text[k + 1] && text[k + 1].length < 60) { sol = text[k + 1]; break; } }
+  var type = /^Arr[êe]t/i.test(text.filter(function (x) { return /^(Arr[êe]t|Ordonnance|Avis) (n°|du)/i.test(x); })[0] || '') ? 'Arrêt' : (text.some(function (x) { return /^Ordonnance/i.test(x); }) ? 'Ordonnance' : 'Autre');
+  var o = {
+    id: id, row: id, date: fr26Iso_(head), number: num,
+    chamber: (meta.filter(function (x) { return /Chambre|Assembl[ée]e|Premi[èe]re pr[ée]sidence/i.test(x); })[0] || '').replace(/\s*-\s*$/, ''),
+    formation: meta.filter(function (x) { return /^Formation/i.test(x); })[0] || '',
+    publication: meta.filter(function (x) { return /Publi[ée]|In[ée]dit|Bulletin|Rapport/i.test(x) && !/^ECLI/.test(x); }),
+    ecli: (meta.filter(function (x) { return /^ECLI:/.test(x); })[0] || ''),
+    themes: themes.slice(0, 6), solution: sol, type: type,
+    summary: themes.join('\n'), text: text.join('\n'),
+    contested: iAtt > -1 ? lines.slice(iAtt + 1, iApp > iAtt ? iApp : iAtt + 5).join(' ') : '',
+    visa: iApp > -1 ? lines.slice(iApp + 1, iKey > iApp ? iKey : iApp + 6) : [],
+    jurisdiction: 'Cour de cassation', source: FR26.base + '/decision/' + id, imported: Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd')
+  };
+  o.ok = !!(o.number || o.text);
+  return o;
+}
+function fr26Fetch_(ids) {
+  var out = {}, need = [];
+  ids.forEach(function (id) { var h = cacheGetBig_('fr26d_' + id); if (h) out[id] = h; else need.push(id); });
+  if (need.length) {
+    var rs = UrlFetchApp.fetchAll(need.map(function (id) { return { url: FR26.base + '/decision/' + id, muteHttpExceptions: true, followRedirects: true, headers: { 'Accept-Language': 'fr-FR,fr;q=0.9' } }; }));
+    rs.forEach(function (r, k) {
+      var id = need[k]; if (r.getResponseCode() !== 200) { out[id] = { id: id, ok: false }; return; }
+      var o = fr26Parse_(r.getContentText('UTF-8'), id); out[id] = o;
+      if (o.ok) try { cachePutBig_('fr26d_' + id, o, FR26.ttl); } catch (e) {}
+    });
+  }
+  return out;
+}
+function fr26Card_(o) { return { row: o.id, id: o.id, date: o.date, number: o.number, chamber: o.chamber, solution: o.solution, type: o.type, themes: o.themes, summary: String(o.summary || '').slice(0, 420), publication: o.publication, ecli: o.ecli }; }
+function apiFrList26_(p) {
+  var q = String(p.q || '').trim().slice(0, 120), page = Math.max(0, Math.floor(Number(p.page) || 0)), year = Number(p.year) || 0;
+  var url = FR26.base + '/recherche-judilibre?search_api_fulltext=' + encodeURIComponent(q) + '&sort=' + (year && !q ? 'date-asc' : 'date-desc') + '&items_per_page=' + FR26.per + '&page=' + page;
+  if (year >= 1800 && year <= 2100) url += '&date_du=' + year + '-01-01&date_au=' + year + '-12-31';
+  var key = 'fr26l_' + sha256Hex_(url).slice(0, 24), hit = cacheGetBig_(key), ids, pages;
+  if (hit) { ids = hit.ids; pages = hit.pages; }
+  else {
+    var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'Accept-Language': 'fr-FR,fr;q=0.9' } });
+    if (r.getResponseCode() !== 200) return fail_('UPSTREAM', 'เว็บไซต์ศาล Cour de cassation ตอบสนองช้าชั่วคราว กรุณาลองอีกครั้ง');
+    var t = r.getContentText('UTF-8'), re = /\/decision\/([0-9a-f]{24})/g, m; ids = [];
+    if (/queue-fair|waiting room|file d'attente/i.test(t) && !/\/decision\/[0-9a-f]{24}/.test(t)) return fail_('UPSTREAM', 'เว็บไซต์ศาลฝรั่งเศสมีผู้ใช้จำนวนมาก (ระบบคิวของศาล) กรุณาลองอีกครั้งในอีกสักครู่');
+    while ((m = re.exec(t))) if (ids.indexOf(m[1]) < 0) ids.push(m[1]);
+    var pm = /Page\s+\d+\s+sur\s+([\d\s ]+)/i.exec(t); pages = pm ? Number(pm[1].replace(/\D/g, '')) : 0;
+    try { cachePutBig_(key, { ids: ids, pages: pages }, 1800); } catch (e) {}
+  }
+  var got = fr26Fetch_(ids.slice(0, FR26.per));
+  var items = ids.slice(0, FR26.per).map(function (id) { return got[id]; }).filter(function (o) { return o && o.ok; }).map(fr26Card_);
+  var out = { total: null, pages: pages, imported: Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd'), items: items, page: page, source: url };
+  if (q) out.found = pages ? null : items.length;
+  if (year) out.year = year;
+  return out;
+}
+function apiFrGet26_(p) {
+  var id = String(p.row || p.id || '').trim();
+  if (!/^[0-9a-f]{24}$/.test(id)) return fail_('NOT_FOUND', 'ไม่พบคำพิพากษานี้ (รายการเดิมจากแหล่งข้อมูลเก่า) กรุณาเปิดจากรายการใหม่อีกครั้ง');
+  var o = fr26Fetch_([id])[id];
+  if (!o || !o.ok) return fail_('NOT_FOUND', 'ไม่พบคำพิพากษานี้บนเว็บไซต์ Cour de cassation');
+  return o;
+}
+ROUTES.frList = Object.assign({}, ROUTES.frList || ROUTES.dekaGet || {}, { fn: apiFrList26_, limit: 600 });
+ROUTES.frGet = Object.assign({}, ROUTES.frGet || ROUTES.dekaGet || {}, { fn: apiFrGet26_, limit: 600 });
 
-CONFIG.BUILD = '20261202162009';
+CONFIG.BUILD = '20261202165355';
