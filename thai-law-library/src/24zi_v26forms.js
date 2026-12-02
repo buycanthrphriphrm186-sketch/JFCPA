@@ -187,4 +187,6 @@ f24WordEditor = function (x, bytes) {
     });
   };
 };
+/* ไม่ให้ระบบแปลหน้าเว็บอัตโนมัติไปแปลข้อความในแบบพิมพ์และข้อความที่ผู้ใช้กรอก */
+if (typeof UI13_SKIP === 'string') UI13_SKIP += ',.f24-doc,.f24-pages,.f25f,.f26w,.f26pv';
 </script>

@@ -8952,7 +8952,7 @@ function ui13Flush() {
     api('translate', { to: UI13.lang, texts: keys }, { timeout: 60000, silent: true }).then(function (r) {
       keys.forEach(function (k, i) { if (r.texts && r.texts[i]) UI13.dict[k] = r.texts[i]; });
       ui13Save();
-    }).catch(function () {}).then(function () { UI13.busy = false; ui13Apply(document.getElementById('root') || document.body); if (Object.keys(UI13.queue).length) ui13Flush(); });
+    }).catch(function () {}).then(function () { UI13.busy = false; ui13Apply(document.body); if (Object.keys(UI13.queue).length) ui13Flush(); });
   }, 250);
 }
 function ui13Start() {
@@ -11722,7 +11722,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261202172403', want: '', timer: 0 };
+var V25 = { build: '20261202173746', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -12119,6 +12119,8 @@ function jp26Reader(el, st) {
     });
   }).catch(function (e) { box.innerHTML = '<p>' + esc((e && e.msg) || 'โหลดคำพิพากษาไม่สำเร็จ') + '</p><button class="btn" id="jp26Re">ลองอีกครั้ง</button>'; var b = $('#jp26Re', box); if (b) b.onclick = function () { refreshCurrent(); }; });
 }
+/* คำแปลไทยของคำพิพากษาญี่ปุ่นเป็นเนื้อหา ไม่ใช่ข้อความหน้าเว็บ: ไม่ให้แปลซ้ำ */
+if (typeof UI13_SKIP === 'string') UI13_SKIP += ',.jp26-th,.jp26-orig';
 </script>
 <script>
 /* =========================================================================
@@ -12406,6 +12408,8 @@ f24WordEditor = function (x, bytes) {
     });
   };
 };
+/* ไม่ให้ระบบแปลหน้าเว็บอัตโนมัติไปแปลข้อความในแบบพิมพ์และข้อความที่ผู้ใช้กรอก */
+if (typeof UI13_SKIP === 'string') UI13_SKIP += ',.f24-doc,.f24-pages,.f25f,.f26w,.f26pv';
 </script>
 <script>
 /* ==========================================================================

@@ -156,4 +156,6 @@ function jp26Reader(el, st) {
     });
   }).catch(function (e) { box.innerHTML = '<p>' + esc((e && e.msg) || 'โหลดคำพิพากษาไม่สำเร็จ') + '</p><button class="btn" id="jp26Re">ลองอีกครั้ง</button>'; var b = $('#jp26Re', box); if (b) b.onclick = function () { refreshCurrent(); }; });
 }
+/* คำแปลไทยของคำพิพากษาญี่ปุ่นเป็นเนื้อหา ไม่ใช่ข้อความหน้าเว็บ: ไม่ให้แปลซ้ำ */
+if (typeof UI13_SKIP === 'string') UI13_SKIP += ',.jp26-th,.jp26-orig';
 </script>

@@ -160,7 +160,7 @@ function ui13Flush() {
     api('translate', { to: UI13.lang, texts: keys }, { timeout: 60000, silent: true }).then(function (r) {
       keys.forEach(function (k, i) { if (r.texts && r.texts[i]) UI13.dict[k] = r.texts[i]; });
       ui13Save();
-    }).catch(function () {}).then(function () { UI13.busy = false; ui13Apply(document.getElementById('root') || document.body); if (Object.keys(UI13.queue).length) ui13Flush(); });
+    }).catch(function () {}).then(function () { UI13.busy = false; ui13Apply(document.body); if (Object.keys(UI13.queue).length) ui13Flush(); });
   }, 250);
 }
 function ui13Start() {
