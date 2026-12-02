@@ -166,7 +166,7 @@ function f24PdfEditor(x, bytes, fill) {
         });
       });
     })(i);
-    return seq.then(function () { st.innerHTML = ic('check') + ' ' + pdf.numPages + ' หน้า' + (fill ? (nFields ? ' · ช่องกรอก ' + nFields + ' ช่อง พิมพ์ในช่องสีเทาได้ทันที (แตะตำแหน่งอื่นเพื่อเพิ่มข้อความ)' : ' · แตะตำแหน่งบนแบบฟอร์มเพื่อเพิ่มข้อความ') : ''); $('#f24Print', w).disabled = false; });
+    return seq.then(function () { st.innerHTML = ic('check') + ' ' + pdf.numPages + ' หน้า' + (fill ? (nFields ? ' · ช่องกรอก ' + nFields + ' ช่อง พิมพ์ตรงเส้นประหรือในช่องได้ทันที (แตะตำแหน่งอื่นเพื่อเพิ่มข้อความ)' : ' · แตะตำแหน่งบนแบบฟอร์มเพื่อเพิ่มข้อความ') : ''); $('#f24Print', w).disabled = false; });
   }).catch(function () { st.textContent = 'เปิดไฟล์ PDF ไม่สำเร็จ (ไฟล์ต้นฉบับอาจเสียหาย) กรุณาดาวน์โหลดจากต้นฉบับ'; });
   if (fill) pagesEl.addEventListener('click', function (e) {
     var pg = e.target.closest('.f24-pg'); if (!pg || e.target.closest('.tb,.f25f')) return;
@@ -186,7 +186,7 @@ function f24PdfEditor(x, bytes, fill) {
       }).join('') + [].slice.call(p.box.querySelectorAll('.f25f')).map(function (t) {
         var ck = t.classList.contains('ck'), txt = ck ? (t.classList.contains('on') ? '✓' : '') : (t.querySelector('.tbt') || t).innerText.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
         if (!txt.trim()) return '';
-        return '<div class="tb f25p' + (ck ? ' ck' : '') + '" style="left:' + t.style.left + ';top:' + t.style.top + ';width:' + t.style.width + ';height:' + t.style.height + ';font-size:' + Number(t.getAttribute('data-fs')).toFixed(2) + 'pt">' + esc(txt) + '</div>';
+        return '<div class="tb f25p' + (ck ? ' ck' : '') + (t.classList.contains('f26d') ? ' f26d' : '') + '" style="left:' + t.style.left + ';top:' + t.style.top + ';width:' + t.style.width + ';height:' + t.style.height + ';font-size:' + Number(t.getAttribute('data-fs')).toFixed(2) + 'pt">' + esc(txt) + '</div>';
       }).join('');
       return '<div class="pv-page raw" style="height:' + hmm + 'mm"><div class="fz"><img src="' + p.img + '" alt="">' + tbs + '</div></div>';
     }).join('') + '</body></html>';
