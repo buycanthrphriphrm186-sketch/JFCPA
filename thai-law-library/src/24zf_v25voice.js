@@ -3,7 +3,8 @@
  *  v25 — เสียงอ่านกฎหมาย: เสียงผู้ชายวัยหนุ่มเท่านั้น (Gemini) · ลำดับการอ่าน ชื่อกฎหมาย › ชื่อมาตรา › มาตรา › เนื้อหา
  *  - เว้นช่วงระหว่างวรรค (เซิร์ฟเวอร์ต่อเสียงทีละวรรคพร้อมช่วงเงียบ) · เว้น 2 วินาทีระหว่างมาตรา (ตามเดิม)
  *  - ปรับความเร็วได้จริง 0.5×–2× (เสียงไม่เพี้ยน) · ปุ่มมาตราก่อนหน้า / ถัดไป ตามเดิม
- *  - ไม่มีตัวเลือกเสียงผู้หญิงอีกต่อไป
+ *  - ใช้เสียงจาก Gemini API เท่านั้น: ไม่มีเสียงสำรองของอุปกรณ์ (iPhone/iPad/Android/คอมพิวเตอร์) และไม่มีตัวเลือกเสียงอื่น
+ *    ถ้าสร้างเสียงไม่สำเร็จ แสดงสาเหตุและให้กดลองใหม่ (ไม่เปลี่ยนไปใช้เสียงอื่นเอง)
  * ========================================================================= */
 var V25V = { rate: 1, RATES: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };
 try { var r25 = Number(localStorage.getItem('tll.v25.rate')); if (V25V.RATES.indexOf(r25) > -1) V25V.rate = r25; } catch (e) {}
@@ -50,7 +51,7 @@ function v25SetRate(r) {
   v18Bar = function () {
     var b = baseBar.apply(this, arguments);
     if (b && !b.querySelector('.v25-rate')) {
-      var g = b.querySelector('.v18-g'); if (g) g.remove();   // ไม่มีตัวเลือกเสียงผู้หญิง
+      var g = b.querySelector('.v18-g'); if (g) g.remove();   // เสียงเดียว ไม่มีตัวเลือกอื่น
       var c = b.querySelector('.v18-c') || b;
       var st = c.querySelector('[data-v18c="stop"]');
       var sp = h('<div class="v25-rate" role="group" aria-label="ความเร็วเสียงอ่าน"><button class="icon-btn" data-v25r="-1" aria-label="อ่านช้าลง">−</button><b aria-live="polite"></b><button class="icon-btn" data-v25r="1" aria-label="อ่านเร็วขึ้น">+</button></div>');
@@ -66,7 +67,24 @@ function v25SetRate(r) {
   };
   var basePaint = v18Paint;
   v18Paint = function (status) { V18.voice = 'm'; var r = basePaint.apply(this, arguments); var s = V18.bar && V18.bar.querySelector('#v18S'); if (s && !status) s.textContent = s.textContent.replace(/เสียงผู้ชาย$/, 'เสียงผู้ชาย · ความเร็ว ' + V25V.rate + '×'); return r; };
-  // เสียงของอุปกรณ์: เลือกเสียงผู้ชายภาษาไทยถ้าอุปกรณ์มี (ถ้าไม่มี ใช้เสียงไทยที่มีโดยลดระดับเสียงลง)
-  if (typeof v20Voice === 'function') { var baseVoice = v20Voice; v20Voice = function () { return baseVoice('m'); }; }
+  /* ปิดเสียงของอุปกรณ์ทั้งหมด: โหมดเสียงคงเป็น API เสมอ */
+  if (typeof V20 !== 'undefined') { try { Object.defineProperty(V20, 'mode', { get: function () { return 'api'; }, set: function () {}, configurable: true }); } catch (e) {} }
+  if (typeof v20Unlock === 'function') v20Unlock = function () {};   // ไม่เรียกระบบเสียงของอุปกรณ์เลย
+  V25V.err = '';
+  v20WebAt = function (i) {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    clearTimeout(V18.gapT); V18.on = null; V18.playing = false;
+    if (typeof i === 'number' && i > -1) V18.idx = i;
+    try { var a = V18.audio; if (a) { HTMLMediaElement.prototype.pause.call(a); a.removeAttribute('src'); } } catch (e) {}
+    v18Paint(V25V.err || 'เล่นเสียงไม่สำเร็จ · กดปุ่มเล่นเพื่อลองใหม่');
+    V25V.err = '';
+  };
+  var baseFetch = v18Fetch;
+  v18Fetch = function () {
+    return baseFetch.apply(this, arguments).catch(function (e) {
+      V25V.err = ((e && e.msg) || 'สร้างเสียงไม่สำเร็จ') + ' · กดปุ่มเล่นเพื่อลองใหม่';
+      throw e;
+    });
+  };
 })();
 </script>

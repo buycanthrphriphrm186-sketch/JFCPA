@@ -105,7 +105,7 @@ chatDraw = function (stick) {
     var inp = $('#chIn', el);
     if (inp) {
       inp.setAttribute('placeholder', 'พิมพ์ข้อความ…'); inp.setAttribute('rows', '1');
-      var grow = function () { inp.style.height = 'auto'; inp.style.height = Math.min(Math.max(inp.scrollHeight, 44), 180) + 'px'; };
+      var grow = function () { inp.style.height = 'auto'; inp.style.height = Math.min(Math.max(inp.scrollHeight, 72), 240) + 'px'; };
       inp.addEventListener('input', grow); grow();
       /* ส่งข้อความโดยไม่ให้หน้ากระโดด: เก็บตำแหน่งปุ่มส่งไว้ และคงโฟกัสช่องพิมพ์ */
       var form = $('#chForm', el);

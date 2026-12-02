@@ -285,10 +285,10 @@ printHtml = function (html) {
   }).catch(function (e) { var s = el.querySelector('.pv22-st'); if (s) s.textContent = 'จัดเตรียมเอกสารไม่สำเร็จ กรุณาลองใหม่'; });
 };
 
-/* ---------- เสียงอ่าน: ใช้เสียงผู้ชายเป็นหลัก · เสียงผู้หญิงแสดงเฉพาะเมื่อเปิดใช้เสียงมนุษย์ (ElevenLabs) แล้ว ---------- */
+/* ---------- เสียงอ่าน: เสียงผู้ชายเท่านั้น ---------- */
 (function () {
-  if (V18.voice !== 'f') V18.voice = 'm';
-  v18Pick = function () { if (V18.voice !== 'f' || !document.documentElement.classList.contains('tts-on')) V18.voice = 'm'; return Promise.resolve(V18.voice); };
+  V18.voice = 'm';
+  v18Pick = function () { V18.voice = 'm'; return Promise.resolve('m'); };
   var chk = function () { try { api('ttsStatus', {}, { silent: true }).then(function (r) { var on = !!(r && r.on); document.documentElement.classList.toggle('tts-on', on); if (!on) V18.voice = 'm'; }).catch(function () {}); } catch (e) {} };
   setTimeout(chk, 2500);
 })();

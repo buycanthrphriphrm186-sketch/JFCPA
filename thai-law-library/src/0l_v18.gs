@@ -29,7 +29,7 @@ liveModes_ = function (cfg) {
 };
 
 /* ---------------- เสียงอ่านกฎหมาย (ElevenLabs) ----------------
- * เฉพาะประมวลกฎหมายและรัฐธรรมนูญ · เสียง 2 แบบ (ชาย/หญิง) โทนเดิมทุกครั้ง (seed คงที่)
+ * เฉพาะประมวลกฎหมายและรัฐธรรมนูญ · เสียงผู้ชายเท่านั้น โทนเดิมทุกครั้ง (seed คงที่)
  * ตั้งค่าใน Script Properties: ELEVENLABS_API_KEY (จำเป็น) · ELEVEN_VOICE_MALE / ELEVEN_VOICE_FEMALE / ELEVEN_MODEL / TTS_DAILY_CHARS (ไม่บังคับ)
  * เสียงที่สร้างแล้วเก็บไว้ใน Google Drive (โฟลเดอร์ TLL-TTS-Cache) เพื่อไม่ต้องสร้างซ้ำ ไม่เสียเครดิตซ้ำ และเล่นได้เร็ว */
 var TTS18 = { male: 'BBsNdEFa4nP2liXUv6CQ', female: '8NwLQzLG93MiNxGxKyvC', model: 'eleven_v3', daily: 300000 };
@@ -43,7 +43,7 @@ function apiTts18_(p, ctx) {
   if (!key) return fail_('TTS_OFF', 'ยังไม่ได้เปิดใช้เสียงอ่านกฎหมาย (ผู้ดูแลระบบต้องตั้งค่า ELEVENLABS_API_KEY)');
   var text = String(p.text || '').replace(/\s+\n/g, '\n').trim().slice(0, 4800);
   if (!text) return fail_('EMPTY', 'ไม่มีข้อความสำหรับอ่าน');
-  var g = p.voice === 'f' ? 'f' : 'm';
+  var g = 'm';
   var voice = (g === 'f' ? P.getProperty('ELEVEN_VOICE_FEMALE') : P.getProperty('ELEVEN_VOICE_MALE')) || (g === 'f' ? TTS18.female : TTS18.male);
   var model = P.getProperty('ELEVEN_MODEL') || TTS18.model;
   var h = sha256Hex_(model + '|' + voice + '|' + text).slice(0, 40), name = h + '.mp3', folder = null;

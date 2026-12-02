@@ -372,7 +372,7 @@ VIEWS.chat = function (el) {
     '<div class="tiny muted ch-hint">ข้อความยาวได้สูงสุด 5,000 ตัวอักษรต่อข้อความ · ส่งต่อเนื่องได้หลายข้อความ · หากสัญญาณอินเทอร์เน็ตขาด ระบบจะเก็บข้อความไว้และส่งให้อัตโนมัติ</div></div>';
   chatDraw(true);
   var inp = $('#chIn', el);
-  var grow = function () { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 180) + 'px'; };
+  var grow = function () { inp.style.height = 'auto'; inp.style.height = Math.min(Math.max(inp.scrollHeight, 72), 240) + 'px'; };
   inp.addEventListener('input', grow);
   try { var dr = store.get(chatKey() + '.draft', ''); if (dr) { inp.value = dr; grow(); } } catch (e) {}
   inp.addEventListener('input', debounce(function () { store.set(chatKey() + '.draft', inp.value); }, 400));

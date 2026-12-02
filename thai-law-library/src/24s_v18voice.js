@@ -2,7 +2,7 @@
 /* ==========================================================================
    v18: เสียงอ่านกฎหมาย (ElevenLabs) — เฉพาะ “ประมวลกฎหมาย” และ “รัฐธรรมนูญ” ทุกฉบับ
    - ปุ่ม “เสียง” ข้างปุ่ม “บันทึก” ของทุกมาตรา (ฟังเฉพาะมาตรานั้น) และปุ่ม “ฟังทั้งฉบับ”
-   - เลือกได้ 2 เสียง: ผู้ชาย / ผู้หญิง (โทนเดิมทุกครั้ง) · ความเร็วการอ่านปกติแบบมนุษย์
+   - เสียงผู้ชายเท่านั้น (โทนเดิมทุกครั้ง) · ความเร็วการอ่านปกติแบบมนุษย์
    - อ่าน “ชื่อกฎหมาย มาตรา …” แล้วอ่านตามวรรค/อนุมาตรา (อนุมาตรา ๑ ก. …) เว้นช่วงระหว่างมาตรา
    - เล่นต่อเนื่องไม่สะดุด: เตรียมเสียงมาตราถัดไปล่วงหน้าระหว่างที่กำลังฟัง
    - เมนูสามขีด › เสียงกฎหมาย › เสียงประมวลกฎหมาย / เสียงรัฐธรรมนูญ · โฟลเดอร์สำหรับเก็บมาตราไว้ฟัง (ไม่จำกัดจำนวน)
@@ -62,7 +62,7 @@ function v18Bar() {
   if (V18.bar && V18.bar.isConnected) return V18.bar;
   V18.bar = h('<div class="v18-bar" role="region" aria-label="เครื่องเล่นเสียงอ่านกฎหมาย"><div class="v18-t"><b id="v18T"></b><span id="v18S" class="small muted"></span></div>' +
     '<div class="v18-c"><button class="icon-btn" data-v18c="prev" aria-label="มาตราก่อนหน้า">' + ic('skipB') + '</button><button class="icon-btn v18-pp" data-v18c="pp" aria-label="หยุดชั่วคราว">' + ic('pause') + '</button><button class="icon-btn" data-v18c="next" aria-label="มาตราถัดไป">' + ic('skipF') + '</button>' +
-    '<div class="seg v18-g"><button data-v18g="m">ชาย</button><button data-v18g="f">หญิง</button></div><button class="icon-btn" data-v18c="stop" aria-label="ปิดเสียง">' + ic('x') + '</button></div></div>');
+    '<button class="icon-btn" data-v18c="stop" aria-label="ปิดเสียง">' + ic('x') + '</button></div></div>');
   document.body.appendChild(V18.bar);
   V18.bar.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v18c],[data-v18g]'); if (!b) return;
@@ -78,7 +78,7 @@ function v18Bar() {
 function v18Paint(status) {
   var b = v18Bar(), s = SECS[V18.queue[V18.idx]] || {}, l = LAWS[s.law] || {};
   $('#v18T', b).textContent = lawShort(l) + (s.no ? ' · มาตรา ' + s.no : '');
-  $('#v18S', b).textContent = status || (V18.queue.length > 1 ? 'มาตราที่ ' + (V18.idx + 1) + ' จาก ' + V18.queue.length + ' · ' : '') + (V18.voice === 'f' ? 'เสียงผู้หญิง' : 'เสียงผู้ชาย');
+  $('#v18S', b).textContent = status || (V18.queue.length > 1 ? 'มาตราที่ ' + (V18.idx + 1) + ' จาก ' + V18.queue.length + ' · ' : '') + 'เสียงผู้ชาย';
   $('.v18-pp', b).innerHTML = ic(V18.playing ? 'pause' : 'play'); $('.v18-pp', b).setAttribute('aria-label', V18.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ');
   $$('[data-v18g]', b).forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v18g') === V18.voice); });
   $$('.v18b').forEach(function (x) { x.classList.toggle('on', V18.playing && x.getAttribute('data-v18') === V18.queue[V18.idx]); });
@@ -111,11 +111,11 @@ function v18PlayAt(i) {
   });
 }
 function v18Stop() { V18.playing = false; V18.on = null; clearTimeout(V18.gapT); if (V18.audio) { V18.audio.pause(); V18.audio.removeAttribute('src'); } if (V18.bar) V18.bar.remove(); V18.bar = null; document.body.classList.remove('v18-on'); $$('.v18b.on').forEach(function (x) { x.classList.remove('on'); }); }
-/* เลือกเสียงครั้งแรก (ผู้ชาย / ผู้หญิง) */
+/* เสียงอ่าน: เสียงผู้ชายเท่านั้น */
 function v18Pick() {
   if (V18.voice === 'm' || V18.voice === 'f') return Promise.resolve(V18.voice);
   return popup11({ cls: 'v18p', icon: 'speaker', title: 'เลือกเสียงอ่านกฎหมาย', sub: 'เปลี่ยนได้ทุกเมื่อจากแถบเครื่องเล่นด้านล่าง', ok: 'เริ่มฟัง', cancel: 'ยกเลิก',
-    html: '<div class="v18-pick"><label><input type="radio" name="v18g" value="m" checked> <b>เสียงผู้ชาย</b><span class="small muted">น้ำเสียงสุภาพ ชัดเจน อ่านด้วยจังหวะปกติ</span></label><label><input type="radio" name="v18g" value="f"> <b>เสียงผู้หญิง</b><span class="small muted">น้ำเสียงนุ่มนวล ชัดเจน อ่านด้วยจังหวะปกติ</span></label></div>' })
+    html: '<div class="v18-pick"><label><input type="radio" name="v18g" value="m" checked> <b>เสียงผู้ชาย</b><span class="small muted">น้ำเสียงสุภาพ ชัดเจน อ่านด้วยจังหวะปกติ</span></label></div>' })
     .then(function (ok) { if (!ok) return null; var r = document.querySelector('.v18p input[name=v18g]:checked'); V18.voice = r ? r.value : 'm'; try { localStorage.setItem('tll.v18.voice', V18.voice); } catch (e) {} return V18.voice; });
 }
 function v18Play(ids, start) {
@@ -182,7 +182,7 @@ function v18AddTo(id) {
     var list = document.querySelector('.drawer .menu-list');
     if (list && !list.querySelector('[data-v="voice"]')) {
       var after = list.querySelector('[data-v="chat"]') || list.firstChild;
-      var html = '<button class="menu-item" data-v="voice"><span class="mi">' + ic('speaker') + '</span><span class="grow"><span class="mt">เสียงกฎหมาย</span><br><span class="ms">ฟังประมวลกฎหมายและรัฐธรรมนูญ เสียงผู้ชาย/ผู้หญิง · โฟลเดอร์สำหรับท่องจำ</span></span>' + ic('chevR', 'chev') + '</button>';
+      var html = '<button class="menu-item" data-v="voice"><span class="mi">' + ic('speaker') + '</span><span class="grow"><span class="mt">เสียงกฎหมาย</span><br><span class="ms">ฟังประมวลกฎหมายและรัฐธรรมนูญ เสียงผู้ชาย · โฟลเดอร์สำหรับท่องจำ</span></span>' + ic('chevR', 'chev') + '</button>';
       if (after && after.insertAdjacentHTML) after.insertAdjacentHTML(after.getAttribute && after.getAttribute('data-v') === 'chat' ? 'afterend' : 'beforebegin', html); else list.insertAdjacentHTML('afterbegin', html);
     }
     return r;
@@ -195,7 +195,7 @@ VIEWS.voice = function (el) {
   var tile = function (k, icn, t, d) { return '<button class="v18-tile" data-v18n="' + k + '"><span class="mi">' + ic(icn) + '</span><span class="grow"><b>' + esc(t) + '</b><br><span class="small muted">' + esc(d) + '</span></span>' + ic('chevR') + '</button>'; };
   var lawsOf = function (cat) { return Object.keys(LAWS).map(function (k) { return LAWS[k]; }).filter(function (l) { return l.cat === cat; }).sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'th'); }); };
   var html = '';
-  if (st.lvl === 'root') html = head('เสียงกฎหมาย', 'ฟังตัวบทประมวลกฎหมายและรัฐธรรมนูญทุกฉบับ ด้วยเสียงผู้ชายหรือเสียงผู้หญิง') + '<div class="v18-tiles">' + tile('codesHome', 'book', 'เสียงประมวลกฎหมาย', 'ประมวลกฎหมายทุกฉบับ และโฟลเดอร์สำหรับเก็บมาตราไว้ฟัง') + tile('consts', 'scale', 'เสียงรัฐธรรมนูญ', 'รัฐธรรมนูญแห่งราชอาณาจักรไทยทุกฉบับ') + '</div>';
+  if (st.lvl === 'root') html = head('เสียงกฎหมาย', 'ฟังตัวบทประมวลกฎหมายและรัฐธรรมนูญทุกฉบับ ด้วยเสียงผู้ชาย') + '<div class="v18-tiles">' + tile('codesHome', 'book', 'เสียงประมวลกฎหมาย', 'ประมวลกฎหมายทุกฉบับ และโฟลเดอร์สำหรับเก็บมาตราไว้ฟัง') + tile('consts', 'scale', 'เสียงรัฐธรรมนูญ', 'รัฐธรรมนูญแห่งราชอาณาจักรไทยทุกฉบับ') + '</div>';
   else if (st.lvl === 'codesHome') html = head('เสียงประมวลกฎหมาย', 'เลือกประมวลกฎหมายที่ต้องการฟัง หรือเปิดโฟลเดอร์ที่เก็บไว้', 'root') + '<div class="v18-tiles">' + tile('codes', 'speaker', 'เสียงประมวลกฎหมาย', 'ฟังทีละมาตราหรือทั้งฉบับ') + tile('folders', 'folder', 'โฟลเดอร์', 'โฟลเดอร์สำหรับเก็บไว้ฟังเสียงมาตรา') + '</div>';
   else if (st.lvl === 'codes' || st.lvl === 'consts') {
     var ls = lawsOf(st.lvl === 'codes' ? 'ประมวลกฎหมาย' : 'รัฐธรรมนูญ').filter(function (l) { return !q || norm(l.title).indexOf(norm(q)) > -1; });
