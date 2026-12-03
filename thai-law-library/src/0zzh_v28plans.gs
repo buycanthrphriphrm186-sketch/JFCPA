@@ -156,3 +156,18 @@ pay27Renew_ = function (row) {
   if (m && pay28Period_(m) !== 'month') return;
   return pay28RenewBase_(row);
 };
+
+/* ---------- เปิดระบบสมาชิก/ชำระเงินอัตโนมัติเมื่อคีย์ Stripe ใช้งานได้ ----------
+ *  ไม่ต้องแก้ Config.MEMBERSHIP เอง: เมื่อ Script Properties มี STRIPE_SECRET_KEY ที่ตรวจกับ Stripe ผ่านแล้ว
+ *  (บัญชีเดียวกัน + มีสิทธิ์ Checkout Sessions) ระบบเปิดการชำระเงินทันที
+ *  ผู้ดูแลปิดได้ด้วย Config.MEMBERSHIP = {"off":true} */
+mem26Cfg_ = (function (base) {
+  return function (cfg) {
+    var o = base(cfg);
+    if (o.on) return o;
+    var c = json_((cfg || getConfig_()).MEMBERSHIP, {}) || {};
+    if (c.off === true || !stripeKey_()) return o;
+    try { if (stripeReady_().ready) o.on = true; } catch (e) {}
+    return o;
+  };
+})(mem26Cfg_);
