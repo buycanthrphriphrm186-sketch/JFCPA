@@ -61,7 +61,7 @@ aiLimit_ = (function (base) {
 (function () {
   ['lawExplain', 'tts'].forEach(function (a) {
     if (!ROUTES[a] || ROUTES[a].__pay27) return;
-    var f = ROUTES[a].fn, q = PAY27.quota[a];
+    ROUTES[a].__base = ROUTES[a].fn; var q = PAY27.quota[a], f = function (p, ctx) { return ROUTES[a].__base(p, ctx); };
     ROUTES[a].fn = function (p, ctx) {
       var cfg = (ctx && ctx.cfg) || getConfig_();
       if (!mem26Cfg_(cfg).on) return f(p, ctx);

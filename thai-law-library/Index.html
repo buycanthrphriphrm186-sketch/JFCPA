@@ -2739,13 +2739,7 @@ function regStep(n) {
         if (!ok) return;
         var form = { title: REG.title, firstName: REG.firstName, lastName: REG.lastName, displayName: REG.displayName, birthDate: REG.birthDate, gender: REG.gender, email: REG.email, memberType: REG.memberType === 'อื่น ๆ' && w.otherType ? 'อื่น ๆ: ' + w.otherType : REG.memberType,
           education: REG.education, work: REG.work, username: REG.username, adminPass: REG._a1, adminPass2: REG._a2, personalPass: REG._p1, personalPass2: REG._p2, recoveryQ: REG.recoveryQ, recoveryA: REG.recoveryA, accept: true, avatarDataUrl: REG.avatarDataUrl || '' };
-        withLoading('กำลังตรวจสอบข้อมูลและสร้างบัญชี', api('register', { form: form, socialTicket: REG.socialTicket || '' }, { timeout: 40000 })).then(function (r) {
-          REG = {}; renderRegSuccess(r.member);
-        }).catch(function (er) {
-          var msg = (er.errors && er.errors.length ? er.errors.join(' / ') : er.msg) || SYS_DOWN_TEXT;
-          alertBox('ไม่สามารถสมัครสมาชิกได้', msg, { icon: 'alert', tone: 'bad' });
-          if (er.code === 'DUP_USERNAME') regStep(3);
-        });
+        reg28Submit(form, 0, false);
       });
     };
   }
@@ -11722,7 +11716,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261203142901', want: '', timer: 0 };
+var V25 = { build: '20261203160905', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -13024,7 +13018,7 @@ on(document, 'click', '[data-fb27]', function (e, b) { e.preventDefault(); tap()
 window.addEventListener('message', function (e) {
   if (e.origin !== FB27C.origin || !e.data || e.data.type !== 'tll-firebase') return;
   if (e.data.signedOut) return;
-  if (e.data.error) { if (!/closed-by-user|cancelled/.test(e.data.error)) toast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', 'กรุณาลองใหม่', 'bad'); return; }
+  if (e.data.error) { if (!/closed-by-user|cancelled/.test(e.data.error)) fb28Fail({ code: e.data.error }); return; }
   var mode = FB27C.mode || 'login';
   withLoading('กำลังยืนยันตัวตนกับ Google', api('firebaseLogin', { idToken: e.data.idToken }, { noRetry: true })).then(function (soc) {
     if (mode === 'register' && soc.notRegistered) {
@@ -13035,7 +13029,15 @@ window.addEventListener('message', function (e) {
     }
     if (soc && soc.ok) store.set('g27', { name: soc.name || e.data.name || '', photo: soc.photo || e.data.photo || '', email: soc.email || e.data.email || '', u: soc.username || '' });
     handleSocialBoot(soc);
-  }).catch(function (er) { alertBox('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', (er && er.msg) || 'กรุณาลองใหม่'); });
+  }).catch(function (er) {
+    // บัญชี Google ที่ยังไม่ได้สมัครสมาชิก: ระบบตอบ ok:false + notRegistered → ไม่ใช่ข้อผิดพลาด ให้ไปขั้นตอนสมัครสมาชิก
+    if (er && er.notRegistered) {
+      if (mode === 'register') { fb28Prefill(er); REG.step = 1; renderRegister(); toast('ดึงข้อมูลจากบัญชี Google แล้ว', 'กรุณากรอกข้อมูลส่วนที่เหลือให้ครบ', 'ok'); }
+      else handleSocialBoot(er);
+      return;
+    }
+    fb28Fail(er);
+  });
 });
 /* บัญชี Google ที่ใช้เข้าสู่ระบบ: รูปโปรไฟล์ ชื่อ และปุ่มออกจากระบบ (ในเมนูสามขีด) · จำไว้หลังรีเฟรช */
 function fb27Info() { var g = store.get('g27'); if (!g || !S.member) return null; if (g.u && S.member.username && g.u !== S.member.username) return null; return g; }
@@ -13047,7 +13049,7 @@ function fb27SignOut() { try { window.open(FB27C.url + '?signout=1&o=' + encodeU
     var r = baseMenu.apply(this, arguments), g = fb27Info(), body = document.querySelector('.drawer .drawer-body');
     if (g && body && !body.querySelector('.fb27-me')) {
       body.insertAdjacentHTML('afterbegin', '<div class="fb27-me"><img alt="" referrerpolicy="no-referrer" src="' + esc(/^https:\/\//.test(g.photo) ? g.photo : LOGO) + '"><div class="grow"><b>' + esc(g.name || 'บัญชี Google') + '</b><div class="tiny muted ellipsis">บัญชี Google' + (g.email ? ' · ' + esc(g.email) : '') + '</div></div><button class="btn sm" data-fb27out>' + ic('logout') + ' ออกจากระบบ</button></div>');
-      body.querySelector('[data-fb27out]').onclick = function () { fb27SignOut(); store.set('g27', null); doLogout(true); };
+      body.querySelector('[data-fb27out]').onclick = function () { fb28LogoutAsk().then(function (ok) { if (!ok) return; fb27SignOut(); store.set('g27', null); doLogout(true); }); };
     }
     return r;
   };
@@ -13062,6 +13064,511 @@ function fb27SignOut() { try { window.open(FB27C.url + '?signout=1&o=' + encodeU
       var head = document.querySelector('.auth-card .auth-head');
       if (head && (REG.step || 1) === 1 && !document.querySelector('.fb27-reg')) head.insertAdjacentHTML('afterend', '<div class="fb27-reg"><button type="button" class="fb27" data-fb27="register">' + FB27_G + '<span>กรอกข้อมูลจากบัญชี Google</span></button><p class="tiny muted fb27-note">ระบบใช้เฉพาะอีเมลที่ Google ยืนยันแล้วและชื่อ — ข้อมูลอื่นกรอกตามแบบฟอร์ม</p></div>');
     } catch (e) {}
+    return r;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v28 — เสียงกฎหมาย
+   - หน้าแรก 4 ปุ่มแยกจากเนื้อกฎหมาย: ประมวลกฎหมาย · รัฐธรรมนูญ · พระราชบัญญัติ · โฟลเดอร์
+   - โฟลเดอร์แยกมาตราตามกฎหมายแต่ละฉบับ (ไม่ปนกฎหมายคนละฉบับ) ทั้งการแสดงผลและลำดับการฟัง
+   - ขอเสียงพร้อมกันไม่เกิน 3 ช่วง และลองใหม่อัตโนมัติเมื่อบริการเสียงไม่ว่าง (ไม่ต้องกดซ้ำ)
+   ========================================================================== */
+var V28V = { max: 3, run: 0, q: [] };
+function v28Tts(t) {
+  return new Promise(function (res, rej) {
+    var go = function (n) {
+      V28V.run++;
+      api('tts', { text: t, voice: V18.voice }, { timeout: 90000, noRetry: true }).then(function (r) { V28V.run--; next(); res(r); }, function (e) {
+        V28V.run--; next();
+        var busy = e && (e.code === 'TTS_FAIL' || e.code === 'NETWORK' || e.code === 'TIMEOUT' || e.code === 'RATE_LIMIT' || /ลองใหม่|หนาแน่น|ไม่ว่าง/.test(e.msg || ''));
+        if (busy && n < 3) { if (n === 0) v18Paint('บริการเสียงกำลังทำงานหนัก ระบบกำลังลองใหม่ให้อัตโนมัติ…'); setTimeout(function () { enq(function () { go(n + 1); }); }, 2500 * (n + 1)); }
+        else rej(e);
+      });
+    };
+    enq(function () { go(0); });
+  });
+  function enq(f) { if (V28V.run < V28V.max) f(); else V28V.q.push(f); }
+  function next() { var f = V28V.q.shift(); if (f) f(); }
+}
+v18Fetch = (function (orig) {
+  return function (id) {
+    var key = V18.voice + '|' + id;
+    var have = V18.cache[key];
+    if (have && !have.failed && have[0]) return Promise.resolve(have);
+    if (V18.loading[key]) return V18.loading[key];
+    var s = SECS[id]; if (!s) return Promise.reject({ msg: 'ไม่พบมาตรา' });
+    var parts = v27Parts(v18Text(s, true)), urls = []; urls.total = parts.length; urls.waits = {};
+    V18.cache[key] = urls; V18.order.push(key);
+    while (V18.order.length > 40) { var old = V18.order.shift(); if (old === key) continue; (V18.cache[old] || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); delete V18.cache[old]; }
+    var first = new Promise(function (res, rej) {
+      parts.forEach(function (t, i) {
+        v28Tts(t).then(function (r) {
+          urls[i] = v18Url(r);
+          if (urls.waits[i]) { urls.waits[i].forEach(function (f) { f(); }); delete urls.waits[i]; }
+          if (i === 0) res(urls);
+        }, function (e) {
+          urls.failed = e || { msg: 'สร้างเสียงไม่สำเร็จ' };
+          Object.keys(urls.waits).forEach(function (k) { urls.waits[k].forEach(function (f) { f(); }); }); urls.waits = {};
+          if (i === 0) rej(e);
+        });
+      });
+    });
+    var p = first.then(function (u) { delete V18.loading[key]; return u; }, function (e) { delete V18.loading[key]; delete V18.cache[key]; V25V.err = ((e && e.msg) || 'สร้างเสียงไม่สำเร็จ') + ' · กดปุ่มเล่นเพื่อลองใหม่'; throw e; });
+    V18.loading[key] = p; return p;
+  };
+})(v18Fetch);
+
+/* โฟลเดอร์: จัดมาตราให้อยู่กลุ่มเดียวกันตามกฎหมายแต่ละฉบับ (ลำดับในฉบับเดียวกันคงเดิม) */
+function v28GroupFolder(f) {
+  if (!f || !f.items) return f;
+  var order = [], by = {};
+  f.items.forEach(function (id) { var s = SECS[id], law = (s && s.law) || String(id).split(/[_:-]/)[0]; if (!by[law]) { by[law] = []; order.push(law); } by[law].push(id); });
+  var g = []; order.forEach(function (l) { g = g.concat(by[l]); });
+  if (g.join() !== f.items.join()) { f.items = g; try { v18SaveFolders(); } catch (e) {} }
+  return f;
+}
+(function () {
+  var st28 = document.createElement('style');
+  st28.textContent = '.v28-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.v28-law{margin:14px 0 6px;font-weight:700;display:flex;align-items:center;gap:8px}.v28-law .tiny{font-weight:400}';
+  document.head.appendChild(st28);
+  var baseView = VIEWS.voice;
+  VIEWS.voice = function (el) {
+    var st = S.ui.voice = S.ui.voice || { lvl: 'root' };
+    if (st.lvl === 'codesHome') { st.lvl = 'codes'; }
+    if (st.lvl === 'folder') { var f0 = v18Folders().filter(function (x) { return x.id === st.folder; })[0]; v28GroupFolder(f0); }
+    var r = baseView.apply(this, arguments);
+    $$('[data-v18n="codesHome"]', el).forEach(function (b) { b.setAttribute('data-v18n', 'root'); });
+    if (st.lvl === 'folders') { var bk = el.querySelector('.v18-back'); if (bk) bk.setAttribute('data-v18n', 'root'); var sb = el.querySelector('.view-head .sub'); if (sb) sb.textContent = 'เก็บมาตราไว้ฟังตามวิชาหรือหัวข้อ · ในแต่ละโฟลเดอร์แยกมาตราตามกฎหมายแต่ละฉบับ'; }
+    if (st.lvl === 'root') {
+      var tiles = el.querySelector('.v18-tiles');
+      if (tiles) {
+        var t = function (attr, icn, title, d) { return '<button class="v18-tile" ' + attr + '><span class="mi">' + ic(icn) + '</span><span class="grow"><b>' + esc(title) + '</b><br><span class="small muted">' + esc(d) + '</span></span>' + ic('chevR') + '</button>'; };
+        var nCode = 0, nConst = 0; Object.keys(LAWS).forEach(function (k) { var c = LAWS[k].cat; if (c === 'ประมวลกฎหมาย') nCode++; else if (c === 'รัฐธรรมนูญ') nConst++; });
+        tiles.className = 'v18-tiles v28-tiles';
+        tiles.innerHTML = t('data-v18n="codes"', 'book', 'ประมวลกฎหมาย', 'ประมวลกฎหมายทุกฉบับ ' + fmtN(nCode) + ' ฉบับ') +
+          t('data-v18n="consts"', 'scale', 'รัฐธรรมนูญ', 'รัฐธรรมนูญแห่งราชอาณาจักรไทยทุกฉบับ ' + fmtN(nConst) + ' ฉบับ') +
+          t('data-v28acts="1"', 'speaker', 'พระราชบัญญัติ', 'พระราชบัญญัติทุกฉบับในฐานข้อมูล ' + fmtN(v27Acts().length) + ' ฉบับ') +
+          t('data-v18n="folders"', 'folder', 'โฟลเดอร์', 'โฟลเดอร์ของท่าน ' + fmtN(v18Folders().length) + ' โฟลเดอร์ · แยกตามกฎหมายแต่ละฉบับ');
+        tiles.querySelector('[data-v28acts]').addEventListener('click', function (e) { e.stopPropagation(); S.ui.voice = { lvl: 'acts', q: '' }; store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+      }
+      var sub = el.querySelector('.view-head .sub'); if (sub) sub.textContent = 'เลือกหมวดที่ต้องการฟัง: ประมวลกฎหมาย รัฐธรรมนูญ พระราชบัญญัติ หรือโฟลเดอร์ของท่าน · เสียงผู้ชาย';
+    }
+    if (st.lvl === 'folder') {
+      var last = null, rows = $$('.v18-sec [data-v18]', el).map(function (b) { return b.closest('.v18-sec'); });
+      var cnt = {}; rows.forEach(function (row) { var s = SECS[row.querySelector('[data-v18]').getAttribute('data-v18')] || {}; cnt[s.law || '?'] = (cnt[s.law || '?'] || 0) + 1; });
+      rows.forEach(function (row) {
+        var s = SECS[row.querySelector('[data-v18]').getAttribute('data-v18')] || {}, law = s.law || '?';
+        if (law !== last) { row.insertAdjacentHTML('beforebegin', '<div class="v28-law">' + ic('book') + '<span>' + esc(LAWS[law] ? LAWS[law].title : 'กำลังโหลด…') + '</span><span class="tiny muted">' + cnt[law] + ' มาตรา</span></div>'); last = law; }
+      });
+      var sb2 = el.querySelector('.view-head .sub'); if (sb2) sb2.textContent += ' · ' + Object.keys(cnt).length + ' ฉบับ (แยกตามกฎหมาย)';
+    }
+    return r;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v28 — สมัครสมาชิก / เข้าสู่ระบบด้วย Google / ออกจากระบบ
+   - สมัครไม่สำเร็จ: แจ้งรายละเอียดเต็ม (สาเหตุ สิ่งที่ระบบเก็บไว้ สิ่งที่ควรทำ) และลองใหม่อัตโนมัติเมื่อระบบไม่ว่าง
+   - Google: แจ้งสาเหตุตามรหัสข้อผิดพลาดจริง · บัญชีที่ยังไม่สมัคร → ป๊อปอัปรายละเอียด แล้วไปหน้าสมัครสมาชิก
+   - ปุ่ม Google ห่างจากปุ่มเข้าสู่ระบบ คั่นด้วย “หรือ”
+   - ออกจากระบบทุกจุด: ป๊อปอัปยืนยัน (ตกลง ขวาล่าง · ยกเลิก ซ้ายล่าง · กากบาท ขวาบน)
+   ========================================================================== */
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.auth-card .or.fb28-or{display:flex;margin:26px 0 18px}.fb28-list{margin:8px 0 4px;padding-left:1.3em}.fb28-list li{margin:0 0 6px}' +
+    '.fb28-box{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:10px 0 0;background:var(--surface-2,rgba(127,127,127,.06))}' +
+    '.p11-wrap.fb28-lo .p11-actions{display:flex;justify-content:space-between;gap:12px}.p11-wrap.fb28-lo .p11-actions [data-c]{margin-right:auto}.p11-wrap.fb28-lo .p11-actions [data-ok]{margin-left:auto}';
+  document.head.appendChild(st);
+})();
+function fb28Li(a) { return '<ol class="fb28-list">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'; }
+
+/* ---------- ปุ่ม Google ห่างจากปุ่มเข้าสู่ระบบ ---------- */
+(function () {
+  var base = socialButtons;
+  socialButtons = function (mode) { var h0 = base.apply(this, arguments); return h0 && mode === 'login' ? '<div class="or fb28-or">หรือ</div>' + h0 : h0; };
+})();
+
+/* ---------- ข้อผิดพลาดจาก Google / Firebase พร้อมรายละเอียด ---------- */
+var FB28_ERR = {
+  'auth/popup-blocked': ['เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบของ Google', ['กรุณาอนุญาตป๊อปอัปสำหรับเว็บไซต์นี้ (บน iPad/iPhone: การตั้งค่า › Safari › ปิด “ปิดกั้นป๊อปอัป”)', 'แล้วกด “เข้าสู่ระบบด้วย Google” อีกครั้ง']],
+  'auth/network-request-failed': ['เชื่อมต่อกับ Google ไม่ได้', ['ตรวจสอบสัญญาณอินเทอร์เน็ตหรือ Wi-Fi ของอุปกรณ์', 'หากใช้ VPN หรือโปรแกรมบล็อกโฆษณา กรุณาปิดชั่วคราว', 'แล้วลองใหม่อีกครั้ง']],
+  'auth/unauthorized-domain': ['โดเมนของหน้านี้ยังไม่ได้รับอนุญาตใน Firebase', ['ผู้ดูแลระบบต้องเพิ่มโดเมนที่ Firebase Console › Authentication › Settings › Authorized domains', 'ระหว่างนี้กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้งานและรหัสผ่านตามปกติ']],
+  'auth/operation-not-allowed': ['ระบบยังไม่ได้เปิดการเข้าสู่ระบบด้วย Google', ['ผู้ดูแลระบบต้องเปิด Google ที่ Firebase Console › Authentication › Sign-in method', 'ระหว่างนี้กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้งานและรหัสผ่านตามปกติ']],
+  'auth/too-many-requests': ['มีการขอเข้าสู่ระบบด้วย Google จากอุปกรณ์นี้บ่อยเกินไป', ['Google ระงับคำขอจากอุปกรณ์นี้ชั่วคราวเพื่อความปลอดภัย', 'กรุณารอประมาณ 5–10 นาทีแล้วลองใหม่']],
+  'auth/user-disabled': ['บัญชี Google นี้ถูกระงับการใช้งาน', ['กรุณาใช้บัญชี Google อื่น หรือเข้าสู่ระบบด้วยชื่อผู้ใช้งานและรหัสผ่าน']],
+  'auth/internal-error': ['บริการเข้าสู่ระบบของ Google ขัดข้องชั่วคราว', ['กรุณาลองใหม่อีกครั้งในอีกสักครู่', 'หากยังไม่ได้ กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้งานและรหัสผ่านตามปกติ']],
+  FEATURE_OFF: ['ผู้ดูแลระบบปิดการเข้าสู่ระบบด้วย Google ชั่วคราว', ['กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้งาน รหัสผ่านจากผู้ดูแลระบบ และรหัสผ่านส่วนตัวตามปกติ']],
+  ACCOUNT_SUSPENDED: ['บัญชีสมาชิกที่ผูกกับอีเมลนี้ถูกระงับการใช้งาน', ['กรุณาติดต่อผู้ดูแลระบบที่ thailawlibrary.official@gmail.com เพื่อตรวจสอบ']],
+  RATE_LIMIT: ['มีการขอเข้าสู่ระบบด้วย Google บ่อยเกินไป', ['ระบบจำกัดจำนวนครั้งเพื่อความปลอดภัย กรุณารอ 1–2 นาทีแล้วลองใหม่']],
+  TIMEOUT: ['ระบบตอบสนองช้ากว่าปกติ', ['มีผู้ใช้งานพร้อมกันจำนวนมาก หรือสัญญาณอินเทอร์เน็ตไม่เสถียร', 'กรุณากด “เข้าสู่ระบบด้วย Google” อีกครั้ง']],
+  NETWORK: ['ติดต่อเซิร์ฟเวอร์ของเว็บไซต์ไม่ได้', ['ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองใหม่อีกครั้ง']]
+};
+function fb28Fail(er) {
+  er = er || {};
+  var code = String(er.code || ''), d = FB28_ERR[code];
+  var title = d ? d[0] : (er.msg || 'ยืนยันตัวตนกับ Google ไม่สำเร็จ');
+  var steps = d ? d[1] : ['ตรวจสอบว่าเลือกบัญชี Google ที่ถูกต้องและอีเมลได้รับการยืนยันแล้ว', 'ปิดหน้าต่าง Google แล้วกด “เข้าสู่ระบบด้วย Google” อีกครั้ง', 'หากยังไม่ได้ กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้งานและรหัสผ่านตามปกติ'];
+  popup11({ icon: 'alert', tone: 'bad', title: 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ', sub: title, ok: 'รับทราบ',
+    html: '<p>' + esc(er.msg && d ? er.msg : title) + '</p><p><b>วิธีแก้ไข</b></p>' + fb28Li(steps) + (code ? '<p class="tiny muted">รหัสข้อผิดพลาด: ' + esc(code) + '</p>' : '') });
+}
+function fb28Prefill(soc) {
+  REG.email = soc.email || REG.email; REG.emailFromGoogle = true;
+  if (soc.name && !REG.firstName) { var nm = String(soc.name).split(' '); REG.firstName = nm[0]; REG.lastName = nm.slice(1).join(' '); }
+  if (soc.name && !REG.displayName) REG.displayName = soc.name;
+}
+
+/* ---------- ออกจากระบบ: ป๊อปอัปยืนยันทุกจุด ---------- */
+function fb28LogoutAsk() {
+  var g = (typeof fb27Info === 'function' && fb27Info()) || null;
+  return popup11({ cls: 'fb28-lo', icon: 'logout', title: 'ยืนยันการออกจากระบบ', sub: S.member ? (S.member.name || S.member.username || '') : '', ok: 'ตกลง', cancel: 'ยกเลิก',
+    html: '<p>ท่านต้องการออกจากระบบคลังกฎหมายใช่หรือไม่</p>' + fb28Li(['ระบบจะบันทึกข้อมูลการใช้งานล่าสุด (บันทึก ไฮไลต์ โฟลเดอร์ การตั้งค่า) ก่อนออกจากระบบ', g ? 'ออกจากบัญชี Google (' + (g.email || g.name || '') + ') บนเว็บไซต์นี้ด้วย' : 'ครั้งถัดไปต้องเข้าสู่ระบบด้วยรหัสผ่านตามปกติ']) +
+      '<p class="small muted">กด “ตกลง” เพื่อออกจากระบบ หรือ “ยกเลิก” / ✕ เพื่อใช้งานต่อ</p>' });
+}
+(function () {
+  var base = doLogout;
+  doLogout = function (skipConfirm) {
+    if (skipConfirm === true) return base(true);
+    fb28LogoutAsk().then(function (ok) { if (ok) base(true); });
+  };
+})();
+
+/* ---------- สมัครสมาชิก: ลองใหม่อัตโนมัติ + รายละเอียดเมื่อไม่สำเร็จ ---------- */
+function reg28Submit(form, n, afterTimeout) {
+  var label = n ? 'ระบบไม่ว่างชั่วคราว กำลังลองสมัครให้อีกครั้งอัตโนมัติ (ครั้งที่ ' + (n + 1) + '/3)' : 'กำลังตรวจสอบข้อมูลและสร้างบัญชี';
+  withLoading(label, api('register', { form: form, socialTicket: REG.socialTicket || '' }, { timeout: 60000, noRetry: true })).then(function (r) {
+    REG = {}; renderRegSuccess(r.member);
+  }).catch(function (er) {
+    er = er || {};
+    var retry = er.code === 'BUSY' || er.code === 'TIMEOUT' || er.code === 'NETWORK';
+    if (retry && n < 2) { setTimeout(function () { reg28Submit(form, n + 1, afterTimeout || er.code !== 'BUSY'); }, 2500 + n * 2500); return; }
+    if (er.code === 'DUP_USERNAME' && afterTimeout) {
+      popup11({ icon: 'info', title: 'บัญชีของท่านอาจถูกสร้างเรียบร้อยแล้ว', sub: 'ชื่อผู้ใช้งาน ' + form.username, ok: 'ไปหน้าเข้าสู่ระบบ', cancel: 'กลับไปแก้ไข',
+        html: '<p>คำขอสมัครครั้งก่อนใช้เวลานานจนหน้าเว็บไม่ได้รับคำตอบ แต่ระบบพบว่าชื่อผู้ใช้งาน <b>' + esc(form.username) + '</b> ถูกใช้แล้ว ซึ่งอาจเป็นบัญชีที่ท่านเพิ่งสมัคร</p>' +
+          fb28Li(['ลองเข้าสู่ระบบด้วยชื่อผู้ใช้งานนี้และรหัสผ่านที่ท่านเพิ่งกำหนด', 'หากเข้าสู่ระบบไม่ได้ แสดงว่ามีผู้อื่นใช้ชื่อนี้ กรุณากลับไปเลือกชื่อผู้ใช้งานใหม่']) })
+        .then(function (ok) { if (ok) { var u = form.username; REG = {}; renderLogin(u); } else regStep(3); });
+      return;
+    }
+    var errs = er.errors && er.errors.length ? er.errors : null;
+    var why = er.code === 'BUSY' ? 'ระบบมีผู้ใช้งานพร้อมกันจำนวนมาก' : er.code === 'TIMEOUT' ? 'ระบบตอบสนองช้ากว่าปกติ' : er.code === 'NETWORK' ? 'ติดต่อเซิร์ฟเวอร์ไม่ได้' : errs ? 'ข้อมูลบางรายการยังไม่ถูกต้อง (' + errs.length + ' รายการ)' : 'สมัครสมาชิกไม่สำเร็จ';
+    var steps = er.detail || (errs ? errs.concat(['กด “รับทราบ” แล้วแก้ไขข้อมูลตามรายการข้างต้น ข้อมูลอื่นที่กรอกไว้ยังอยู่ครบ']) :
+      retry ? ['ระบบลองส่งคำขอสมัครให้อัตโนมัติแล้ว 3 ครั้ง', 'ข้อมูลที่ท่านกรอกยังอยู่ครบ ไม่ต้องกรอกใหม่', 'กรุณารอประมาณ 1 นาที แล้วกด “ยืนยันการสมัครสมาชิก” อีกครั้ง', 'ตรวจสอบสัญญาณอินเทอร์เน็ตของอุปกรณ์'] :
+      ['ข้อมูลที่ท่านกรอกยังอยู่ครบ', 'กรุณาลองกด “ยืนยันการสมัครสมาชิก” อีกครั้ง', 'หากยังไม่สำเร็จ กรุณาติดต่อผู้ดูแลระบบที่ thailawlibrary.official@gmail.com']);
+    popup11({ icon: 'alert', tone: 'bad', title: 'ไม่สามารถสมัครสมาชิกได้', sub: why, ok: 'รับทราบ',
+      html: (er.msg && !errs ? '<p>' + esc(er.msg) + '</p>' : '') + '<p><b>' + (errs ? 'รายการที่ต้องแก้ไข' : 'รายละเอียดและวิธีดำเนินการ') + '</b></p>' + fb28Li(steps) + (er.code ? '<p class="tiny muted">รหัสข้อผิดพลาด: ' + esc(er.code) + '</p>' : '') })
+      .then(function () { if (er.code === 'DUP_USERNAME') regStep(3); });
+  });
+}
+</script>
+<script>
+/* ==========================================================================
+   v28 — แพ็กเกจ: รายเดือน · รายปี (ประหยัด) · ตลอดชีพ — ชำระจริงผ่าน Stripe
+   - หน้าแรก: ตารางแพ็กเกจครบใต้ส่วนสถิติ/ฐานข้อมูลกฎหมาย → กดสมัคร = ป๊อปอัปให้สมัครสมาชิกก่อน
+   - ขั้นตอนสมัครสมาชิก: เลือกแพ็กเกจที่ต้องการ (ชำระหลังเข้าสู่ระบบครั้งแรก)
+   - หน้าสมาชิกและการชำระเงิน: สถานะ · สมัครได้เฉพาะแพ็กเกจที่สูงกว่า (เดิม/ต่ำกว่า = ปุ่มปิดพร้อมเหตุผล)
+   - หน้าข้อมูลส่วนตัว: ส่วน “สถานะการชำระเงิน” แยกต่างหากใต้ข้อมูลส่วนตัว
+   ========================================================================== */
+var P28 = { pub: null, pp: null, period: 'year' };
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.p28-per{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.p28-per button{border:1px solid var(--line,#e5e7eb);background:transparent;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;color:inherit}.p28-per button.on{background:var(--ink,#0E1116);color:#fff;border-color:transparent}' +
+    '.p28-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.p28-card{position:relative;border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--card,transparent)}' +
+    '.p28-card.on{border-color:var(--sky,#2E86DE);box-shadow:0 0 0 2px rgba(46,134,222,.25)}.p28-card h4{margin:0;font-size:1.05rem}.p28-pr{font-size:1.5rem;font-weight:800;line-height:1.2}.p28-pr small{font-size:.8rem;font-weight:500;color:var(--muted)}' +
+    '.p28-save{display:inline-block;background:#e8f7ee;color:#137a3a;border-radius:8px;padding:2px 8px;font-size:.8rem;font-weight:700}.p28-old{text-decoration:line-through;color:var(--muted);font-size:.85rem}' +
+    '.p28-card ul{margin:2px 0;padding-left:1.15em;font-size:.88rem}.p28-card li{margin:2px 0}.p28-card .btn{width:100%;justify-content:center}.p28-why{font-size:.78rem;color:var(--muted)}.p28-tag{position:absolute;top:-10px;right:12px;background:var(--orange,#E67E22);color:#fff;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}' +
+    '.p28-cmp{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:12px}.p28-cmp th,.p28-cmp td{border-bottom:1px solid var(--line,#e5e7eb);padding:7px 6px;text-align:left}.p28-cmpw{overflow-x:auto}' +
+    '.p28-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.p28-st>div{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px}.p28-st b{display:block}.p28-pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700}' +
+    '.p28-pill.ok{background:#e8f7ee;color:#137a3a}.p28-pill.wait{background:#fff4e0;color:#9a5b00}.p28-pill.bad{background:#fde8e8;color:#a61b1b}.p28-reg{margin:14px 0 0}';
+  document.head.appendChild(st);
+})();
+function p28Pub() {
+  if (P28.pub) return Promise.resolve(P28.pub);
+  if (!P28.pp) P28.pp = api('pubPlans', {}, { timeout: 20000 }).then(function (r) { P28.pub = r; return r; }).catch(function (e) { P28.pp = null; throw e; });
+  return P28.pp;
+}
+function p28Short(n) { return String(n || '').replace(/ \(.*\)$/, ''); }
+function p28Feat(t) {
+  return '<ul><li>อ่าน/ค้นหากฎหมาย คำพิพากษา แบบพิมพ์ศาล พิมพ์ PDF ไม่จำกัด</li><li>ผู้ช่วย AI ' + fmtN(t.ai) + ' คำถาม/วัน</li><li>คำอธิบายรายมาตรา ' + fmtN(t.explain) + ' ครั้ง/วัน</li><li>เสียงอ่านกฎหมาย ' + fmtN(t.tts) + ' ช่วง/วัน</li></ul>';
+}
+function p28Price(pr, per) {
+  if (!pr.month) return '<div class="p28-pr">ไม่มีค่าใช้จ่าย</div>';
+  if (per === 'year') return '<div class="p28-pr">' + fmtN(pr.year) + ' บาท <small>/ ปี</small></div><div><span class="p28-old">' + fmtN(pr.month * 12) + ' บาท</span> <span class="p28-save">ประหยัด ' + fmtN(pr.yearSave) + ' บาท (' + pr.yearSavePct + '%)</span></div><div class="tiny muted">เฉลี่ยเดือนละ ' + fmtN(Math.round(pr.year / 12)) + ' บาท</div>';
+  if (per === 'life') return '<div class="p28-pr">' + fmtN(pr.life) + ' บาท <small>ครั้งเดียว</small></div><div class="tiny muted">ใช้ได้ตลอดชีพ ไม่มีค่าใช้จ่ายรายเดือน · เท่ากับรายเดือน ' + fmtN(Math.round(pr.life / pr.month)) + ' เดือน</div>';
+  return '<div class="p28-pr">' + fmtN(pr.month) + ' บาท <small>/ เดือน</small></div><div class="tiny muted">รายปีเท่ากับ ' + fmtN(pr.month * 12) + ' บาท</div>';
+}
+function p28PerBar(per) {
+  return '<div class="p28-per" role="tablist">' + [['month', 'รายเดือน'], ['year', 'รายปี (ประหยัด 2 เดือน)'], ['life', 'ตลอดชีพ']].map(function (x) { return '<button type="button" data-p28per="' + x[0] + '" class="' + (x[0] === per ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+}
+function p28Compare(d) {
+  return '<div class="p28-cmpw"><table class="p28-cmp"><thead><tr><th>แพ็กเกจ</th><th>รายเดือน</th><th>รายปี</th><th>ประหยัดเมื่อจ่ายรายปี</th><th>ตลอดชีพ</th></tr></thead><tbody>' +
+    d.order.filter(function (k) { return k !== 'free'; }).map(function (k) { var p = d.prices[k]; return '<tr><td>' + esc(p28Short(d.tiers[k].name)) + '</td><td>' + fmtN(p.month) + ' × 12 = ' + fmtN(p.month * 12) + '</td><td><b>' + fmtN(p.year) + '</b></td><td><span class="p28-save">' + fmtN(p.yearSave) + ' บาท (' + p.yearSavePct + '%)</span></td><td>' + fmtN(p.life) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+}
+/* ---------- หน้าแรก (ยังไม่เข้าสู่ระบบ) ---------- */
+function p28Landing() {
+  var main = document.querySelector('main'), dash = document.getElementById('trafficDash');
+  if (!main || !dash || document.getElementById('plans28')) return;
+  var sec = document.createElement('section'); sec.id = 'plans28'; sec.className = 'panel';
+  sec.innerHTML = '<div class="panel-title"><span class="ic o">' + ic('card') + '</span><h3>แพ็กเกจสมาชิก</h3></div><p class="small muted">กำลังโหลดราคาแพ็กเกจ…</p>';
+  var after = dash; while (after.nextElementSibling && after.nextElementSibling.id === 'creatorIntro') after = after.nextElementSibling;
+  after.insertAdjacentElement('afterend', sec);
+  p28Pub().then(function (d) { p28PaintLanding(sec, d); }).catch(function () { sec.querySelector('p').textContent = 'โหลดราคาแพ็กเกจไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ'; });
+}
+function p28PaintLanding(sec, d) {
+  var per = P28.period;
+  sec.innerHTML = '<div class="panel-title"><span class="ic o">' + ic('card') + '</span><h3>แพ็กเกจสมาชิก</h3></div>' +
+    '<p class="small">สมัครสมาชิกแล้วทดลองใช้ครบทุกฟังก์ชัน ' + d.trialDays + ' วัน จากนั้นเลือกแพ็กเกจได้ตามต้องการ · ชำระผ่าน Stripe (บัตรเครดิต/เดบิต หรือพร้อมเพย์)</p>' + p28PerBar(per) +
+    '<div class="p28-grid">' + d.order.map(function (k) {
+      var t = d.tiers[k], pr = d.prices[k];
+      return '<div class="p28-card">' + (k === 'pro' ? '<span class="p28-tag">ยอดนิยม</span>' : '') + '<h4>' + esc(t.name) + '</h4>' + p28Price(pr, k === 'free' ? 'month' : per) + p28Feat(t) +
+        (k === 'free' ? '<button class="btn" data-p28reg="free">' + ic('user') + ' สมัครสมาชิก</button>' : '<button class="btn k" data-p28reg="' + k + '">' + ic('card') + ' สมัครแพ็กเกจนี้</button>') + '</div>';
+    }).join('') + '</div>' +
+    '<p class="small" style="margin-top:12px"><b>เปรียบเทียบราคา (บาท)</b> · รายปีคิดเท่ากับ 10 เดือน (ประหยัด 2 เดือน) · ตลอดชีพชำระครั้งเดียว</p>' + p28Compare(d) +
+    (d.pay ? '' : '<p class="tiny muted" style="margin-top:8px">ระบบรับชำระเงินออนไลน์กำลังเปิดใช้งาน หากยังชำระไม่ได้ ท่านยังใช้ช่วงทดลองได้ตามปกติ</p>');
+  $$('[data-p28per]', sec).forEach(function (b) { b.onclick = function () { P28.period = b.getAttribute('data-p28per'); p28PaintLanding(sec, d); }; });
+  $$('[data-p28reg]', sec).forEach(function (b) { b.onclick = function () { p28AskRegister(d, b.getAttribute('data-p28reg'), P28.period); }; });
+}
+function p28AskRegister(d, tier, per) {
+  var free = tier === 'free', t = d.tiers[tier], pr = d.prices[tier];
+  var price = free ? '' : (per === 'year' ? fmtN(pr.year) + ' บาท/ปี' : per === 'life' ? fmtN(pr.life) + ' บาท (ตลอดชีพ)' : fmtN(pr.month) + ' บาท/เดือน');
+  popup11({ icon: 'user', title: 'กรุณาสมัครสมาชิกหรือสร้างบัญชีก่อน', sub: free ? 'สมัครสมาชิกไม่มีค่าใช้จ่าย' : 'แพ็กเกจที่เลือก: ' + p28Short(t.name) + ' · ' + d.pNames[per] + ' · ' + price, ok: 'สมัครสมาชิก', cancel: 'ยกเลิก',
+    html: '<p>การสมัครแพ็กเกจต้องมีบัญชีสมาชิกก่อน เพื่อให้ระบบผูกสิทธิ์การใช้งานและใบเสร็จการชำระเงินกับบัญชีของท่าน</p>' +
+      fb28Li(['สมัครสมาชิก (กรอกข้อมูล ตั้งชื่อผู้ใช้งานและรหัสผ่าน) — ระบบจำแพ็กเกจที่ท่านเลือกไว้ให้', 'เข้าสู่ระบบครั้งแรก — ได้ทดลองใช้ครบทุกฟังก์ชัน ' + d.trialDays + ' วัน', free ? 'เลือกแพ็กเกจภายหลังได้ที่เมนู “สมาชิกและการชำระเงิน”' : 'ระบบพาไปหน้าชำระเงินของแพ็กเกจที่เลือก ชำระผ่าน Stripe (บัตร/พร้อมเพย์) แล้วสิทธิ์เปิดทันที']) +
+      '<p class="small muted">มีบัญชีอยู่แล้ว? <a href="#" id="p28Login"><b>เข้าสู่ระบบ</b></a> แล้วเลือกแพ็กเกจในเมนู “สมาชิกและการชำระเงิน”</p>' }).then(function (ok) {
+    if (!ok) return;
+    if (!free) store.set('plan28', { tier: tier, period: per, at: Date.now() });
+    REG = REG || {}; REG.plan28 = free ? null : { tier: tier, period: per }; REG.step = 1; go('register');
+  });
+  setTimeout(function () { var a = document.getElementById('p28Login'); if (a) a.onclick = function (e) { e.preventDefault(); if (!free) store.set('plan28', { tier: tier, period: per, at: Date.now() }); var x = document.querySelector('.p11-wrap [data-x]'); if (x) x.click(); setTimeout(function () { go('login'); }, 280); }; }, 60);
+}
+(function () {
+  var baseW = renderWelcome;
+  renderWelcome = function () { var r = baseW.apply(this, arguments); setTimeout(function () { try { if (!S.token) p28Landing(); } catch (e) {} }, 80); return r; };
+})();
+
+/* ---------- ขั้นตอนสมัครสมาชิก: เลือกแพ็กเกจ (ชำระหลังเข้าสู่ระบบครั้งแรก) ---------- */
+(function () {
+  var base = renderRegister;
+  renderRegister = function () {
+    var r = base.apply(this, arguments);
+    try {
+      var acc = document.getElementById('rAccept');
+      if (acc && !document.querySelector('.p28-reg')) {
+        var box = document.createElement('div'); box.className = 'panel flat p28-reg';
+        box.innerHTML = '<b>แพ็กเกจที่ต้องการ</b><p class="small muted">กำลังโหลดแพ็กเกจ…</p>';
+        acc.closest('label').insertAdjacentElement('beforebegin', box);
+        p28Pub().then(function (d) {
+          var cur = REG.plan28 || store.get('plan28') || null, sel = cur ? cur.tier + '|' + cur.period : '';
+          var opts = '<option value="">ทดลองใช้ ' + d.trialDays + ' วันก่อน แล้วเลือกแพ็กเกจภายหลัง</option>' + d.order.filter(function (k) { return k !== 'free'; }).map(function (k) {
+            var p = d.prices[k], n = p28Short(d.tiers[k].name);
+            return [['month', fmtN(p.month) + ' บาท/เดือน'], ['year', fmtN(p.year) + ' บาท/ปี (ประหยัด ' + fmtN(p.yearSave) + ' บาท)'], ['life', fmtN(p.life) + ' บาท ตลอดชีพ']].map(function (x) { var v = k + '|' + x[0]; return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + esc(n + ' · ' + d.pNames[x[0]] + ' · ' + x[1]) + '</option>'; }).join('');
+          }).join('');
+          box.innerHTML = '<b>แพ็กเกจที่ต้องการ</b><div class="field" style="margin-top:6px"><div class="input"><select id="p28Sel">' + opts + '</select></div></div>' +
+            '<p class="tiny muted">ชำระเงินหลังเข้าสู่ระบบครั้งแรก (ระบบพาไปหน้าชำระเงินให้อัตโนมัติ) · เปลี่ยนแพ็กเกจหรือข้ามได้ · ระหว่างนี้ใช้งานช่วงทดลองได้ครบทุกฟังก์ชัน</p>';
+          $('#p28Sel').onchange = function () { var v = this.value; if (!v) { REG.plan28 = null; store.set('plan28', null); return; } var a = v.split('|'); REG.plan28 = { tier: a[0], period: a[1] }; store.set('plan28', { tier: a[0], period: a[1], at: Date.now() }); };
+        }).catch(function () { box.querySelector('p').textContent = 'โหลดแพ็กเกจไม่สำเร็จ ท่านเลือกแพ็กเกจได้ภายหลังในเมนู “สมาชิกและการชำระเงิน”'; });
+      }
+    } catch (e) {}
+    return r;
+  };
+  var baseOk = renderRegSuccess;
+  renderRegSuccess = function (m) {
+    var r = baseOk.apply(this, arguments), pl = store.get('plan28');
+    try { if (pl && P28.pub) { var t = P28.pub.tiers[pl.tier]; document.querySelector('.auth-card .panel').insertAdjacentHTML('afterend', '<p class="small" style="margin-top:10px;text-align:left">' + ic('card') + ' แพ็กเกจที่เลือก: <b>' + esc(p28Short(t.name) + ' · ' + P28.pub.pNames[pl.period]) + '</b> — เมื่อเข้าสู่ระบบครั้งแรก ระบบจะพาไปหน้าชำระเงินให้</p>'); } } catch (e) {}
+    return r;
+  };
+})();
+
+/* ---------- หน้าสมาชิกและการชำระเงิน ---------- */
+function p28StatusText(i) {
+  var T = i.tiers, cur = i.tier, pl = i.plan || {}, c = i.cur || {};
+  if (cur === 'admin') return 'ผู้ดูแลระบบ · ใช้งานได้ไม่จำกัดทุกฟังก์ชัน';
+  if (pl.trial) return 'ช่วงทดลองใช้ ' + i.trialDays + ' วัน (สิทธิ์ระดับ “' + p28Short(T.basic.name) + '”) เหลือ ' + pl.daysLeft + ' วัน';
+  if (cur === 'free') return 'แพ็กเกจทั่วไป (ไม่มีค่าใช้จ่าย)';
+  return 'แพ็กเกจ' + p28Short(T[cur].name) + ' · ' + (i.pNames[c.period] || '') + (c.period === 'life' ? ' (ใช้ได้ตลอดชีพ)' : pl.expires ? ' · ใช้ได้ถึง ' + fmtDate(pl.expires, true) : '') + (i.autoRenew ? ' · ต่ออายุอัตโนมัติ' : '');
+}
+function p28Pill(s) { s = String(s || ''); var k = /ชำระแล้ว/.test(s) ? 'ok' : /^รอชำระ/.test(s) ? 'wait' : 'bad'; return '<span class="p28-pill ' + k + '">' + esc(s) + '</span>'; }
+function p28CycleName(c) { return { monthly: 'รายเดือน', 'monthly-auto': 'รายเดือน (ต่ออายุอัตโนมัติ)', yearly: 'รายปี', lifetime: 'ตลอดชีพ' }[c] || c || '-'; }
+function p28Hist(i, n) {
+  var rows = (i.payments || []).slice(0, n || 20);
+  if (!rows.length) return '<p class="small muted">ยังไม่มีรายการชำระเงิน</p>';
+  return '<div class="mem26-tw"><table class="mem26-h"><thead><tr><th>วันที่</th><th>แพ็กเกจ</th><th>รอบ</th><th>จำนวนเงิน</th><th>สถานะ</th></tr></thead><tbody>' + rows.map(function (p) {
+    return '<tr><td>' + esc(fmtDate(p.time, true)) + '</td><td>' + esc(p28Short((i.tiers[p.tier] || {}).name || p.tier || '-')) + '</td><td>' + esc(p28CycleName(p.cycle)) + '</td><td>' + fmtN(p.amount) + ' บาท</td><td>' + p28Pill(p.status) + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+}
+function p28Buy(tier, period, mode, i) {
+  var t = i.tiers[tier], pr = i.prices[tier], amt = period === 'year' ? pr.year : period === 'life' ? pr.life : pr.month;
+  var up = i.cur && i.cur.paid ? '<p class="small">การอัปเกรด: วันคงเหลือของแพ็กเกจปัจจุบันจะคิดเป็นมูลค่าแล้วบวกเพิ่มให้ตามสัดส่วนราคา และหยุดการตัดบัตรอัตโนมัติของแพ็กเกจเดิม</p>' : '';
+  return popup11({ icon: 'card', title: 'ยืนยันการสมัครแพ็กเกจ', sub: p28Short(t.name) + ' · ' + i.pNames[period] + (period === 'month' ? (mode === 'auto' ? ' (ต่ออายุอัตโนมัติ ' + i.renewCycles + ' เดือน)' : ' (1 เดือน)') : ''), ok: 'ไปหน้าชำระเงิน', cancel: 'ยกเลิก',
+    html: '<p>ยอดชำระ <b style="font-size:1.25rem">' + fmtN(amt) + ' บาท</b></p>' + fb28Li([
+      period === 'life' ? 'ชำระครั้งเดียว ใช้ได้ตลอดชีพ ไม่มีค่าใช้จ่ายรายเดือน' : period === 'year' ? 'ชำระครั้งเดียว ใช้ได้ 365 วัน ไม่ต่ออายุอัตโนมัติ (ประหยัด ' + fmtN(pr.yearSave) + ' บาท เทียบกับรายเดือน 12 เดือน)' : mode === 'auto' ? 'ตัดบัตรเดือนละครั้ง รวม ' + i.renewCycles + ' ครั้ง แล้วสิ้นสุดเอง' : 'ชำระครั้งเดียว ใช้ได้ 30 วัน ไม่ต่ออายุ',
+      'ชำระที่หน้า Stripe (บัญชี thailawlibrary) ด้วยบัตรเครดิต/เดบิต' + (mode === 'auto' && period === 'month' ? '' : ' หรือพร้อมเพย์'),
+      'เมื่อชำระเสร็จ กลับมาที่เว็บไซต์ ระบบยืนยันกับ Stripe และเปิดสิทธิ์ให้ทันที']) + up }).then(function (ok) {
+    if (!ok) return;
+    var w = window.open('', '_blank');
+    return withLoading('กำลังสร้างรายการชำระเงินกับ Stripe', api('memCheckout', { tier: tier, period: period, mode: mode }, { noRetry: true })).then(function (r) {
+      MEM26C.pending = true; store.set('plan28', null);
+      if (w) w.location.href = r.url; else location.href = r.url;
+      alertBox('ชำระเงินที่หน้า Stripe', 'เมื่อชำระเสร็จแล้ว กลับมาที่หน้านี้ แล้วกด “ตรวจสอบสถานะการชำระเงิน” ระบบจะยืนยันกับ Stripe และเปิดสิทธิ์ให้อัตโนมัติ');
+    }).catch(function (e) {
+      if (w) w.close();
+      popup11({ icon: 'alert', tone: 'bad', title: 'สร้างรายการชำระเงินไม่สำเร็จ', sub: e.code === 'PLAN_SAME' ? 'สมัครได้เฉพาะแพ็กเกจที่สูงกว่า' : '', ok: 'รับทราบ',
+        html: '<p>' + esc(e.msg || 'กรุณาลองใหม่') + '</p>' + (e.code === 'PAY_OFF' ? '<p class="small muted">ผู้ดูแลระบบได้รับแจ้งแล้ว ระหว่างนี้ท่านยังใช้งานตามสิทธิ์ปัจจุบันได้ตามปกติ</p>' : '') + (e.code ? '<p class="tiny muted">รหัส: ' + esc(e.code) + '</p>' : '') });
+    });
+  });
+}
+var p28BaseMembership = VIEWS.membership;
+VIEWS.membership = function (el) {
+  el.innerHTML = '<div class="view-head"><div><h1>สมาชิกและการชำระเงิน</h1></div></div><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดข้อมูลสมาชิก…</div></div>';
+  mem26Load(true).then(function (i) {
+    if (!i) { el.querySelector('.v21-ld').innerHTML = '<div class="grow">โหลดข้อมูลสมาชิกไม่สำเร็จ กรุณาลองใหม่</div>'; return; }
+    if (!i.v28) return p28BaseMembership(el);
+    var head = '<div class="view-head"><div><h1>สมาชิกและการชำระเงิน</h1><p class="sub">ชำระผ่าน Stripe · บัญชี thailawlibrary · สมัครได้เฉพาะแพ็กเกจที่สูงกว่าแพ็กเกจปัจจุบัน</p></div></div>';
+    if (!i.on) { el.innerHTML = head + '<section class="panel"><p>ขณะนี้เปิดให้ใช้งานครบทุกฟังก์ชันโดยไม่มีค่าใช้จ่าย</p></section>'; return; }
+    var T = i.tiers, cur = i.tier, per = P28.mper || (i.cur && i.cur.paid && i.cur.period !== 'month' ? i.cur.period : 'year');
+    var lim = T[cur === 'admin' ? 'office' : cur] || T.free;
+    var use = cur === 'admin' ? '' : '<div class="p27-use">' + Object.keys(i.qNames).map(function (q) {
+      var u = i.used[q] || 0, L = lim[q] || 0, pc = L ? Math.min(100, Math.round(u * 100 / L)) : 100;
+      return '<div><div class="row" style="justify-content:space-between"><span class="small">' + esc(i.qNames[q]) + '</span><b class="small">' + fmtN(u) + ' / ' + fmtN(L) + '</b></div><div class="p27-bar"><i style="width:' + pc + '%"></i></div></div>';
+    }).join('') + '<p class="tiny muted">นับใหม่ทุกวัน (เวลาประเทศไทย)</p></div>';
+    var cards = i.order.map(function (k) {
+      var t = T[k], on = k === cur && (!i.cur.paid || i.cur.period === per), btn;
+      if (k === 'free') btn = '<span class="small muted">' + (cur === 'free' ? 'แพ็กเกจปัจจุบัน' : 'ใช้งานได้เมื่อไม่มีแพ็กเกจ') + '</span>';
+      else {
+        var why = (i.deny[k] || {})[per] || '', dis = why || !i.stripe.ready ? ' disabled' : '';
+        btn = per === 'month' ? '<button class="btn k p28-b" data-t="' + k + '" data-p="month" data-m="auto"' + (dis || (i.autoRenew ? ' disabled' : '')) + '>' + ic('card') + ' รายเดือน ต่ออายุอัตโนมัติ ' + i.renewCycles + ' เดือน</button><button class="btn p28-b" data-t="' + k + '" data-p="month" data-m="once"' + dis + '>' + ic('card') + ' รายเดือน ชำระครั้งเดียว</button>' :
+          '<button class="btn k p28-b" data-t="' + k + '" data-p="' + per + '" data-m="once"' + dis + '>' + ic('card') + (why ? ' สมัครไม่ได้' : ' สมัคร' + i.pNames[per]) + '</button>';
+        if (why) btn += '<div class="p28-why">' + esc(why) + '</div>';
+      }
+      return '<div class="p28-card' + (on ? ' on' : '') + '">' + (on ? '<span class="p28-tag">แพ็กเกจปัจจุบัน</span>' : '') + '<h4>' + esc(t.name) + '</h4>' + p28Price(i.prices[k], k === 'free' ? 'month' : per) + p28Feat(t) + btn + '</div>';
+    }).join('');
+    var notReady = i.stripe.ready ? '' : '<p class="small" style="color:var(--o,#b45309)">ระบบชำระเงินออนไลน์ยังไม่เปิดรับชำระ' + (i.stripe.why === 'NO_KEY' ? ' (ผู้ดูแลระบบยังไม่ได้ตั้งค่าคีย์ลับของ Stripe)' : i.stripe.why ? ' (' + esc(i.stripe.why) + ')' : '') + '</p>';
+    var pl = i.plan || {}, c = i.cur || {};
+    var stat = '<div class="p28-st"><div><span class="tiny muted">แพ็กเกจปัจจุบัน</span><b>' + esc(cur === 'admin' ? 'ผู้ดูแลระบบ' : pl.trial ? 'ช่วงทดลองใช้' : p28Short((T[cur] || T.free).name)) + '</b></div>' +
+      '<div><span class="tiny muted">รอบการชำระ</span><b>' + esc(pl.trial || cur === 'free' ? '-' : cur === 'admin' ? 'ไม่จำกัด' : i.pNames[c.period] + (i.autoRenew ? ' (ต่ออายุอัตโนมัติ)' : '')) + '</b></div>' +
+      '<div><span class="tiny muted">ใช้ได้ถึง</span><b>' + esc(cur === 'admin' || c.period === 'life' ? 'ตลอดชีพ' : pl.trial ? fmtDate(pl.trialEnds, true) : pl.expires ? fmtDate(pl.expires, true) : '-') + '</b></div>' +
+      '<div><span class="tiny muted">การชำระล่าสุด</span><b>' + (i.payments[0] ? p28Pill(i.payments[0].status) : '-') + '</b></div></div>';
+    el.innerHTML = head +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('badge') + '</span><h3>สถานะของท่าน</h3></div><p>' + esc(p28StatusText(i)) + '</p>' + stat + use + '</section>' +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('key') + '</span><h3>แพ็กเกจ</h3></div>' + p28PerBar(per) + '<div class="p28-grid">' + cards + '</div>' + notReady +
+      '<p class="small" style="margin-top:12px"><b>เปรียบเทียบราคา (บาท)</b></p>' + p28Compare(i) +
+      '<p class="small muted">สมัครได้เฉพาะแพ็กเกจที่สูงกว่าแพ็กเกจปัจจุบัน (ระดับสูงกว่า หรือระดับเดิมแต่รอบที่ยาวกว่า) · ไม่สามารถสมัครแพ็กเกจเดิมซ้ำหรือแพ็กเกจที่ต่ำกว่าได้ · ชำระผ่าน Stripe ไม่มีการเก็บข้อมูลบัตรบนเว็บไซต์นี้</p>' +
+      '<button class="btn" id="mem26Chk">' + ic('refresh') + ' ตรวจสอบสถานะการชำระเงิน</button></section>' +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('history') + '</span><h3>ประวัติการชำระเงิน</h3></div>' + p28Hist(i) + '</section>';
+    $$('[data-p28per]', el).forEach(function (b) { b.onclick = function () { P28.mper = b.getAttribute('data-p28per'); VIEWS.membership(el); }; });
+    $$('.p28-b', el).forEach(function (b) { b.onclick = function () { p28Buy(b.dataset.t, b.dataset.p, b.dataset.m, i); }; });
+    $('#mem26Chk', el).onclick = function () { mem26Sync(false); };
+    var want = store.get('plan28');
+    if (want && i.deny[want.tier] && Date.now() - (want.at || 0) < 14 * 864e5) {
+      store.set('plan28', null);
+      var why = i.deny[want.tier][want.period];
+      if (why) toast('แพ็กเกจที่เลือกไว้ตอนสมัคร', why, 'bad');
+      else setTimeout(function () { p28Buy(want.tier, want.period, want.period === 'month' ? 'once' : 'once', i); }, 300);
+    }
+  });
+};
+VIEWS.pricing = function (el) { return VIEWS.membership(el); };
+/* เข้าสู่ระบบแล้วมีแพ็กเกจที่เลือกไว้ตอนสมัคร → ไปหน้าชำระเงิน */
+(function () {
+  var n = 0, t = setInterval(function () {
+    if (++n > 400) return clearInterval(t);
+    if (S.token && S.member && S.ui) { clearInterval(t); var w = store.get('plan28'); if (w && Date.now() - (w.at || 0) < 14 * 864e5) setTimeout(function () { nav('membership'); }, 900); }
+  }, 1500);
+})();
+
+/* ---------- หน้าข้อมูลส่วนตัว: สถานะการชำระเงิน (แยกส่วน ใต้ข้อมูลส่วนตัว) ---------- */
+(function () {
+  var base = VIEWS.profile;
+  VIEWS.profile = function (el) {
+    var r = base.apply(this, arguments);
+    try {
+      var pb = el.querySelector('#pfPlan'); if (pb) pb.onclick = function () { nav('membership'); };
+      var grid = el.querySelector('.grid.g2');
+      if (grid && !el.querySelector('#p28Pay')) {
+        var sec = document.createElement('section'); sec.id = 'p28Pay'; sec.className = 'panel'; sec.style.marginTop = '16px';
+        sec.innerHTML = '<div class="panel-title"><span class="ic k">' + ic('card') + '</span><h3>สถานะการชำระเงิน</h3></div><p class="small muted">กำลังโหลด…</p>';
+        grid.insertAdjacentElement('afterend', sec);
+              mem26Load(true).then(function (i) {
+          if (!i || !i.v28) { sec.querySelector('p').textContent = i && !i.on ? 'ขณะนี้เปิดให้ใช้งานครบทุกฟังก์ชันโดยไม่มีค่าใช้จ่าย' : 'โหลดสถานะการชำระเงินไม่สำเร็จ'; return; }
+          var pending = (i.payments || []).filter(function (p) { return /^รอชำระ/.test(String(p.status)); }).length;
+          sec.innerHTML = '<div class="panel-title"><span class="ic k">' + ic('card') + '</span><h3>สถานะการชำระเงิน</h3></div><p>' + esc(p28StatusText(i)) + '</p>' +
+            (pending ? '<p class="small" style="color:#9a5b00">มีรายการรอชำระ/รอยืนยัน ' + pending + ' รายการ — กด “ตรวจสอบสถานะ” หลังชำระเสร็จ</p>' : '') + p28Hist(i, 5) +
+            '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn k" id="p28Go">' + ic('card') + ' สมาชิกและการชำระเงิน</button><button class="btn" id="p28Chk">' + ic('refresh') + ' ตรวจสอบสถานะ</button></div>' +
+            '<p class="tiny muted">ข้อมูลนี้แสดงเฉพาะท่าน (เจ้าของบัญชี) เท่านั้น</p>';
+          $('#p28Go', sec).onclick = function () { nav('membership'); };
+          $('#p28Chk', sec).onclick = function () { mem26Sync(false).then(function () { if (S.ui.view === 'profile') nav('profile'); }); };
+        });
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v28 — ประสิทธิภาพ
+   1) รูปภาพ/iframe ทุกจุด: loading="lazy" + decoding="async" อัตโนมัติ (ยกเว้นโลโก้/ภาพส่วนหัวที่ต้องเห็นทันที)
+   2) รายการยาว: แบ่งหน้า + โหลดหน้าถัดไปอัตโนมัติเมื่อเลื่อนถึงท้ายรายการ (IntersectionObserver)
+   3) รายการพระราชบัญญัติในหน้าเสียง (3,000+ ฉบับ): เพิ่มหน้าถัดไปด้วย DocumentFragment ไม่วาดทั้งหน้าใหม่
+   4) content-visibility กับรายการยาว ให้เบราว์เซอร์ไม่ต้องวาดส่วนที่อยู่นอกจอ
+   ========================================================================== */
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.law-item,.v18-sec,.dk-item,.dk-card{content-visibility:auto;contain-intrinsic-size:auto 64px}';
+  document.head.appendChild(st);
+  var SKIP = '.hero img,header img,.brand img,.auth-head img,.splash img,.p11 img,.fb27-me img';
+  function lazy(n) {
+    if (!n || n.nodeType !== 1) return;
+    var list = n.matches && n.matches('img,iframe') ? [n] : n.querySelectorAll ? n.querySelectorAll('img:not([loading]),iframe:not([loading])') : [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i]; if (x.hasAttribute('loading')) continue;
+      if (x.tagName === 'IMG' && x.closest(SKIP)) { x.setAttribute('loading', 'eager'); continue; }
+      x.setAttribute('loading', 'lazy'); if (x.tagName === 'IMG') x.setAttribute('decoding', 'async');
+    }
+  }
+  try {
+    var mo = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var a = ms[i].addedNodes; for (var j = 0; j < a.length; j++) lazy(a[j]); } });
+    var start = function () { lazy(document.body); mo.observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  } catch (e) {}
+  /* ปุ่ม “แสดงเพิ่มเติม” ของรายการแบบแบ่งหน้า → โหลดต่อเองเมื่อเลื่อนถึง (สูงสุด 12 หน้าต่อการเปิดหนึ่งครั้ง แล้วให้กดเอง) */
+  if (!('IntersectionObserver' in window)) return;
+  var IDS = ['v27More', 'v18More', 'dt18More', 'ex19More', 'th9More', 'docMore', 'natMore', 't2More', 'fcMore', 'fvMore', 'twMore', 'dkMore', 'dkMore9'];
+  var auto = 0, last = 0, seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var b = e.target; if (!e.isIntersecting || !b.isConnected || b.disabled) return;
+      if (auto >= 12 || Date.now() - last < 900) return;
+      auto++; last = Date.now(); io.unobserve(b); b.click();
+    });
+  }, { rootMargin: '600px 0px' });
+  setInterval(function () {
+    for (var i = 0; i < IDS.length; i++) { var b = document.getElementById(IDS[i]); if (b && (!seen || !seen.has(b))) { if (seen) seen.add(b); io.observe(b); } }
+  }, 700);
+  window.addEventListener('hashchange', function () { auto = 0; });
+  var baseNav = typeof nav === 'function' ? nav : null;
+  if (baseNav) nav = function () { auto = 0; return baseNav.apply(this, arguments); };
+})();
+/* หน้าเสียง → พระราชบัญญัติ: หน้าถัดไปต่อท้ายด้วย DocumentFragment (ไม่วาดรายการเดิมใหม่ ไม่กระโดดตำแหน่ง) */
+(function () {
+  var baseV = VIEWS.voice;
+  VIEWS.voice = function (el) {
+    var r = baseV.apply(this, arguments), st = S.ui.voice || {};
+    if (st.lvl !== 'acts') return r;
+    var more = el.querySelector('#v27More'); if (!more) return r;
+    var q = st.q || '', ls = v27Acts().filter(function (l) { return !q || norm(l.title).indexOf(norm(q)) > -1; });
+    var shown = st.lim || 100, col = more.parentNode;
+    more.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      var next = ls.slice(shown, shown + 150), frag = document.createDocumentFragment(), tpl = document.createElement('template');
+      tpl.innerHTML = next.map(function (l) { return '<button class="law-item" data-v27law="' + esc(l.id) + '"><span class="li-ic">' + ic('speaker') + '</span><span class="grow"><span class="li-t">' + esc(l.title) + '</span><br><span class="li-s">' + fmtN(l.n || 0) + ' มาตรา</span></span>' + ic('chevR') + '</button>'; }).join('');
+      frag.appendChild(tpl.content);
+      col.insertBefore(frag, more);
+      shown += next.length; st.lim = shown;
+      if (shown >= ls.length) more.remove(); else more.textContent = 'แสดงเพิ่มเติม (' + fmtN(ls.length - shown) + ')';
+    }, true);
     return r;
   };
 })();

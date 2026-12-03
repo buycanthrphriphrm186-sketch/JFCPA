@@ -571,13 +571,7 @@ function regStep(n) {
         if (!ok) return;
         var form = { title: REG.title, firstName: REG.firstName, lastName: REG.lastName, displayName: REG.displayName, birthDate: REG.birthDate, gender: REG.gender, email: REG.email, memberType: REG.memberType === 'อื่น ๆ' && w.otherType ? 'อื่น ๆ: ' + w.otherType : REG.memberType,
           education: REG.education, work: REG.work, username: REG.username, adminPass: REG._a1, adminPass2: REG._a2, personalPass: REG._p1, personalPass2: REG._p2, recoveryQ: REG.recoveryQ, recoveryA: REG.recoveryA, accept: true, avatarDataUrl: REG.avatarDataUrl || '' };
-        withLoading('กำลังตรวจสอบข้อมูลและสร้างบัญชี', api('register', { form: form, socialTicket: REG.socialTicket || '' }, { timeout: 40000 })).then(function (r) {
-          REG = {}; renderRegSuccess(r.member);
-        }).catch(function (er) {
-          var msg = (er.errors && er.errors.length ? er.errors.join(' / ') : er.msg) || SYS_DOWN_TEXT;
-          alertBox('ไม่สามารถสมัครสมาชิกได้', msg, { icon: 'alert', tone: 'bad' });
-          if (er.code === 'DUP_USERNAME') regStep(3);
-        });
+        reg28Submit(form, 0, false);
       });
     };
   }

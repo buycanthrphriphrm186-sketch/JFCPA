@@ -7591,7 +7591,7 @@ aiLimit_ = (function (base) {
 (function () {
   ['lawExplain', 'tts'].forEach(function (a) {
     if (!ROUTES[a] || ROUTES[a].__pay27) return;
-    var f = ROUTES[a].fn, q = PAY27.quota[a];
+    ROUTES[a].__base = ROUTES[a].fn; var q = PAY27.quota[a], f = function (p, ctx) { return ROUTES[a].__base(p, ctx); };
     ROUTES[a].fn = function (p, ctx) {
       var cfg = (ctx && ctx.cfg) || getConfig_();
       if (!mem26Cfg_(cfg).on) return f(p, ctx);
@@ -7790,5 +7790,308 @@ function apiFirebaseLogin27_(p) {
   return { ok: true, provider: 'Google', ticket: ticket, linked: true, username: found.username, name: name, photo: photo, email: email };
 }
 ROUTES.firebaseLogin = { fn: apiFirebaseLogin27_, limit: 20, flag: 'FLAG_SOCIAL_LOGIN' };
+/* =========================================================================
+ *  v28 — Gemini ทำงานได้จริงเมื่อโมเดลใดโมเดลหนึ่งเต็มโควตา/ปิดให้บริการ
+ *  สาเหตุที่พบ (ทดสอบกับคีย์จริง 3 ธ.ค. 2569):
+ *   - gemini-2.5-flash ตอบ 404 “no longer available to new users” → ผู้ช่วย AI / คำอธิบาย / ชื่อเรื่องคำพิพากษาใช้ไม่ได้
+ *   - gemini-2.5-flash-preview-tts และ 2.5-pro-tts ตอบ 429 (โควตาเต็ม) → เสียงอ่านขึ้น “มีผู้ใช้จำนวนมาก” ทุกครั้ง
+ *   - Google Search grounding ตอบ 429 (โควตาเต็ม) ขณะที่โมเดลเดียวกันไม่ใช้ search ตอบได้ปกติ
+ *   - โมเดลเสียงรุ่นใหม่ (3.8-flash-tts / 3.8-flash-lite-tts) ส่งไฟล์ WAV ที่มีส่วนหัว ไม่ใช่ PCM ล้วน
+ *  วิธีแก้: ลำดับโมเดลสำรองอัตโนมัติ · จำโมเดลที่เต็มโควตาไว้ชั่วคราวเพื่อข้ามทันที (ไม่หน่วง)
+ *           · ตัดส่วนหัว WAV ก่อนต่อเสียง · เสียงผู้ชาย Puck เท่านั้นเหมือนเดิม
+ * ========================================================================= */
+var G28 = {
+  text: ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'],
+  tts: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'],
+  dead: /^gemini-(1\.|2\.0-|2\.5-flash$|2\.5-pro$|2\.5-flash-lite$)/
+};
+function g28Bad_(m) { try { return !!CacheService.getScriptCache().get('g28bad_' + m); } catch (e) { return false; } }
+function g28Mark_(m, sec) { try { CacheService.getScriptCache().put('g28bad_' + m, '1', sec); } catch (e) {} }
+function g28List_(first, pool) {
+  var seen = {}, out = [];
+  [first].concat(pool).forEach(function (m) { if (m && !seen[m] && !G28.dead.test(m)) { seen[m] = 1; out.push(m); } });
+  var ok = out.filter(function (m) { return !g28Bad_(m); });
+  return ok.length ? ok : out; // ทุกโมเดลถูกพักไว้ → ลองตามลำดับอีกครั้ง
+}
+function g28Parse_(j) {
+  var cand = (j.candidates || [])[0] || {};
+  var text = ((cand.content || {}).parts || []).map(function (x) { return x.text || ''; }).join('');
+  var sources = [], gm = cand.groundingMetadata || {};
+  (gm.groundingChunks || []).forEach(function (c) { if (c.web && c.web.uri) sources.push({ title: c.web.title || c.web.uri, url: c.web.uri }); });
+  return { text: text, sources: sources.slice(0, 8) };
+}
+/** เรียก Gemini (ข้อความ) พร้อมโมเดลสำรอง — ใช้แทนของเดิมทุกจุด (ผู้ช่วย AI, คำอธิบายมาตรา, ชื่อเรื่องคำพิพากษา) */
+geminiCall_ = function (model, key, body) {
+  var list = g28List_(model, G28.text), last = '', tries = 0;
+  for (var i = 0; i < list.length && tries < 5; i++) {
+    var m = list[i], b = body;
+    for (var pass = 0; pass < 2; pass++) {
+      tries++;
+      var r, code, j;
+      try {
+        r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', { method: 'post', contentType: 'application/json', payload: JSON.stringify(b), headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
+        code = r.getResponseCode(); j = json_(r.getContentText(), {});
+      } catch (e) { code = 599; j = {}; }
+      if (code === 200) {
+        var o = g28Parse_(j);
+        if (o.text) return { ok: true, text: o.text, sources: o.sources, model: m };
+        last = 'empty'; break;
+      }
+      var msg = String((j.error && j.error.message) || '');
+      // ค้นหาเว็บ (Google Search) เต็มโควตา → ตอบด้วยโมเดลเดียวกันโดยไม่ค้นเว็บ
+      if (code === 429 && b.tools && pass === 0) { b = JSON.parse(JSON.stringify(body)); delete b.tools; last = 'search-quota'; continue; }
+      if (code === 401 || code === 403) return { ok: false, msg: 'คีย์ Gemini ไม่ถูกต้องหรือยังไม่เปิดใช้งาน (ผู้ดูแลระบบตรวจ GEMINI_API_KEY ใน Script Properties)' };
+      if (code === 404 || (code === 400 && /model|not (found|supported)|no longer/i.test(msg))) { g28Mark_(m, 21600); last = 'model'; break; }
+      if (code === 429) { g28Mark_(m, 90); last = 'quota'; break; }
+      if (code >= 500) { g28Mark_(m, 30); last = 'busy'; break; }
+      logError_('gemini', new Error(code + ' ' + msg.slice(0, 300)), m);
+      return { ok: false, msg: 'บริการ AI ปฏิเสธคำขอ กรุณาปรับคำถามแล้วลองใหม่' };
+    }
+  }
+  logError_('gemini', new Error('all models failed: ' + last), list.join(','));
+  return { ok: false, msg: last === 'quota' ? 'โควตาการใช้งาน Gemini ของเว็บไซต์ในช่วงนี้เต็มทุกโมเดล กรุณาลองใหม่ในอีก 1–2 นาที' : 'บริการ AI ขัดข้องชั่วคราว ระบบลองโมเดลสำรองครบแล้ว กรุณาลองใหม่อีกครั้ง' };
+};
 
-CONFIG.BUILD = '20261203142901';
+/* ---------- เสียงอ่าน ---------- */
+/** โมเดลเสียงรุ่นใหม่ส่ง WAV (มีส่วนหัว 44 ไบต์) → ตัดส่วนหัวและอ่าน sample rate จากไฟล์ */
+var tts28PcmBase_ = tts25PcmV25_;
+tts25PcmV25_ = function (res) {
+  var o = tts28PcmBase_(res);
+  if (o && o.bytes && o.bytes.length > 44 && o.bytes[0] === 82 && o.bytes[1] === 73 && o.bytes[2] === 70 && o.bytes[3] === 70) {
+    var b = o.bytes, rate = (b[24] & 255) | ((b[25] & 255) << 8) | ((b[26] & 255) << 16), p = 12;
+    while (p + 8 < b.length) {
+      var id = String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]), n = (b[p + 4] & 255) | ((b[p + 5] & 255) << 8) | ((b[p + 6] & 255) << 16) | ((b[p + 7] & 255) << 24);
+      if (id === 'data') { o.bytes = b.slice(p + 8, Math.min(b.length, p + 8 + n)); break; }
+      p += 8 + n + (n & 1);
+    }
+    if (rate >= 8000 && rate <= 48000) o.rate = rate;
+  }
+  return o;
+};
+function apiTts28_(p, ctx) {
+  var key = tts25Key_();
+  if (!key) return fail_('TTS_OFF', 'ระบบเสียงอ่านยังไม่พร้อม: ผู้ดูแลระบบต้องตั้งค่า GEMINI_API_KEY ใน Script Properties');
+  var P = PropertiesService.getScriptProperties();
+  var text = String(p.text || '').replace(/[ \t ]+/g, ' ').replace(/\s+\n/g, '\n').trim().slice(0, 4800);
+  if (!text) return fail_('EMPTY', 'ไม่มีข้อความสำหรับอ่าน');
+  var voice = P.getProperty('GEMINI_TTS_VOICE') || TTS25.voice;
+  var name = sha256Hex_('g28|' + voice + '|' + TTS25.gapMs + '|' + text).slice(0, 40) + '.wav';
+  var oldName = sha256Hex_('g27|gemini-2.5-flash-preview-tts|' + voice + '|' + TTS25.gapMs + '|' + text).slice(0, 40) + '.wav', folder = null;
+  try {
+    folder = ttsFolder18_();
+    var hit = [name, oldName].map(function (n) { var it = folder.getFilesByName(n); return it.hasNext() ? it.next() : null; }).filter(Boolean)[0];
+    if (hit) return { b64: Utilities.base64Encode(hit.getBlob().getBytes()), mime: 'audio/wav', cached: true, engine: 'gemini' };
+  } catch (e) {}
+  var c = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd'), used = Number(c.get('ttsd_' + day) || 0), cap = Number(P.getProperty('TTS_DAILY_CHARS') || TTS18.daily);
+  if (used + text.length > cap) return fail_('TTS_LIMIT', 'วันนี้เว็บไซต์ใช้เสียงอ่านครบโควตารายวันแล้ว (' + cap.toLocaleString() + ' ตัวอักษร) กรุณาลองใหม่พรุ่งนี้ · มาตราที่เคยเปิดฟังแล้วยังฟังได้ตามปกติ');
+  var models = g28List_(P.getProperty('GEMINI_TTS_MODEL') || G28.tts[0], G28.tts), mi = 0;
+  var parts = tts25Parts_(text), out = new Array(parts.length), todo = parts.map(function (x, i) { return i; }), rate = TTS25.rate, lastErr = null, used429 = false;
+  for (var round = 0; round < 6 && todo.length && mi < models.length; round++) {
+    lastErr = null;
+    var rs = UrlFetchApp.fetchAll(todo.map(function (i) { return tts25Req_(key, models[mi], voice, parts[i]); })), left = [];
+    rs.forEach(function (r, k) { var i = todo[k], o = tts25Pcm_(r); if (o.bytes) { out[i] = o.bytes; rate = o.rate; } else { lastErr = o; left.push(i); } });
+    todo = left;
+    if (!todo.length) break;
+    if (lastErr.err === 401 || lastErr.err === 403) break;
+    if (lastErr.err === 429) { used429 = true; g28Mark_(models[mi], 90); mi++; continue; }
+    if (lastErr.err === 404 || lastErr.err === 400) { g28Mark_(models[mi], 21600); mi++; continue; }
+    if (lastErr.err >= 500 || lastErr.err === 'noaudio') { if (round % 2) { g28Mark_(models[mi], 30); mi++; } else Utilities.sleep(600); continue; }
+  }
+  if (todo.length) {
+    logError_('tts.gemini', new Error((lastErr && lastErr.err) + ' ' + (lastErr && lastErr.msg)), models.join(','));
+    return fail_('TTS_FAIL', lastErr && (lastErr.err === 401 || lastErr.err === 403) ? 'คีย์ Gemini ไม่ถูกต้องหรือยังไม่เปิดใช้งาน (ผู้ดูแลระบบตรวจ GEMINI_API_KEY)' :
+      used429 ? 'โควตาเสียงอ่านของ Gemini ในนาทีนี้เต็มทุกโมเดล (' + models.length + ' โมเดล) ระบบจะลองใหม่ให้อัตโนมัติ' : 'สร้างเสียงไม่สำเร็จ ระบบจะลองใหม่ให้อัตโนมัติ');
+  }
+  var segs = [];
+  out.forEach(function (b, i) { if (i) segs.push(tts25Silence_(i === 1 ? TTS25.headGapMs : TTS25.gapMs, rate)); segs.push(b); });
+  segs.push(tts25Silence_(250, rate));
+  var blob = Utilities.newBlob(tts25Wav_(Array.prototype.concat.apply([], segs), rate), 'audio/wav', name);
+  c.put('ttsd_' + day, String(used + text.length), 90000);
+  try { if (folder) folder.createFile(blob); } catch (e) {}
+  return { b64: Utilities.base64Encode(blob.getBytes()), mime: 'audio/wav', cached: false, engine: 'gemini', model: models[mi] };
+}
+if (ROUTES.tts.__base) ROUTES.tts.__base = apiTts28_; else ROUTES.tts.fn = apiTts28_;
+/* =========================================================================
+ *  v28 — สมัครสมาชิกเมื่อมีผู้ใช้งานพร้อมกันจำนวนมาก
+ *  เดิม: รอคิวบันทึกข้อมูล 15 วินาทีครั้งเดียว ถ้าไม่ได้คิวจะตอบ “มีผู้สมัครพร้อมกันจำนวนมาก” ทันที
+ *  ใหม่: ลองรับคิวซ้ำอัตโนมัติอีก 1 ครั้ง (รวมรอได้ประมาณ 30 วินาที) ก่อนแจ้งผล
+ *        และถ้ายังไม่สำเร็จ แจ้งรายละเอียดสาเหตุ สิ่งที่ระบบเก็บไว้ให้ และสิ่งที่ผู้สมัครควรทำ
+ * ========================================================================= */
+var reg28Base_ = apiRegister_;
+apiRegister_ = function (p, ctx) {
+  var out;
+  for (var i = 0; i < 2; i++) {
+    out = reg28Base_(p, ctx);
+    if (!out || out.code !== 'BUSY') return out;
+    Utilities.sleep(800 + Math.floor(Math.random() * 1200));
+  }
+  logError_('register.busy', new Error('lock timeout x2'), String((p.form || {}).username || ''));
+  return { ok: false, code: 'BUSY', busy: true,
+    msg: 'ระบบยังสร้างบัญชีให้ไม่ได้ในขณะนี้ เนื่องจากฐานข้อมูลสมาชิกกำลังบันทึกรายการอื่นอยู่ (มีผู้สมัครหรือรายการชำระเงินเข้ามาพร้อมกัน) ระบบรอคิวบันทึกให้แล้วประมาณ 30 วินาที',
+    detail: [
+      'ข้อมูลที่ท่านกรอกยังอยู่ครบในหน้านี้ ไม่ต้องกรอกใหม่ และยังไม่มีการสร้างบัญชีซ้ำ',
+      'หน้าเว็บจะลองสมัครให้อีกครั้งโดยอัตโนมัติ หากยังไม่สำเร็จ กรุณารอประมาณ 1 นาทีแล้วกด “ยืนยันการสมัครสมาชิก” อีกครั้ง',
+      'ชื่อผู้ใช้งานที่ท่านเลือกยังไม่ถูกผู้อื่นจองไว้ระหว่างรอ หากมีผู้อื่นใช้ไปก่อน ระบบจะแจ้งให้เลือกชื่อใหม่',
+      'หากลองแล้วยังไม่สำเร็จเกิน 3 ครั้ง กรุณาติดต่อผู้ดูแลระบบที่ ' + OFFICIAL_EMAIL
+    ] };
+};
+/* =========================================================================
+ *  v28 — แพ็กเกจรายเดือน · รายปี · ตลอดชีพ (ชำระจริงผ่าน Stripe บัญชีเดิม)
+ *  - รายปี = ราคารายเดือน × 10 (ประหยัด 2 เดือน) ชำระครั้งเดียว ใช้ได้ 365 วัน
+ *  - ตลอดชีพ = ราคารายเดือน × 60 ชำระครั้งเดียว ใช้ได้ตลอดอายุเว็บไซต์ ไม่มีค่าใช้จ่ายรายเดือน
+ *    (ผู้ดูแลปรับราคาได้ใน Config.MEMBERSHIP.tiers.<แพ็กเกจ>.yearPrice / lifePrice)
+ *  - ห้ามสมัครแพ็กเกจเดิมซ้ำหรือแพ็กเกจที่ต่ำกว่า สมัครได้เฉพาะแพ็กเกจที่สูงกว่า (บังคับที่เซิร์ฟเวอร์)
+ *    · แพ็กเกจระดับสูงกว่า (รอบใดก็ได้) · หรือแพ็กเกจเดิมแต่รอบที่ยาวกว่า (เดือน → ปี → ตลอดชีพ)
+ *    · ผู้ถือแพ็กเกจตลอดชีพ อัปเกรดได้เฉพาะแพ็กเกจตลอดชีพที่สูงกว่า
+ *  - อัปเกรด: วันคงเหลือของแพ็กเกจเดิมคิดเป็นมูลค่าแล้วบวกเพิ่มให้ (ตามสัดส่วนราคา) และหยุดการตัดบัตรอัตโนมัติของแพ็กเกจเดิม
+ *  - ราคาแพ็กเกจแสดงหน้าแรกได้โดยไม่ต้องเข้าสู่ระบบ (pubPlans) — ไม่มีข้อมูลส่วนบุคคล
+ * ========================================================================= */
+var PAY28 = { periods: ['month', 'year', 'life'], pRank: { month: 0, year: 1, life: 2 }, yearX: 10, lifeX: 60, lifeYears: 100,
+  pName: { month: 'รายเดือน', year: 'รายปี', life: 'ตลอดชีพ' }, cycle: { month: 'monthly', year: 'yearly', life: 'lifetime' } };
+function pay28Prices_(cfg) {
+  var c = json_((cfg || getConfig_()).MEMBERSHIP, {}) || {}, t = c.tiers || {}, T = pay27Tiers_(cfg), out = {};
+  PAY27.order.forEach(function (k) {
+    var p = T[k].price, o = t[k] || {}, y = Math.round(Number(o.yearPrice) || p * PAY28.yearX), l = Math.round(Number(o.lifePrice) || p * PAY28.lifeX);
+    if (!(y >= 20 && y <= 150000)) y = p * PAY28.yearX;
+    if (!(l >= 20 && l <= 150000)) l = p * PAY28.lifeX;
+    out[k] = { month: p, year: k === 'free' ? 0 : y, life: k === 'free' ? 0 : l, yearSave: k === 'free' ? 0 : Math.max(0, p * 12 - y), yearSavePct: k === 'free' || !p ? 0 : Math.round((p * 12 - y) * 100 / (p * 12)) };
+  });
+  return out;
+}
+function pay28Period_(m) {
+  var c = String((m && m.planCycle) || '');
+  return c === 'lifetime' ? 'life' : c === 'yearly' ? 'year' : 'month';
+}
+/** สถานะปัจจุบันสำหรับตรวจการอัปเกรด: { tier, period, paid } */
+function pay28Cur_(m) {
+  var t = pay27Tier_(m), s = m ? planState_(m) : {};
+  if (t === 'admin') return { tier: 'admin', period: 'life', paid: true };
+  if (t === 'free' || s.trial) return { tier: 'free', period: 'month', paid: false };
+  return { tier: t, period: pay28Period_(m), paid: true, expires: s.expires || '' };
+}
+/** สมัครแพ็กเกจนี้ได้หรือไม่ → '' (ได้) หรือเหตุผล */
+function pay28Deny_(cur, tier, period) {
+  if (cur.tier === 'admin') return 'บัญชีผู้ดูแลระบบใช้งานได้ไม่จำกัดอยู่แล้ว ไม่ต้องสมัครแพ็กเกจ';
+  if (!cur.paid) return '';
+  var o = PAY27.order, r = o.indexOf(tier) - o.indexOf(cur.tier), pr = PAY28.pRank[period] - PAY28.pRank[cur.period];
+  if (r === 0 && pr === 0) return 'ท่านใช้แพ็กเกจนี้อยู่แล้ว (' + PAY27.tiers[tier].name + ' · ' + PAY28.pName[period] + ') ไม่สามารถสมัครแพ็กเกจเดิมซ้ำได้';
+  if (r < 0) return 'แพ็กเกจที่เลือกต่ำกว่าแพ็กเกจปัจจุบันของท่าน (' + PAY27.tiers[cur.tier].name + ') สมัครได้เฉพาะแพ็กเกจที่สูงกว่า';
+  if (r === 0 && pr < 0) return 'รอบการชำระที่เลือกสั้นกว่าแพ็กเกจปัจจุบัน (' + PAY28.pName[cur.period] + ') สมัครได้เฉพาะรอบที่ยาวกว่าหรือแพ็กเกจที่สูงกว่า';
+  if (cur.period === 'life' && period !== 'life') return 'ท่านมีแพ็กเกจตลอดชีพอยู่แล้ว อัปเกรดได้เฉพาะแพ็กเกจตลอดชีพที่สูงกว่า';
+  return '';
+}
+function pay28Allowed_(m) {
+  var cur = pay28Cur_(m), out = {};
+  PAY27.order.forEach(function (k) { if (k === 'free') return; out[k] = {}; PAY28.periods.forEach(function (p) { out[k][p] = pay28Deny_(cur, k, p); }); });
+  return { cur: cur, deny: out };
+}
+
+/* ---------- ราคาแพ็กเกจแบบสาธารณะ (หน้าแรก / ขั้นตอนสมัครสมาชิก) ---------- */
+function apiPubPlans28_(p, ctx) {
+  var cfg = getConfig_(), mc = mem26Cfg_(cfg), st = {};
+  try { st = stripeReady_(); } catch (e) { st = { ready: false }; }
+  return { on: !!mc.on, order: PAY27.order, tiers: pay27Tiers_(cfg), prices: pay28Prices_(cfg), qNames: PAY27.qName, trialDays: CONFIG.TRIAL_DAYS, renewCycles: PAY27.renewCycles, pay: !!st.ready, pNames: PAY28.pName };
+}
+ROUTES.pubPlans = { fn: apiPubPlans28_, limit: 60 };
+
+/* ---------- ข้อมูลสมาชิก: เพิ่มราคา รายปี/ตลอดชีพ และสิทธิ์อัปเกรด ---------- */
+var memInfo28Base_ = apiMemInfo27_;
+function apiMemInfo28_(p, ctx) {
+  var o = memInfo28Base_(p, ctx), a = pay28Allowed_(ctx.member);
+  o.v28 = true; o.prices = pay28Prices_(ctx.cfg); o.cur = a.cur; o.deny = a.deny; o.pNames = PAY28.pName;
+  o.payments = pay27Rows_(ctx.member.memberId).slice(-20).reverse().map(function (r) { return { time: r.time, cycle: r.cycle, tier: r.plan, amount: r.amount, status: r.status }; });
+  return o;
+}
+ROUTES.memInfo = { fn: apiMemInfo28_, auth: true, limit: 60 };
+
+/* ---------- สร้างรายการชำระเงิน ---------- */
+var memCheckout28Base_ = apiMemCheckout27_;
+function apiMemCheckout28_(p, ctx) {
+  var period = PAY28.pRank[p.period] !== undefined ? p.period : 'month', tier = String(p.tier || ''), m = ctx.member;
+  if (!PAY27.tiers[tier] || tier === 'free') return fail_('INVALID', 'ไม่พบแพ็กเกจที่เลือก');
+  var deny = pay28Deny_(pay28Cur_(m), tier, period);
+  if (deny) return fail_('PLAN_SAME', deny);
+  if (period === 'month') return memCheckout28Base_(p, ctx);
+  var mc = mem26Cfg_(ctx.cfg); if (!mc.on) return fail_('INVALID', 'ระบบสมาชิกยังไม่เปิดใช้งาน');
+  var st = stripeReady_();
+  if (!st.ready) return fail_('PAY_OFF', st.why === 'NO_KEY' ? 'ระบบชำระเงินออนไลน์ยังไม่พร้อม (ผู้ดูแลระบบยังไม่ได้ตั้งค่า STRIPE_SECRET_KEY)' : 'ระบบชำระเงินออนไลน์ยังไม่พร้อม (' + st.why + ') กรุณาติดต่อผู้ดูแลระบบ');
+  var open = pay27Rows_(m.memberId).filter(function (r) { return /^รอชำระ/.test(String(r.status || '')) && Date.now() - new Date(r.time).getTime() < 30 * 60000; });
+  if (open.length >= 3) return fail_('RATE_LIMIT', 'มีรายการชำระเงินที่ยังไม่เสร็จหลายรายการ กรุณากด “ตรวจสอบสถานะการชำระเงิน” ก่อน');
+  var T = pay27Tiers_(ctx.cfg), price = pay28Prices_(ctx.cfg)[tier][period];
+  var meta = { memberId: m.memberId, tier: tier, amount: price, mode: 'once', period: period };
+  var name = 'THAI LAW LIBRARY แพ็กเกจ' + T[tier].name + (period === 'year' ? ' (รายปี 12 เดือน ไม่ต่ออายุอัตโนมัติ)' : ' (ตลอดชีพ ชำระครั้งเดียว)');
+  var body = {
+    client_reference_id: m.memberId, locale: 'th', success_url: MEM26.site + '?paid=1', cancel_url: MEM26.site + '?paid=0', metadata: meta, mode: 'payment',
+    payment_method_types: { 0: 'card', 1: 'promptpay' }, payment_intent_data: { metadata: meta, description: name },
+    line_items: { 0: { quantity: 1, price_data: { currency: 'thb', unit_amount: price * 100, product_data: { name: name } } } },
+    customer_email: (m.emailVerified === true || m.emailVerified === 'TRUE') && /@/.test(m.email || '') ? m.email : null
+  };
+  var r = stripeReq_('post', 'checkout/sessions', body);
+  if (r.err) { logError_('stripeCheckout28', new Error(r.err + ' ' + r.msg), m.memberId); return fail_('UPSTREAM', 'สร้างรายการชำระเงินกับ Stripe ไม่สำเร็จ (' + r.err + ') กรุณาลองใหม่ หากยังไม่ได้ กรุณาติดต่อผู้ดูแลระบบ'); }
+  var s = r.data; if (!s.id || !/^https:\/\/checkout\.stripe\.com\//.test(String(s.url || ''))) return fail_('UPSTREAM', 'Stripe ตอบกลับไม่ถูกต้อง กรุณาลองใหม่');
+  appendRow_('Payments', { time: new Date().toISOString(), memberId: m.memberId, username: m.username, plan: tier, cycle: PAY28.cycle[period], amount: price, status: 'รอชำระ (Stripe)', note: 'stripe:' + s.id });
+  return { url: s.url, id: s.id };
+}
+ROUTES.memCheckout = { fn: apiMemCheckout28_, auth: true, limit: 10 };
+
+/* ---------- ยืนยันการชำระ (ทุกรอบ) + อัปเกรด ---------- */
+/** มูลค่าวันคงเหลือของแพ็กเกจเดิม แปลงเป็นจำนวนวันของแพ็กเกจใหม่ (ตามสัดส่วนราคารายเดือน) */
+function pay28Credit_(m, newTier) {
+  if (!m || !PAY27.tiers[m.plan] || m.plan === 'free' || pay28Period_(m) === 'life') return 0;
+  var left = (m.planExpires ? new Date(m.planExpires).getTime() : 0) - Date.now(); if (left <= 0) return 0;
+  var T = pay27Tiers_(), a = T[m.plan].price, b = T[newTier].price; if (!a || !b) return 0;
+  return Math.floor(left * Math.min(1, a / b));
+}
+/** หยุดการตัดบัตรอัตโนมัติของแพ็กเกจเดิมเมื่ออัปเกรด */
+function pay28StopOldSub_(mid, keepRow) {
+  pay27Rows_(mid).forEach(function (r) {
+    if (r._row === keepRow) return;
+    var stt = String(r.status || ''), sid = (String(r.note || '').match(/sub:(sub_[A-Za-z0-9]+)/) || [])[1];
+    if (!sid || !/ต่ออายุอัตโนมัติ/.test(stt) || /สิ้นสุด/.test(stt)) return;
+    var x = stripeReq_('post', 'subscriptions/' + encodeURIComponent(sid), { cancel_at_period_end: 'true', proration_behavior: 'none' });
+    updateRow_('Payments', r._row, { status: 'สิ้นสุดการต่ออายุอัตโนมัติ (อัปเกรดแพ็กเกจ)' + (x.err ? ' · ยกเลิกที่ Stripe ไม่สำเร็จ ' + x.err : '') });
+    if (x.err) raiseIncident_({ type: 'Subscription cancel failed', severity: 'HIGH', memberId: mid, username: r.username, detail: 'ยกเลิกการต่ออายุ ' + sid + ' หลังอัปเกรดไม่สำเร็จ (' + x.err + ') กรุณายกเลิกที่ Stripe Dashboard' });
+  });
+}
+var pay28VerifyBase_ = pay27Verify_;
+pay27Verify_ = function (row) {
+  var cyc = String(row.cycle || ''), m0 = findMemberById_(row.memberId);
+  var upgrade = m0 && PAY27.tiers[m0.plan] && m0.plan !== 'free' && m0.planExpires && new Date(m0.planExpires).getTime() > Date.now() && (m0.plan !== row.plan || PAY28.cycle[pay28Period_(m0)] !== cyc.replace('-auto', ''));
+  var credit = upgrade ? pay28Credit_(m0, row.plan) : 0;
+  if (cyc !== 'yearly' && cyc !== 'lifetime') {
+    var res = pay28VerifyBase_(row);
+    if (res === 'paid' && upgrade) {
+      var m1 = findMemberById_(row.memberId);
+      if (credit && m1) updateRow_('Members', m1._row, { planExpires: new Date(new Date(m1.planExpires).getTime() + credit).toISOString() });
+      pay28StopOldSub_(row.memberId, row._row);
+    }
+    return res;
+  }
+  var sid = (String(row.note || '').match(/stripe:(cs_(?:live|test)_[A-Za-z0-9]+)/) || [])[1];
+  if (!sid) return 'bad';
+  var r = stripeReq_('get', 'checkout/sessions/' + encodeURIComponent(sid)); if (r.err) return 'err';
+  var s = r.data, md = s.metadata || {}, period = cyc === 'lifetime' ? 'life' : 'year';
+  if (s.status === 'expired') { updateRow_('Payments', row._row, { status: 'ยกเลิก/หมดเวลา (Stripe)' }); return 'expired'; }
+  if (!(s.status === 'complete' && s.payment_status === 'paid')) return 'pending';
+  if (s.client_reference_id !== row.memberId || md.memberId !== row.memberId || Number(s.amount_total) !== Math.round(Number(row.amount) * 100) || String(s.currency).toLowerCase() !== 'thb' || md.tier !== row.plan || md.period !== period) {
+    updateRow_('Payments', row._row, { status: 'ข้อมูลไม่ตรงกัน รอผู้ดูแลตรวจสอบ' });
+    raiseIncident_({ type: 'Payment mismatch', severity: 'HIGH', memberId: row.memberId, username: row.username, detail: 'รายการ Stripe ' + sid + ' ข้อมูลไม่ตรงกับคำสั่งซื้อ' });
+    return 'mismatch';
+  }
+  if (!m0) return 'nomember';
+  var until = period === 'life' ? new Date(Date.now() + PAY28.lifeYears * 365.25 * 864e5) : new Date(Date.now() + 365 * 864e5 + credit);
+  updateRow_('Members', m0._row, { plan: row.plan, planCycle: PAY28.cycle[period], planExpires: until.toISOString() });
+  updateRow_('Payments', row._row, { status: 'ชำระแล้ว (ยืนยันกับ Stripe)', note: 'stripe:' + sid + ' pi:' + (s.payment_intent || '') + (period === 'life' ? ' ตลอดชีพ' : ' ถึง ' + until.toISOString()) + (credit ? ' +เครดิตแพ็กเกจเดิม ' + Math.round(credit / 864e5) + ' วัน' : '') });
+  if (upgrade) pay28StopOldSub_(row.memberId, row._row);
+  return 'paid';
+};
+/* รอบต่ออายุของแพ็กเกจเดิม: ไม่ลดแพ็กเกจของสมาชิกที่อัปเกรดไปแล้ว */
+var pay28RenewBase_ = pay27Renew_;
+pay27Renew_ = function (row) {
+  var m = findMemberById_(row.memberId);
+  if (m && m.plan && m.plan !== row.plan && PAY27.order.indexOf(m.plan) > PAY27.order.indexOf(row.plan)) return;
+  if (m && pay28Period_(m) !== 'month') return;
+  return pay28RenewBase_(row);
+};
+
+CONFIG.BUILD = '20261203160905';
