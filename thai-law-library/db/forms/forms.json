@@ -1,2032 +1,1505 @@
 {
-"imported": "2026-12-01",
-"court": [
-{
-"id": "c1",
-"code": "แบบ 1",
-"title": "ปกหน้าสำนวน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1eRGdIEc-sGrqDtBPjDTQ2IzScqo0FTPW",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 1"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c2",
-"code": "แบบ 2",
-"title": "หน้าสำนวน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1eRGdIEc-sGrqDtBPjDTQ2IzScqo0FTPW",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 2"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c3",
-"code": "แบบ 3",
-"title": "สารบาญ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1fnj1VoRdJ0myx0lVrqQNRAnJGVhipVPb",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 3"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c4",
-"code": "แบบ 4",
-"title": "คำฟ้อง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1lITcGTpV-CE07x8GjsRwJ7M-7WCE_pfh",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 4"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c5",
-"code": "แบบ 5",
-"title": "คำขอท้ายคำฟ้องแพ่ง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1gMNvM0ylOpO7tUXMstfJWOTNhVExfj9G",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 5"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c6",
-"code": "แบบ 6",
-"title": "คำขอท้ายคำฟ้องอาญา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "10WjPWoYKuUeS2RcCc8maAxGlK43LtzId",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 6"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c7",
-"code": "แบบ 7",
-"title": "คำร้อง/คำแถลง/คำขอ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "16Bqv1Wplwl_3dhozR8wDLPz8U2h0pEc5",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 7"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c8",
-"code": "แบบ 8",
-"title": "บัญชีทรัพย์",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "12XkOx23ixjxbYpEZUxtKO0lGhhZR9Lr1",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 8"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c9",
-"code": "แบบ 9",
-"title": "ใบแต่งทนายความ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1lRwx8DQZzlXCcM-Bg_Cp5o8-GwdtpUa_",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 9"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c10",
-"code": "แบบ 10",
-"title": "ใบมอบฉันทะ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1nKDsDVIOcyJNGuspu-MewU5ZqfmNcZSJ",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 10"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c11",
-"code": "แบบ 11",
-"title": "คำให้การจำเลย",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1LOD1Tdxf_Rfs1WPVKn2oQ0XwQnTX2r23",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 11"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c12",
-"code": "แบบ 12",
-"title": "หมายเรียกคดีมโนสาเร่หรือคดีไม่มีข้อยุ่งยาก",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1wNRd6heksRnSVOIcrUbuLVbiH20h_s2h",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 12"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c13",
-"code": "แบบ 13",
-"title": "หมายเรียกคดีแพ่งสามัญ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1R8hd6GqODzBAlX7D1z24byFfjUYfBlJW",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 13"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c14",
-"code": "แบบ 14",
-"title": "หมายเรียกคดีอาญา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1IDEmFLr_rQkScIgEaitrWyJKUvCighSW",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 14"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c15",
-"code": "แบบ 15",
-"title": "บัญชีพยาน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1wde0h2zhB0z-tzxW8dZAbweJEyIbtYGf",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 15"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c16",
-"code": "แบบ 15 ทวิ",
-"title": "บัญชีพยาน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1ApddPUC5aJvEqWHdmCls-ud1RYP-wH1E",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 15 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c17",
-"code": "แบบ 16",
-"title": "หมายเรียกพยานบุคคล",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1ITWleyhvb7C0BIKF5UpO1_2-hf01Ni2y",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 16"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c18",
-"code": "แบบ 17",
-"title": "หมายเรียกพยานเอกสารหรือพยานวัตถุ (คดีอาญา)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Fv1GCXyPA7OFkBMPmX787KUXffNGzpp7",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 17"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c19",
-"code": "แบบ 18",
-"title": "คำสั่งเรียกพยานเอกสารหรือพยานวัตถุ (คดีแพ่ง)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1rJOkkLq70WlxaCu2W6KKqod1hcGU79LT",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 18"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c20",
-"code": "แบบ 19",
-"title": "หมายนัด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1mCF1N7QXhOoRy1YdY9bKEynixcd4JUGx",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 19"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c21",
-"code": "แบบ 19 ทวิ",
-"title": "คำสั่งเรียกตัวความ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1nmYPC6XUK9CqmYICC69aXjTxMWUgxov3",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 19 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c22",
-"code": "แบบ 19 ตรี",
-"title": "หมายนัดไต่สวนมูลฟ้อง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1F2gCIjZTW3jj7jp_vA8Z4JY2csxRlXqf",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 19 ตรี"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c23",
-"code": "แบบ 20",
-"title": "บันทึกเจ้าหน้าที่เรื่องให้พยานทราบกำหนดนัด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1P9Kn1FUBFS6skpxmnZL6JaGD6xqb03G1",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 20"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c24",
-"code": "แบบ 20 ทวิ",
-"title": "ใบรับบันทึกเจ้าหน้าที่เรื่องให้พยานทราบกำหนดนัด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1my-9hA-OcIdpyOnGzI6vfFwyYcOh2F8r",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 20 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c25",
-"code": "แบบ 21",
-"title": "คำเบิกความพยาน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1BKW3vN6B5nMj4pqcR0nEy9-0o6uBmBT3",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 21"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c26",
-"code": "แบบ 21 ทวิ",
-"title": "บันทึกถ้อยคำแทนการซักถามพยาน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1T02TvhcJDMm7Sg3blbuqYy02zTvjBbrk",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 21 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c27",
-"code": "แบบ 22",
-"title": "รายงานกระบวนพิจารณา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1aR8t8FGisjWLa39U04suvHcFFY6rVezA",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 22"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c28",
-"code": "แบบ 23",
-"title": "รายงานเจ้าหน้าที่",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1RtiC3L1wNeUVvTYwc2XBvW5W2eSRvRAf",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 23"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c29",
-"code": "แบบ 24",
-"title": "หมายยึดทรัพย์ชั่วคราว",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1lI5jjUWRvjmYIj9vocTGNW-QHMhk7uuE",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 24"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c30",
-"code": "แบบ 25",
-"title": "หมายอายัดชั่วคราว (ถึงลูกหนี้ของจำเลย)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1evPIUyeyqo7Zk8vaxtZAHO4fQAa4HHQZ",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 25"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c31",
-"code": "แบบ 26",
-"title": "หมายอายัดชั่วคราว (ถึงจำเลย)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1kfjsMz_5CVWZ-hJFtOnrjHMPwgEjhjgX",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 26"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c32",
-"code": "แบบ 27",
-"title": "หมายอายัดชั่วคราว (ถึงเจ้าพนักงานบังคับคดี)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Kbx2u-FeZoPzxRLAHw8VHOJzg3yZqesQ",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 27"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c33",
-"code": "แบบ 28",
-"title": "หมายห้ามชั่วคราว",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1TYaej-GvREeflaCim3J_LV5g_nIhDZFZ",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 28"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c34",
-"code": "แบบ 29",
-"title": "สัญญาประนีประนอมยอมความ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1k3I6Fz6NQfDY2iXrYHjxR3y0pXywdSVo",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 29"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c35",
-"code": "แบบ 30",
-"title": "คำพิพากษาตามยอม",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1mGd6jOPxCimMkb0XfFCXFzSi7Ekxe0vN",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 30"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c36",
-"code": "แบบ 31",
-"title": "คำพิพากษา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1zBdRBROji5hqR65UWMyWFnwAZ8tpsf5B",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 31"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c37",
-"code": "แบบ 32",
-"title": "อุทธรณ์",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1lrmBumc9qVjdPqzKLco8NBRZxcdqNEPm",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 32"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c38",
-"code": "แบบ 33",
-"title": "ท้ายอุทธรณ์",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "10OYWSA12bmZpsDJMgqpNraUUhUW_T4bI",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 33"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c39",
-"code": "แบบ 34",
-"title": "คำแก้อุทธรณ์",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1qZcnn_W3biOjRAei0H0667KOTQ8qa92_",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 34"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c40",
-"code": "แบบ 35",
-"title": "ท้ายคำแก้อุทธรณ์",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1BoF2tERh3K60ggZTGRKd6Ewhs5ihYoJM",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 35"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c41",
-"code": "แบบ 36",
-"title": "ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1QQ8YMdmK1nSqy172uJMqnfq4IpiRhZGj",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 36"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c42",
-"code": "แบบ 37",
-"title": "ท้ายฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1chmrLnKuzxey8lSUNwEj8gVSqG3HpYW6",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 37"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c43",
-"code": "แบบ 38",
-"title": "คำแก้ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "12Z7bl8KLdiZK59660Wn0x0-xAyfIEyum",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 38"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c44",
-"code": "แบบ 39",
-"title": "ท้ายคำแก้ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Jlj41PhpPeHDGwxKCMbWrHUWHH615oIk",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 39"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c45",
-"code": "แบบ 40",
-"title": "",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1_UAGX33jzWE-zPJEv6hrCbXd6paB_DLB",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 40"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c46",
-"code": "แบบ 40 ก.",
-"title": "",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1rlXm7YBbj2cnP7o7d7kPbxwK7wbul6PA",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 40 ก."
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c47",
-"code": "แบบ 40 พ.",
-"title": "",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Xc5s3Vg_7lRTYBUKQN87GBitvnn0uGws",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 40 พ."
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c48",
-"code": "แบบ 41",
-"title": "คำบังคับ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1qTiyLNsBggamtlGw1uDsnh5hoeSt8N2a",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 41"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c49",
-"code": "แบบ 42",
-"title": "หมายบังคับคดี",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1v3LnznFmVO1liDUkI6A34i-SNizQtHbx",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 42"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c50",
-"code": "แบบ 44",
-"title": "หนังสือขอแรงทนาย",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1_zW4Yfzh-JEHBVWJGj8J_PS8RYchZM0Z",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 44"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c51",
-"code": "แบบ 45",
-"title": "หนังสือส่งสำนวน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1zi6xMHEU5O_1WeQJ2djnztiL3qEjjgnE",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 45"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c52",
-"code": "แบบ 46",
-"title": "หนังสือส่งสำนวนคืน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1wCSWhjBZOfrbxf4ROjUfFlIr-ll26WMc",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 46"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c53",
-"code": "แบบ 47",
-"title": "หมายจับระหว่างพิจารณา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1pOEE1ofTpe5H7X0RGPCtMXqlXGtKGADD",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 47"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c54",
-"code": "แบบ 47 ทวิ",
-"title": "หมายจับ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1K9E-HjxxEZppOf8ujfmkN8h37TVfHlBW",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 47 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c55",
-"code": "แบบ 48",
-"title": "หมายค้นระหว่างพิจารณา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Spn3QtcmOJ2CgvNBI80zvFovwmEuxBMK",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 48"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c56",
-"code": "แบบ 48 ทวิ",
-"title": "หมายค้น",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1AzfKJ1BpkTwSAWyKkuyPxbE6zMMlZ9s9",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 48 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c57",
-"code": "แบบ 49",
-"title": "หมายขังระหว่างสอบสวน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1dBrbgVWhNsH2Sogir0o_lo9KuZyPJMJE",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 49"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c58",
-"code": "แบบ 50",
-"title": "หมายขังระหว่างไต่สวนมูลฟ้องหรือพิจารณา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1_Hp9hh-v__ECJjn72ZBF4iZJ87xJUu24",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 50"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c59",
-"code": "แบบ 51",
-"title": "หมายจำคุกและกักขังระหว่างอุทธรณ์ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1AYXDUA2OFg01-z_zXj2-L1tp9CD7jVxu",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 51"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c60",
-"code": "แบบ 51 ทวิ",
-"title": "หมายกักขังระหว่างอุทธรณ์ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1avWDB9uME__9-YgmmFqspOjwjRU3qC9h",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 51 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c61",
-"code": "แบบ 51 ตรี",
-"title": "หมายจำคุกระหว่างอุทธรณ์ฎีกา",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "18Issvpnf9U-Q8l6OY2ZAUkvffIv5LzZ7",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 51 ตรี"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c62",
-"code": "แบบ 52",
-"title": "หมายจำคุกและกักขังเมื่อคดีถึงที่สุด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1Sec7L0-lqubbwM8vM7mstaIe81FsWbOL",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 52"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c63",
-"code": "แบบ 52 ทวิ",
-"title": "หมายกักขังเมื่อคดีถึงที่สุด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1C-z29CEniR0oEGjK2QIq9Ju9AX6gNtA7",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 52 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c64",
-"code": "แบบ 52 ตรี",
-"title": "หมายจำคุกเมื่อคดีถึงที่สุด",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1RPURE95Cmy2lVlpSSRTCIsdDZmppJ62J",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 52 ตรี"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c65",
-"code": "แบบ 53",
-"title": "หมายปล่อย",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1jAPhiezj2t0bhPT65FQH4rtlhK1nw3V2",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 53"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c66",
-"code": "แบบ 54",
-"title": "หมายเรียกผู้คุมขัง (ตามมาตรา ๙๐ แห่งประมวลกฎหมายวิธีพิจารณาความอาญา)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1N2OdF3Y-YHpl5j5usL3bTjE7biV0KrOH",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 54"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c67",
-"code": "แบบ 55",
-"title": "หนังสือส่งตัวเด็กไปไว้โรงเรียนหรือสถานที่ฝึกและอบรม",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1a8cPF0HehbfDj2NMynf5cDOMioDcXtkA",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 55"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c68",
-"code": "แบบ 56",
-"title": "คำสั่งเบิกตัวผู้ต้องขัง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1d880TUfCcIa4N8NIZPUz0J_aZyUt1Ih4",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 56"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c69",
-"code": "แบบ 56 ทวิ",
-"title": "คำสั่งยกเลิกคำสั่งเบิกตัวผู้ต้องขัง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1TBEs9bMIRASHmy4F6sIX5IOd5hAWZhuk",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 56 ทวิ"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c70",
-"code": "แบบ 57",
-"title": "คำร้องขอให้ปล่อยชั่วคราว",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1QMSFPZdd0ommU-ddJTRRPrw1jxFO9Qil",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 57"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c71",
-"code": "แบบ 58",
-"title": "สัญญาประกัน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1bAeGXF5X4aPQTGD029bGcmus9v2rWbm-",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 58"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c72",
-"code": "แบบ 59",
-"title": "ทัณฑ์บน (ตามมาตรา ๔๖ แห่งประมวลกฎหมายอาญา)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1UQGRgdR175iL2CdUTJPB0V8VdwJXrD3o",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 59"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c73",
-"code": "แบบ 60",
-"title": "สัญญาประกัน (ตามมาตรา ๔๖ แห่งประมวลกฎหมายอาญา)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "12WqL3YUwrDBstAGYZULMujDXAOoroDxz",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 60"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c74",
-"code": "แบบ 61",
-"title": "สัญญาวางข้อกำหนดให้ระวังเด็ก (ตามมาตรา 74(2) แห่งประมวลกฎหมายอาญา)",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1wAOBYDPH6HJCPlJ1ciI3la_CO6avMUBo",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 61"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c75",
-"code": "แบบ 62",
-"title": "ใบรับหนังสือหรือหมาย",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "14TOpLNMIZyhrq6nJ7a9I_u6x2UGi401d",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 62"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c76",
-"code": "แบบ 63",
-"title": "ใบรับของกลาง",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1sL6Ph20hy6-oSruZra9nU5-XdcfC6n14",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 63"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c77",
-"code": "แบบ 65",
-"title": "ใบรับเอกสารและหลักฐาน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1A2l1TCZLHIcmzWfDLCL4cj0rsdFfgj-I",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 65"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c78",
-"code": "แบบ 66",
-"title": "ใบรับสิ่งของ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1nqDjGmEIM2c1tf8hA09ITN4aqT_j2HeN",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 66"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c79",
-"code": "แบบ 68",
-"title": "รายงานความประจำวัน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1oC2BcBBR51n_t7JSvFrzBQ1FapznGziq",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 68"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c80",
-"code": "แบบ 72",
-"title": "บัญชีวันทำการและวันหยุดราชการ",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1EQQE3Lt2mi4vuTyt_lxLBJ4pVvMc6pjP",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 72"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c81",
-"code": "แบบ 75",
-"title": "บัญชีค่าฤชาธรรมเนียม",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1mAFDK8_Mbfk0eVWRFDZzj3uO6xUPicbP",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 75"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c82",
-"code": "แบบ 76",
-"title": "ปกหลังสำนวน",
-"group": "แบบพิมพ์ศาล (แบบ 1–76)",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1sqeTdEnm6rYp3RM3V9sxxxPBjPzkGkx-",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ 76"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c83",
-"code": "แบบ ข.1",
-"title": "บันทึกฟ้องด้วยวาจา",
-"group": "แบบ ข. — คดีในศาลแขวง",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "15hULx3pqwH8_-fWuWrgKWPZzlYEhZp7m",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ข.1"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c84",
-"code": "แบบ ข.2",
-"title": "บันทึกคำให้การจำเลยด้วยวาจา",
-"group": "แบบ ข. — คดีในศาลแขวง",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1UlwlFVRbn0vhCBDFyc2s3-SptNImypI-",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ข.2"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c85",
-"code": "แบบ ข.3",
-"title": "บันทึกคำเบิกความของพยาน",
-"group": "แบบ ข. — คดีในศาลแขวง",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1lQW8CfPXM8ZNR_3tF-z8h0xIVNuHXiOo",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ข.3"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c86",
-"code": "แบบ ข.4",
-"title": "บันทึกคำฟ้อง คำรับสารภาพ คำพิพากษาตาม พ.ร.บ.จัดตั้งศาลแขวงฯ มาตรา 20",
-"group": "แบบ ข. — คดีในศาลแขวง",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1CH3F4fgkJom9qftSyCX-wdY5ONGwQeDV",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ข.4"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c87",
-"code": "แบบ ข.5",
-"title": "คำสั่งให้คืนตัวผู้ต้องหาตาม พ.ร.บ.จัดตั้งศาลแขวงฯ มาตรา 20",
-"group": "แบบ ข. — คดีในศาลแขวง",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "132skm0TSY9HAGQliEXUOQj47fu3uM68O",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ข.5"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c88",
-"code": "แบบ ค.ป.1",
-"title": "หนังสือให้สืบเสาะและพินิจ",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1V1uV4WRHNb_23zuW4E3QAPL1_vqH3vvN",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.1"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c89",
-"code": "แบบ ค.ป.2",
-"title": "หนังสือให้สืบเสาะและพินิจ (เพิ่มเติม)",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1g_rFyHI3LKYr5z7E-1qMlzKvQ_n4WJdn",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.2"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c90",
-"code": "แบบ ค.ป.3",
-"title": "คำสั่งอนุญาตให้เข้าไปในสถานที่ในเวลากลางคืน",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1xGTzpJ3_37Gb1aHgeV-gvtK6t0ve-Jmv",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.3"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c91",
-"code": "แบบ ค.ป.4",
-"title": "หนังสือแจ้งคำพิพากษา",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1YzjbC6cqJxuQ6WGO83zKWtkEKK_aHdVk",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.4"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c92",
-"code": "แบบ ค.ป.5",
-"title": "หนังสือแจ้งการเปลี่ยนแปลงคำพิพากษาหรือคำสั่ง",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1cJOki3JOOnrJ5aKPXcXrcOEJf7PoYvJw",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.5"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-},
-{
-"id": "c93",
-"code": "แบบ ค.ป.6",
-"title": "หนังสือแจ้งงดการสืบเสาะและพินิจ",
-"group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
-"agency": "สำนักงานศาลยุติธรรม",
-"word": {
-"drive": "1wzxG9Qo0uIAKp5fc_bNOATcSTuOSRFva",
-"ext": "doc"
-},
-"pdf": {
-"coj": "แบบ ค.ป.6"
-},
-"src": "https://www.lawyerscouncil.or.th/court-forms",
-"srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
-}
-],
-"gov": [
-{
-"id": "g1",
-"title": "หนังสือภายนอก",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/4_1ExternalForm61.doc",
-"ext": "doc"
-},
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/4_2ExternalFormExample.pdf",
-"note": "ตัวอย่าง"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g2",
-"title": "หนังสือภายใน (บันทึกข้อความ)",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/5_1InternalForm61.doc",
-"ext": "doc"
-},
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/5_2InternalFormExample.pdf",
-"note": "ตัวอย่าง"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g3",
-"title": "หนังสือประทับตรา",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/6_1StampForm61.doc",
-"ext": "doc"
-},
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/6_2StampFormExample.pdf",
-"note": "ตัวอย่าง"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g4",
-"title": "หนังสือสำนักนายกรัฐมนตรี ที่ นร 0106/ว 2019 คำอธิบายการพิมพ์หนังสือราชการภาษาไทยด้วยโปรแกรมการพิมพ์ในเครื่องคอมพิวเตอร์ และตัวอย่างการพิมพ์",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "คำอธิบาย/คู่มือ",
-"word": null,
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/1-0106_2019.pdf"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g5",
-"title": "คำอธิบายการพิมพ์หนังสือราชการภาษาไทยด้วยโปรแกรมการพิมพ์ในเครื่องคอมพิวเตอร์",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "คำอธิบาย/คู่มือ",
-"word": null,
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/2Explain.pdf"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g6",
-"title": "ตารางเปรียบเทียบการตั้งค่าเมื่อพิมพ์โดยเครื่องพิมพ์ดีดกับโปรแกรมในเครื่องคอมพิวเตอร์",
-"agency": "สำนักงานปลัดกระทรวงการท่องเที่ยวและกีฬา",
-"level": "กระทรวง",
-"type": "คำอธิบาย/คู่มือ",
-"word": null,
-"pdf": {
-"url": "https://secretary.mots.go.th/download/GovFormalNote/3ComparisonSettingTypeWriterAndComputer.pdf"
-},
-"src": "https://secretary.mots.go.th/news/2683"
-},
-{
-"id": "g7",
-"title": "แบบหนังสือภายนอก",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240821085048_14252.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153534_99120.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g8",
-"title": "แบบบันทึกข้อความ",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240820162754_47015.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153233_70805.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g9",
-"title": "แบบหนังสือประทับตรา",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "หนังสือราชการ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152506_35512.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153514_50867.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g10",
-"title": "แบบร่างคำสั่ง",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "คำสั่ง ระเบียบ ข้อบังคับ ประกาศ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152537_73059.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153421_69997.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g11",
-"title": "แบบร่างคำสั่ง (กรณีมีหัวข้อ)",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "คำสั่ง ระเบียบ ข้อบังคับ ประกาศ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152618_70212.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153306_95908.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g12",
-"title": "แบบร่างระเบียบ",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "คำสั่ง ระเบียบ ข้อบังคับ ประกาศ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152648_24126.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153457_49317.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g13",
-"title": "แบบร่างข้อบังคับ",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "คำสั่ง ระเบียบ ข้อบังคับ ประกาศ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152718_69722.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153249_59523.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g14",
-"title": "แบบร่างประกาศ",
-"agency": "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
-"level": "สถาบันการศึกษาของรัฐ",
-"type": "คำสั่ง ระเบียบ ข้อบังคับ ประกาศ",
-"word": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815152743_43966.docx",
-"ext": "docx"
-},
-"pdf": {
-"url": "https://e-cms.rmutl.ac.th/assets/upload/files/2024/08/20240815153444_89073.pdf"
-},
-"src": "https://center.rmutl.ac.th/page/docformexample?lang=th"
-},
-{
-"id": "g15",
-"title": "ขอใช้รถยนต์ราชการ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานอำนวยการ",
-"word": {
-"gdoc": "1QsfniCXt8AGyFQWKM2x42MkplBHkIsJ8",
-"ext": "gdoc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g16",
-"title": "แบบบันทึกข้อความ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานอำนวยการ",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/doc/form_sea12.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g17",
-"title": "แบบขออนุญาตไปราชการ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p3.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g18",
-"title": "แบบลาป่วย/ลากิจ/ลาคลอด",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/leave1.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g19",
-"title": "แบบลาพักผ่อน",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/leave2.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g20",
-"title": "แบบลาอุปสมบท",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/leave3.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g21",
-"title": "แบบลาประกอบพิธีฯ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/leave4.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g22",
-"title": "แบบยกเลิกวันลา",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/Calcel_leave.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g23",
-"title": "แบบขอมีบัตร ประเภท ข้าราชการครูและบุคลากรทางการศึกษา ตามมาตรา 38 ค.(2)",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/idcard/idcard-01.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g24",
-"title": "แบบขอมีบัตร ประเภท ข้าราชการครูและบุคลากรทางการศึกษา",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/idcard/idcard-02.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g25",
-"title": "แบบขอมีบัตร ประเภท พนักงานราชการ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/idcard/idcard-03.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g26",
-"title": "แบบขอมีบัตร ประเภท ลูกจ้างประจำ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/idcard/idcard-04.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g27",
-"title": "แบบขอหนังสือรับรอง",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p2.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g28",
-"title": "แบบขอแก้ไขวันเดือนปีเกิดใน ก.พ.7",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p4.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g29",
-"title": "แบบขอเปลี่ยนแปลงเพิ่มเติมรายการใน ก.พ.7",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p5.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g30",
-"title": "แบบขอใช้วุฒิ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p7.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g31",
-"title": "แบบขอหนังสือรับรอง (ประกันตัวผู้ต้องหา)",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_p8.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g32",
-"title": "แบบคำร้องขออนุญาตไปต่างประเทศ",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "งานบุคคล",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/form_inter.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g33",
-"title": "แบบใบสำคัญรับเงิน",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "การเงินและพัสดุ",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/cer1.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g34",
-"title": "ใบสำคัญรับเงินสำหรับวิทยากร",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "การเงินและพัสดุ",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/cer2.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g35",
-"title": "แบบหนังสือขอยืมเงิน (คูปองครู)",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "การเงินและพัสดุ",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/Loanbook.docx",
-"ext": "docx"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g36",
-"title": "ใบเบิกค่าใช้จ่ายในการเดินทาง (คูปองครู)",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "การเงินและพัสดุ",
-"word": {
-"url": "https://www.sea12.go.th/sea12new/images/stories/form_info/travelForm.doc",
-"ext": "doc"
-},
-"pdf": null,
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g37",
-"title": "แบบฟอร์มคำขอเผยแพร่ข้อมูลผ่านเว็บไซต์",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "เทคโนโลยีสารสนเทศ",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/webform.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g38",
-"title": "แบบคำขอมี E-mail (...@sea12.go.th)",
-"agency": "สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครศรีธรรมราช",
-"level": "หน่วยงานราชการส่วนภูมิภาค",
-"type": "เทคโนโลยีสารสนเทศ",
-"word": null,
-"pdf": {
-"url": "https://www.sea12.go.th/sea12new/images/pdf/email.pdf"
-},
-"src": "https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html"
-},
-{
-"id": "g39",
-"title": "แบบใบปกเอกสารลับ",
-"agency": "ไม่ระบุหน่วยงานในต้นฉบับ (ตามระเบียบว่าด้วยการรักษาความลับของทางราชการ)",
-"level": "หน่วยงานภาครัฐอื่น ๆ",
-"type": "การรักษาความลับ",
-"word": null,
-"pdf": {
-"drive": "1rFfEdYFljewSfzux3TvY1yP12QRQe1Fs"
-},
-"src": "https://drive.google.com/drive/folders/1Wr4HxM550I2Al4rPI6XnM1LjWZLtGgrE"
-}
-],
-"sources": {
-"court": [
-"https://www.lawyerscouncil.or.th/court-forms",
-"https://www.coj.go.th/th/content/page/index/id/66"
-],
-"gov": [
-"https://secretary.mots.go.th/news/2683",
-"https://center.rmutl.ac.th/page/docformexample?lang=th",
-"https://www.sea12.go.th/sea12new/index.php/2021-10-04-09-27-39/file-spmnst.html",
-"https://drive.google.com/drive/folders/1Wr4HxM550I2Al4rPI6XnM1LjWZLtGgrE"
-]
-},
-"unreachable": [
-"https://www.dla.go.th/land/govloadfon.do (เชื่อมต่อไม่ได้ระหว่างนำเข้า)",
-"https://www.opm.go.th/th/legal/content/37674/ (หน้าเปลี่ยนเส้นทางไปหน้าแรก ไม่พบไฟล์)",
-"https://www.trachu.com (ปิดกั้นการเข้าถึงอัตโนมัติ)"
-]
+ "imported": "2026-12-01",
+ "court": [
+  {
+   "id": "c1",
+   "code": "แบบ 1",
+   "title": "ปกหน้าสำนวน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1eRGdIEc-sGrqDtBPjDTQ2IzScqo0FTPW",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 1"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c2",
+   "code": "แบบ 2",
+   "title": "หน้าสำนวน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1eRGdIEc-sGrqDtBPjDTQ2IzScqo0FTPW",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 2"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c3",
+   "code": "แบบ 3",
+   "title": "สารบาญ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1fnj1VoRdJ0myx0lVrqQNRAnJGVhipVPb",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 3"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c4",
+   "code": "แบบ 4",
+   "title": "คำฟ้อง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1lITcGTpV-CE07x8GjsRwJ7M-7WCE_pfh",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 4"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c5",
+   "code": "แบบ 5",
+   "title": "คำขอท้ายคำฟ้องแพ่ง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1gMNvM0ylOpO7tUXMstfJWOTNhVExfj9G",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 5"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c6",
+   "code": "แบบ 6",
+   "title": "คำขอท้ายคำฟ้องอาญา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "10WjPWoYKuUeS2RcCc8maAxGlK43LtzId",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 6"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c7",
+   "code": "แบบ 7",
+   "title": "คำร้อง/คำแถลง/คำขอ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "16Bqv1Wplwl_3dhozR8wDLPz8U2h0pEc5",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 7"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c8",
+   "code": "แบบ 8",
+   "title": "บัญชีทรัพย์",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "12XkOx23ixjxbYpEZUxtKO0lGhhZR9Lr1",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 8"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c9",
+   "code": "แบบ 9",
+   "title": "ใบแต่งทนายความ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1lRwx8DQZzlXCcM-Bg_Cp5o8-GwdtpUa_",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 9"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c10",
+   "code": "แบบ 10",
+   "title": "ใบมอบฉันทะ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1nKDsDVIOcyJNGuspu-MewU5ZqfmNcZSJ",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 10"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c11",
+   "code": "แบบ 11",
+   "title": "คำให้การจำเลย",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1LOD1Tdxf_Rfs1WPVKn2oQ0XwQnTX2r23",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 11"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c12",
+   "code": "แบบ 12",
+   "title": "หมายเรียกคดีมโนสาเร่หรือคดีไม่มีข้อยุ่งยาก",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1wNRd6heksRnSVOIcrUbuLVbiH20h_s2h",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 12"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c13",
+   "code": "แบบ 13",
+   "title": "หมายเรียกคดีแพ่งสามัญ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1R8hd6GqODzBAlX7D1z24byFfjUYfBlJW",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 13"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c14",
+   "code": "แบบ 14",
+   "title": "หมายเรียกคดีอาญา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1IDEmFLr_rQkScIgEaitrWyJKUvCighSW",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 14"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c15",
+   "code": "แบบ 15",
+   "title": "บัญชีพยาน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1wde0h2zhB0z-tzxW8dZAbweJEyIbtYGf",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 15"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c16",
+   "code": "แบบ 15 ทวิ",
+   "title": "บัญชีพยาน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1ApddPUC5aJvEqWHdmCls-ud1RYP-wH1E",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 15 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c17",
+   "code": "แบบ 16",
+   "title": "หมายเรียกพยานบุคคล",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1ITWleyhvb7C0BIKF5UpO1_2-hf01Ni2y",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 16"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c18",
+   "code": "แบบ 17",
+   "title": "หมายเรียกพยานเอกสารหรือพยานวัตถุ (คดีอาญา)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Fv1GCXyPA7OFkBMPmX787KUXffNGzpp7",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 17"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c19",
+   "code": "แบบ 18",
+   "title": "คำสั่งเรียกพยานเอกสารหรือพยานวัตถุ (คดีแพ่ง)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1rJOkkLq70WlxaCu2W6KKqod1hcGU79LT",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 18"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c20",
+   "code": "แบบ 19",
+   "title": "หมายนัด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1mCF1N7QXhOoRy1YdY9bKEynixcd4JUGx",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 19"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c21",
+   "code": "แบบ 19 ทวิ",
+   "title": "คำสั่งเรียกตัวความ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1nmYPC6XUK9CqmYICC69aXjTxMWUgxov3",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 19 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c22",
+   "code": "แบบ 19 ตรี",
+   "title": "หมายนัดไต่สวนมูลฟ้อง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1F2gCIjZTW3jj7jp_vA8Z4JY2csxRlXqf",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 19 ตรี"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c23",
+   "code": "แบบ 20",
+   "title": "บันทึกเจ้าหน้าที่เรื่องให้พยานทราบกำหนดนัด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1P9Kn1FUBFS6skpxmnZL6JaGD6xqb03G1",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 20"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c24",
+   "code": "แบบ 20 ทวิ",
+   "title": "ใบรับบันทึกเจ้าหน้าที่เรื่องให้พยานทราบกำหนดนัด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1my-9hA-OcIdpyOnGzI6vfFwyYcOh2F8r",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 20 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c25",
+   "code": "แบบ 21",
+   "title": "คำเบิกความพยาน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1BKW3vN6B5nMj4pqcR0nEy9-0o6uBmBT3",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 21"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c26",
+   "code": "แบบ 21 ทวิ",
+   "title": "บันทึกถ้อยคำแทนการซักถามพยาน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1T02TvhcJDMm7Sg3blbuqYy02zTvjBbrk",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 21 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c27",
+   "code": "แบบ 22",
+   "title": "รายงานกระบวนพิจารณา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1aR8t8FGisjWLa39U04suvHcFFY6rVezA",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 22"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c28",
+   "code": "แบบ 23",
+   "title": "รายงานเจ้าหน้าที่",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1RtiC3L1wNeUVvTYwc2XBvW5W2eSRvRAf",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 23"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c29",
+   "code": "แบบ 24",
+   "title": "หมายยึดทรัพย์ชั่วคราว",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1lI5jjUWRvjmYIj9vocTGNW-QHMhk7uuE",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 24"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c30",
+   "code": "แบบ 25",
+   "title": "หมายอายัดชั่วคราว (ถึงลูกหนี้ของจำเลย)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1evPIUyeyqo7Zk8vaxtZAHO4fQAa4HHQZ",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 25"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c31",
+   "code": "แบบ 26",
+   "title": "หมายอายัดชั่วคราว (ถึงจำเลย)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1kfjsMz_5CVWZ-hJFtOnrjHMPwgEjhjgX",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 26"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c32",
+   "code": "แบบ 27",
+   "title": "หมายอายัดชั่วคราว (ถึงเจ้าพนักงานบังคับคดี)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Kbx2u-FeZoPzxRLAHw8VHOJzg3yZqesQ",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 27"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c33",
+   "code": "แบบ 28",
+   "title": "หมายห้ามชั่วคราว",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1TYaej-GvREeflaCim3J_LV5g_nIhDZFZ",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 28"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c34",
+   "code": "แบบ 29",
+   "title": "สัญญาประนีประนอมยอมความ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1k3I6Fz6NQfDY2iXrYHjxR3y0pXywdSVo",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 29"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c35",
+   "code": "แบบ 30",
+   "title": "คำพิพากษาตามยอม",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1mGd6jOPxCimMkb0XfFCXFzSi7Ekxe0vN",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 30"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c36",
+   "code": "แบบ 31",
+   "title": "คำพิพากษา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1zBdRBROji5hqR65UWMyWFnwAZ8tpsf5B",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 31"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c37",
+   "code": "แบบ 32",
+   "title": "อุทธรณ์",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1lrmBumc9qVjdPqzKLco8NBRZxcdqNEPm",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 32"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c38",
+   "code": "แบบ 33",
+   "title": "ท้ายอุทธรณ์",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "10OYWSA12bmZpsDJMgqpNraUUhUW_T4bI",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 33"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c39",
+   "code": "แบบ 34",
+   "title": "คำแก้อุทธรณ์",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1qZcnn_W3biOjRAei0H0667KOTQ8qa92_",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 34"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c40",
+   "code": "แบบ 35",
+   "title": "ท้ายคำแก้อุทธรณ์",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1BoF2tERh3K60ggZTGRKd6Ewhs5ihYoJM",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 35"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c41",
+   "code": "แบบ 36",
+   "title": "ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1QQ8YMdmK1nSqy172uJMqnfq4IpiRhZGj",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 36"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c42",
+   "code": "แบบ 37",
+   "title": "ท้ายฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1chmrLnKuzxey8lSUNwEj8gVSqG3HpYW6",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 37"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c43",
+   "code": "แบบ 38",
+   "title": "คำแก้ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "12Z7bl8KLdiZK59660Wn0x0-xAyfIEyum",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 38"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c44",
+   "code": "แบบ 39",
+   "title": "ท้ายคำแก้ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Jlj41PhpPeHDGwxKCMbWrHUWHH615oIk",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 39"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c45",
+   "code": "แบบ 40",
+   "title": "",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1_UAGX33jzWE-zPJEv6hrCbXd6paB_DLB",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 40"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c46",
+   "code": "แบบ 40 ก.",
+   "title": "",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1rlXm7YBbj2cnP7o7d7kPbxwK7wbul6PA",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 40 ก."
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c47",
+   "code": "แบบ 40 พ.",
+   "title": "",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Xc5s3Vg_7lRTYBUKQN87GBitvnn0uGws",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 40 พ."
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c48",
+   "code": "แบบ 41",
+   "title": "คำบังคับ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1qTiyLNsBggamtlGw1uDsnh5hoeSt8N2a",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 41"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c49",
+   "code": "แบบ 42",
+   "title": "หมายบังคับคดี",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1v3LnznFmVO1liDUkI6A34i-SNizQtHbx",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 42"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c50",
+   "code": "แบบ 44",
+   "title": "หนังสือขอแรงทนาย",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1_zW4Yfzh-JEHBVWJGj8J_PS8RYchZM0Z",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 44"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c51",
+   "code": "แบบ 45",
+   "title": "หนังสือส่งสำนวน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1zi6xMHEU5O_1WeQJ2djnztiL3qEjjgnE",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 45"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c52",
+   "code": "แบบ 46",
+   "title": "หนังสือส่งสำนวนคืน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1wCSWhjBZOfrbxf4ROjUfFlIr-ll26WMc",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 46"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c53",
+   "code": "แบบ 47",
+   "title": "หมายจับระหว่างพิจารณา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1pOEE1ofTpe5H7X0RGPCtMXqlXGtKGADD",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 47"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c54",
+   "code": "แบบ 47 ทวิ",
+   "title": "หมายจับ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1K9E-HjxxEZppOf8ujfmkN8h37TVfHlBW",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 47 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c55",
+   "code": "แบบ 48",
+   "title": "หมายค้นระหว่างพิจารณา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Spn3QtcmOJ2CgvNBI80zvFovwmEuxBMK",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 48"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c56",
+   "code": "แบบ 48 ทวิ",
+   "title": "หมายค้น",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1AzfKJ1BpkTwSAWyKkuyPxbE6zMMlZ9s9",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 48 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c57",
+   "code": "แบบ 49",
+   "title": "หมายขังระหว่างสอบสวน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1dBrbgVWhNsH2Sogir0o_lo9KuZyPJMJE",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 49"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c58",
+   "code": "แบบ 50",
+   "title": "หมายขังระหว่างไต่สวนมูลฟ้องหรือพิจารณา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1_Hp9hh-v__ECJjn72ZBF4iZJ87xJUu24",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 50"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c59",
+   "code": "แบบ 51",
+   "title": "หมายจำคุกและกักขังระหว่างอุทธรณ์ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1AYXDUA2OFg01-z_zXj2-L1tp9CD7jVxu",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 51"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c60",
+   "code": "แบบ 51 ทวิ",
+   "title": "หมายกักขังระหว่างอุทธรณ์ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1avWDB9uME__9-YgmmFqspOjwjRU3qC9h",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 51 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c61",
+   "code": "แบบ 51 ตรี",
+   "title": "หมายจำคุกระหว่างอุทธรณ์ฎีกา",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "18Issvpnf9U-Q8l6OY2ZAUkvffIv5LzZ7",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 51 ตรี"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c62",
+   "code": "แบบ 52",
+   "title": "หมายจำคุกและกักขังเมื่อคดีถึงที่สุด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1Sec7L0-lqubbwM8vM7mstaIe81FsWbOL",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 52"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c63",
+   "code": "แบบ 52 ทวิ",
+   "title": "หมายกักขังเมื่อคดีถึงที่สุด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1C-z29CEniR0oEGjK2QIq9Ju9AX6gNtA7",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 52 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c64",
+   "code": "แบบ 52 ตรี",
+   "title": "หมายจำคุกเมื่อคดีถึงที่สุด",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1RPURE95Cmy2lVlpSSRTCIsdDZmppJ62J",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 52 ตรี"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c65",
+   "code": "แบบ 53",
+   "title": "หมายปล่อย",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1jAPhiezj2t0bhPT65FQH4rtlhK1nw3V2",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 53"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c66",
+   "code": "แบบ 54",
+   "title": "หมายเรียกผู้คุมขัง (ตามมาตรา ๙๐ แห่งประมวลกฎหมายวิธีพิจารณาความอาญา)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1N2OdF3Y-YHpl5j5usL3bTjE7biV0KrOH",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 54"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c67",
+   "code": "แบบ 55",
+   "title": "หนังสือส่งตัวเด็กไปไว้โรงเรียนหรือสถานที่ฝึกและอบรม",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1a8cPF0HehbfDj2NMynf5cDOMioDcXtkA",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 55"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c68",
+   "code": "แบบ 56",
+   "title": "คำสั่งเบิกตัวผู้ต้องขัง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1d880TUfCcIa4N8NIZPUz0J_aZyUt1Ih4",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 56"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c69",
+   "code": "แบบ 56 ทวิ",
+   "title": "คำสั่งยกเลิกคำสั่งเบิกตัวผู้ต้องขัง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1TBEs9bMIRASHmy4F6sIX5IOd5hAWZhuk",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 56 ทวิ"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c70",
+   "code": "แบบ 57",
+   "title": "คำร้องขอให้ปล่อยชั่วคราว",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1QMSFPZdd0ommU-ddJTRRPrw1jxFO9Qil",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 57"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c71",
+   "code": "แบบ 58",
+   "title": "สัญญาประกัน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1bAeGXF5X4aPQTGD029bGcmus9v2rWbm-",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 58"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c72",
+   "code": "แบบ 59",
+   "title": "ทัณฑ์บน (ตามมาตรา ๔๖ แห่งประมวลกฎหมายอาญา)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1UQGRgdR175iL2CdUTJPB0V8VdwJXrD3o",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 59"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c73",
+   "code": "แบบ 60",
+   "title": "สัญญาประกัน (ตามมาตรา ๔๖ แห่งประมวลกฎหมายอาญา)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "12WqL3YUwrDBstAGYZULMujDXAOoroDxz",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 60"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c74",
+   "code": "แบบ 61",
+   "title": "สัญญาวางข้อกำหนดให้ระวังเด็ก (ตามมาตรา 74(2) แห่งประมวลกฎหมายอาญา)",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1wAOBYDPH6HJCPlJ1ciI3la_CO6avMUBo",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 61"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c75",
+   "code": "แบบ 62",
+   "title": "ใบรับหนังสือหรือหมาย",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "14TOpLNMIZyhrq6nJ7a9I_u6x2UGi401d",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 62"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c76",
+   "code": "แบบ 63",
+   "title": "ใบรับของกลาง",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1sL6Ph20hy6-oSruZra9nU5-XdcfC6n14",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 63"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c77",
+   "code": "แบบ 65",
+   "title": "ใบรับเอกสารและหลักฐาน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1A2l1TCZLHIcmzWfDLCL4cj0rsdFfgj-I",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 65"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c78",
+   "code": "แบบ 66",
+   "title": "ใบรับสิ่งของ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1nqDjGmEIM2c1tf8hA09ITN4aqT_j2HeN",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 66"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c79",
+   "code": "แบบ 68",
+   "title": "รายงานความประจำวัน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1oC2BcBBR51n_t7JSvFrzBQ1FapznGziq",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 68"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c80",
+   "code": "แบบ 72",
+   "title": "บัญชีวันทำการและวันหยุดราชการ",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1EQQE3Lt2mi4vuTyt_lxLBJ4pVvMc6pjP",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 72"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c81",
+   "code": "แบบ 75",
+   "title": "บัญชีค่าฤชาธรรมเนียม",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1mAFDK8_Mbfk0eVWRFDZzj3uO6xUPicbP",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 75"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c82",
+   "code": "แบบ 76",
+   "title": "ปกหลังสำนวน",
+   "group": "แบบพิมพ์ศาล (แบบ 1–76)",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1sqeTdEnm6rYp3RM3V9sxxxPBjPzkGkx-",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ 76"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c83",
+   "code": "แบบ ข.1",
+   "title": "บันทึกฟ้องด้วยวาจา",
+   "group": "แบบ ข. — คดีในศาลแขวง",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "15hULx3pqwH8_-fWuWrgKWPZzlYEhZp7m",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ข.1"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c84",
+   "code": "แบบ ข.2",
+   "title": "บันทึกคำให้การจำเลยด้วยวาจา",
+   "group": "แบบ ข. — คดีในศาลแขวง",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1UlwlFVRbn0vhCBDFyc2s3-SptNImypI-",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ข.2"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c85",
+   "code": "แบบ ข.3",
+   "title": "บันทึกคำเบิกความของพยาน",
+   "group": "แบบ ข. — คดีในศาลแขวง",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1lQW8CfPXM8ZNR_3tF-z8h0xIVNuHXiOo",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ข.3"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c86",
+   "code": "แบบ ข.4",
+   "title": "บันทึกคำฟ้อง คำรับสารภาพ คำพิพากษาตาม พ.ร.บ.จัดตั้งศาลแขวงฯ มาตรา 20",
+   "group": "แบบ ข. — คดีในศาลแขวง",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1CH3F4fgkJom9qftSyCX-wdY5ONGwQeDV",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ข.4"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c87",
+   "code": "แบบ ข.5",
+   "title": "คำสั่งให้คืนตัวผู้ต้องหาตาม พ.ร.บ.จัดตั้งศาลแขวงฯ มาตรา 20",
+   "group": "แบบ ข. — คดีในศาลแขวง",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "132skm0TSY9HAGQliEXUOQj47fu3uM68O",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ข.5"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c88",
+   "code": "แบบ ค.ป.1",
+   "title": "หนังสือให้สืบเสาะและพินิจ",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1V1uV4WRHNb_23zuW4E3QAPL1_vqH3vvN",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.1"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c89",
+   "code": "แบบ ค.ป.2",
+   "title": "หนังสือให้สืบเสาะและพินิจ (เพิ่มเติม)",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1g_rFyHI3LKYr5z7E-1qMlzKvQ_n4WJdn",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.2"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c90",
+   "code": "แบบ ค.ป.3",
+   "title": "คำสั่งอนุญาตให้เข้าไปในสถานที่ในเวลากลางคืน",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1xGTzpJ3_37Gb1aHgeV-gvtK6t0ve-Jmv",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.3"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c91",
+   "code": "แบบ ค.ป.4",
+   "title": "หนังสือแจ้งคำพิพากษา",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1YzjbC6cqJxuQ6WGO83zKWtkEKK_aHdVk",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.4"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c92",
+   "code": "แบบ ค.ป.5",
+   "title": "หนังสือแจ้งการเปลี่ยนแปลงคำพิพากษาหรือคำสั่ง",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1cJOki3JOOnrJ5aKPXcXrcOEJf7PoYvJw",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.5"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  },
+  {
+   "id": "c93",
+   "code": "แบบ ค.ป.6",
+   "title": "หนังสือแจ้งงดการสืบเสาะและพินิจ",
+   "group": "แบบ ค.ป. — การสืบเสาะและพินิจ",
+   "agency": "สำนักงานศาลยุติธรรม",
+   "word": {
+    "drive": "1wzxG9Qo0uIAKp5fc_bNOATcSTuOSRFva",
+    "ext": "doc"
+   },
+   "pdf": {
+    "coj": "แบบ ค.ป.6"
+   },
+   "src": "https://www.lawyerscouncil.or.th/court-forms",
+   "srcName": "สภาทนายความ ในพระบรมราชูปถัมภ์ (แบบพิมพ์ของศาลยุติธรรม)"
+  }
+ ],
+ "gov": [],
+ "sources": {
+  "court": [
+   "https://www.lawyerscouncil.or.th/court-forms",
+   "https://www.coj.go.th/th/content/page/index/id/66"
+  ]
+ },
+ "unreachable": [
+  "https://www.dla.go.th/land/govloadfon.do (เชื่อมต่อไม่ได้ระหว่างนำเข้า)",
+  "https://www.opm.go.th/th/legal/content/37674/ (หน้าเปลี่ยนเส้นทางไปหน้าแรก ไม่พบไฟล์)",
+  "https://www.trachu.com (ปิดกั้นการเข้าถึงอัตโนมัติ)"
+ ]
 }
