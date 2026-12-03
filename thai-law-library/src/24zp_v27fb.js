@@ -23,6 +23,7 @@ function fb27Open(mode) {
 on(document, 'click', '[data-fb27]', function (e, b) { e.preventDefault(); tap(); fb27Open(b.getAttribute('data-fb27')); });
 window.addEventListener('message', function (e) {
   if (e.origin !== FB27C.origin || !e.data || e.data.type !== 'tll-firebase') return;
+  if (e.data.signedOut) return;
   if (e.data.error) { if (!/closed-by-user|cancelled/.test(e.data.error)) toast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', 'กรุณาลองใหม่', 'bad'); return; }
   var mode = FB27C.mode || 'login';
   withLoading('กำลังยืนยันตัวตนกับ Google', api('firebaseLogin', { idToken: e.data.idToken }, { noRetry: true })).then(function (soc) {
@@ -32,9 +33,27 @@ window.addEventListener('message', function (e) {
       REG.step = 1; renderRegister(); toast('ดึงข้อมูลจากบัญชี Google แล้ว', 'กรุณากรอกข้อมูลส่วนที่เหลือให้ครบ', 'ok');
       return;
     }
+    if (soc && soc.ok) store.set('g27', { name: soc.name || e.data.name || '', photo: soc.photo || e.data.photo || '', email: soc.email || e.data.email || '', u: soc.username || '' });
     handleSocialBoot(soc);
   }).catch(function (er) { alertBox('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', (er && er.msg) || 'กรุณาลองใหม่'); });
 });
+/* บัญชี Google ที่ใช้เข้าสู่ระบบ: รูปโปรไฟล์ ชื่อ และปุ่มออกจากระบบ (ในเมนูสามขีด) · จำไว้หลังรีเฟรช */
+function fb27Info() { var g = store.get('g27'); if (!g || !S.member) return null; if (g.u && S.member.username && g.u !== S.member.username) return null; return g; }
+function fb27SignOut() { try { window.open(FB27C.url + '?signout=1&o=' + encodeURIComponent(location.origin), 'tll_google', 'popup,width=420,height=360'); } catch (e) {} }
+(function () {
+  var st = document.createElement('style'); st.textContent = '.fb27-me{display:flex;align-items:center;gap:12px;padding:12px;margin:0 0 10px;border:1px solid var(--line,#e5e7eb);border-radius:14px}.fb27-me img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.fb27-me .grow{min-width:0}.fb27-me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'; document.head.appendChild(st);
+  var baseMenu = openMainMenu;
+  openMainMenu = function () {
+    var r = baseMenu.apply(this, arguments), g = fb27Info(), body = document.querySelector('.drawer .drawer-body');
+    if (g && body && !body.querySelector('.fb27-me')) {
+      body.insertAdjacentHTML('afterbegin', '<div class="fb27-me"><img alt="" referrerpolicy="no-referrer" src="' + esc(/^https:\/\//.test(g.photo) ? g.photo : LOGO) + '"><div class="grow"><b>' + esc(g.name || 'บัญชี Google') + '</b><div class="tiny muted ellipsis">บัญชี Google' + (g.email ? ' · ' + esc(g.email) : '') + '</div></div><button class="btn sm" data-fb27out>' + ic('logout') + ' ออกจากระบบ</button></div>');
+      body.querySelector('[data-fb27out]').onclick = function () { fb27SignOut(); store.set('g27', null); doLogout(true); };
+    }
+    return r;
+  };
+  var baseClear = clearSession;
+  clearSession = function () { try { store.set('g27', null); } catch (e) {} return baseClear.apply(this, arguments); };
+})();
 (function () {
   var base = renderRegister;
   renderRegister = function () {

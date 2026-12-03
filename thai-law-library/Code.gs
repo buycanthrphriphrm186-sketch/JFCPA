@@ -7613,8 +7613,13 @@ aiLimit_ = (function (base) {
 stripeReady_ = function () {
   if (!stripeKey_()) return { ready: false, why: 'NO_KEY' };
   var c = CacheService.getScriptCache(), h = c.get('stripe_ready27'); if (h) return JSON.parse(h);
-  var r = stripeReq_('get', 'account'), o;
-  if (r.err) o = { ready: false, why: r.err };
+  var r = stripeReq_('get', 'account'), o, k = stripeKey_();
+  /* คีย์แบบจำกัดสิทธิ์ (rk_) อาจไม่มีสิทธิ์อ่านข้อมูลบัญชี → ตรวจว่าคีย์เป็นของบัญชีนี้ (รหัสบัญชีฝังอยู่ในคีย์) และใช้ Checkout ได้ */
+  if (r.err === 'HTTP_403' && /^rk_/.test(k)) {
+    var same = k.indexOf(PAY27.acct.replace(/^acct_1/, '')) > 0, t = same ? stripeReq_('get', 'checkout/sessions?limit=1') : { err: 'WRONG_ACCOUNT' };
+    o = t.err ? { ready: false, why: t.err === 'WRONG_ACCOUNT' ? 'WRONG_ACCOUNT' : 'KEY_PERMISSION' } : { ready: true, why: '', live: /^rk_live_/.test(k), restricted: true };
+  }
+  else if (r.err) o = { ready: false, why: r.err };
   else if (r.data.id && r.data.id !== PAY27.acct) o = { ready: false, why: 'WRONG_ACCOUNT' };
   else o = { ready: r.data.charges_enabled === true, why: r.data.charges_enabled ? '' : 'CHARGES_DISABLED', live: /^(sk|rk)_live_/.test(stripeKey_()), payouts: r.data.payouts_enabled === true };
   c.put('stripe_ready27', JSON.stringify(o), 600);
@@ -7769,7 +7774,7 @@ function apiFirebaseLogin27_(p) {
   var email = String(u.email || (g && g.email) || '').toLowerCase().trim();
   if (!g || !email) return fail_('INVALID', 'กรุณาเข้าสู่ระบบด้วยบัญชี Google');
   if (u.emailVerified !== true) return fail_('INVALID', 'บัญชี Google นี้ยังไม่ได้ยืนยันอีเมล');
-  var sub = String(g.rawId || u.localId), name = String(u.displayName || g.displayName || '').slice(0, 120);
+  var sub = String(g.rawId || u.localId), name = String(u.displayName || g.displayName || '').slice(0, 120), photo = /^https:\/\//.test(String(u.photoUrl || g.photoUrl || '')) ? String(u.photoUrl || g.photoUrl).slice(0, 500) : '';
   var found = null;
   rows_('Members').some(function (m) {
     var s = json_(m.socialJson, {});
@@ -7779,11 +7784,11 @@ function apiFirebaseLogin27_(p) {
   if (!found) return { ok: false, notRegistered: true, provider: 'Google', email: email, name: name };
   if (found.accountStatus === 'ระงับ') return fail_('ACCOUNT_SUSPENDED', 'บัญชีของท่านถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');
   var soc = json_(found.socialJson, {});
-  if (!soc.google || soc.google.sub !== sub) { soc.google = { sub: sub, email: email, name: name, via: 'firebase', linkedAt: new Date().toISOString() }; updateRow_('Members', found._row, { socialJson: JSON.stringify(soc) }); }
+  if (!soc.google || soc.google.sub !== sub || soc.google.photo !== photo) { soc.google = { sub: sub, email: email, name: name, photo: photo, via: 'firebase', linkedAt: new Date().toISOString() }; updateRow_('Members', found._row, { socialJson: JSON.stringify(soc) }); }
   var ticket = randomToken_(40);
   CacheService.getScriptCache().put('ticket_' + ticket, JSON.stringify({ provider: 'Google', sub: sub, name: name, memberId: found.memberId, email: email }), 900);
-  return { ok: true, provider: 'Google', ticket: ticket, linked: true, username: found.username, name: name, email: email };
+  return { ok: true, provider: 'Google', ticket: ticket, linked: true, username: found.username, name: name, photo: photo, email: email };
 }
 ROUTES.firebaseLogin = { fn: apiFirebaseLogin27_, limit: 20, flag: 'FLAG_SOCIAL_LOGIN' };
 
-CONFIG.BUILD = '20261203130536';
+CONFIG.BUILD = '20261203142901';

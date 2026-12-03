@@ -83,8 +83,13 @@ aiLimit_ = (function (base) {
 stripeReady_ = function () {
   if (!stripeKey_()) return { ready: false, why: 'NO_KEY' };
   var c = CacheService.getScriptCache(), h = c.get('stripe_ready27'); if (h) return JSON.parse(h);
-  var r = stripeReq_('get', 'account'), o;
-  if (r.err) o = { ready: false, why: r.err };
+  var r = stripeReq_('get', 'account'), o, k = stripeKey_();
+  /* คีย์แบบจำกัดสิทธิ์ (rk_) อาจไม่มีสิทธิ์อ่านข้อมูลบัญชี → ตรวจว่าคีย์เป็นของบัญชีนี้ (รหัสบัญชีฝังอยู่ในคีย์) และใช้ Checkout ได้ */
+  if (r.err === 'HTTP_403' && /^rk_/.test(k)) {
+    var same = k.indexOf(PAY27.acct.replace(/^acct_1/, '')) > 0, t = same ? stripeReq_('get', 'checkout/sessions?limit=1') : { err: 'WRONG_ACCOUNT' };
+    o = t.err ? { ready: false, why: t.err === 'WRONG_ACCOUNT' ? 'WRONG_ACCOUNT' : 'KEY_PERMISSION' } : { ready: true, why: '', live: /^rk_live_/.test(k), restricted: true };
+  }
+  else if (r.err) o = { ready: false, why: r.err };
   else if (r.data.id && r.data.id !== PAY27.acct) o = { ready: false, why: 'WRONG_ACCOUNT' };
   else o = { ready: r.data.charges_enabled === true, why: r.data.charges_enabled ? '' : 'CHARGES_DISABLED', live: /^(sk|rk)_live_/.test(stripeKey_()), payouts: r.data.payouts_enabled === true };
   c.put('stripe_ready27', JSON.stringify(o), 600);
