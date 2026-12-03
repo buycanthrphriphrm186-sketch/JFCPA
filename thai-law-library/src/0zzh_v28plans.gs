@@ -171,3 +171,14 @@ mem26Cfg_ = (function (base) {
     return o;
   };
 })(mem26Cfg_);
+
+/* ตรวจสถานะระบบชำระเงินจากภายนอก: /exec?api=plans → ราคาแพ็กเกจ + พร้อมรับชำระหรือไม่ (+รหัสเหตุผล) ไม่มีข้อมูลคีย์ */
+apiHttp_ = (function (base) {
+  return function (p) {
+    if (String(p.api || '') !== 'plans') return base(p);
+    var o = apiPubPlans28_({}, {}), st = {};
+    try { st = stripeReady_(); } catch (e) { st = { ready: false, why: 'ERROR' }; }
+    o.ok = true; o.payWhy = st.ready ? '' : String(st.why || ''); o.restricted = !!st.restricted; o.live = !!st.live;
+    return jsonOut_(o);
+  };
+})(apiHttp_);
