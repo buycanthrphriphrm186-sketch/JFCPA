@@ -60,7 +60,7 @@ function apiTts25_(p, ctx) {
   if (!text) return fail_('EMPTY', 'ไม่มีข้อความสำหรับอ่าน');
   var model = P.getProperty('GEMINI_TTS_MODEL') || TTS25.model, voice = P.getProperty('GEMINI_TTS_VOICE') || TTS25.voice, mi = 0;
   var models = [model].concat(TTS25.models.filter(function (x) { return x !== model; }));
-  var hsh = sha256Hex_('g25|' + model + '|' + voice + '|' + TTS25.gapMs + '|' + text).slice(0, 40), name = hsh + '.wav', folder = null;
+  var hsh = sha256Hex_('g27|' + model + '|' + voice + '|' + TTS25.gapMs + '|' + text).slice(0, 40), name = hsh + '.wav', folder = null;
   try { folder = ttsFolder18_(); var it = folder.getFilesByName(name); if (it.hasNext()) return { b64: Utilities.base64Encode(it.next().getBlob().getBytes()), mime: 'audio/wav', cached: true, engine: 'gemini' }; } catch (e) {}
   var c = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd'), used = Number(c.get('ttsd_' + day) || 0), cap = Number(P.getProperty('TTS_DAILY_CHARS') || TTS18.daily);
   if (used + text.length > cap) return fail_('TTS_LIMIT', 'วันนี้ใช้เสียงอ่านครบโควตาแล้ว กรุณาลองใหม่พรุ่งนี้ (มาตราที่เคยเปิดฟังแล้วยังฟังได้ตามปกติ)');
