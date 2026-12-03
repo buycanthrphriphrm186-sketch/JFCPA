@@ -6,7 +6,7 @@
  *   - ถ้ามีไฟล์ .gs อื่น (เช่น Code เดิม, Loader, โค้ดเวอร์ชันเก่า) ให้ลบออก ไฟล์เก่าที่ค้างอยู่จะทับโค้ดใหม่ ทำให้เว็บไซต์เป็นเวอร์ชันเก่า
  *   - ไฟล์ Index.html เก็บไว้ได้ (ใช้เป็นสำรองเท่านั้น)
  * ระบบจะดึงโค้ดเวอร์ชันล่าสุด (Code.gs และ Index.html) จาก GitHub ของเว็บไซต์โดยอัตโนมัติ
- * - ตรวจว่ามีโค้ดใหม่ทุก 15 วินาที (อ่านไฟล์ build.json ขนาดเล็ก) ถ้ามี จะโหลดโค้ดใหม่ทันที
+ * - ตรวจว่ามีโค้ดใหม่ทุก 5 วินาที (อ่านไฟล์ build.json ขนาดเล็ก) ถ้ามี จะโหลดโค้ดใหม่ทันที
  * - ตรวจไวยากรณ์ก่อนใช้ทุกครั้ง ถ้าโค้ดใหม่มีปัญหา จะใช้ฉบับล่าสุดที่ใช้งานได้ (สำรองไว้ใน Google Drive) แทน → เว็บไซต์ไม่ล่ม
  * - ตรวจสถานะได้ที่ <URL ของเว็บแอป>?api=version (บอกเวอร์ชันและแหล่งที่โหลดโค้ด)
  * ห้ามมีไฟล์ MailRelay.gs อยู่ในโปรเจกต์นี้ (ไฟล์นั้นเป็นของโปรเจกต์ตัวส่งอีเมลแยกต่างหาก)
@@ -14,19 +14,19 @@
 var TLL_SRC = 'https://raw.githubusercontent.com/buycanthrphriphrm186-sketch/JFCPA/claude/legal-ai-website-system-4h1org/thai-law-library/';
 var TLL_SRC_CDN = 'https://cdn.jsdelivr.net/gh/buycanthrphriphrm186-sketch/JFCPA@claude/legal-ai-website-system-4h1org/thai-law-library/';
 var TLL_TTL = 21600;      // เนื้อหาโค้ดในแคช (ถูกแทนทันทีเมื่อ build.json เปลี่ยน)
-var TLL_STAMP_TTL = 15;   // วินาที: ความถี่ในการตรวจว่ามีโค้ดใหม่
+var TLL_STAMP_TTL = 5;    // วินาที: ความถี่ในการตรวจว่ามีโค้ดใหม่
 var TLL_CHUNK = 25000;
 var TLL_INFO = { loader: 25, build: '', src: { 'Code.gs': '', 'Index.html': '' }, err: '' };
 
 function tllProp_(k, v) { try { var P = PropertiesService.getScriptProperties(); if (v === undefined) return P.getProperty(k); P.setProperty(k, String(v).slice(0, 8000)); } catch (e) {} return null; }
 
-/** เลข build ล่าสุดบน GitHub (แคช 15 วินาที) */
+/** เลข build ล่าสุดบน GitHub (แคช 5 วินาที) */
 function tllStamp_() {
   var c = CacheService.getScriptCache(), hit = c.get('tll4_stamp');
   if (hit) return hit;
   var s = '';
   try {
-    var r = UrlFetchApp.fetch(TLL_SRC + 'build.json?t=' + Math.floor(Date.now() / 15000), { muteHttpExceptions: true, followRedirects: true });
+    var r = UrlFetchApp.fetch(TLL_SRC + 'build.json?t=' + Math.floor(Date.now() / 5000), { muteHttpExceptions: true, followRedirects: true });
     if (r.getResponseCode() === 200) s = String(JSON.parse(r.getContentText('UTF-8')).build || '');
   } catch (e) { s = ''; }
   if (!s) s = tllProp_('TLL_LAST_BUILD') || 'unknown';
@@ -35,7 +35,7 @@ function tllStamp_() {
 }
 
 function tllDownload_(name, stamp) {
-  var urls = [TLL_SRC + name + '?b=' + encodeURIComponent(stamp) + '&t=' + Math.floor(Date.now() / 15000), TLL_SRC_CDN + name], errs = [];
+  var urls = [TLL_SRC + name + '?b=' + encodeURIComponent(stamp) + '&t=' + Math.floor(Date.now() / 5000), TLL_SRC_CDN + name], errs = [];
   for (var i = 0; i < urls.length; i++) {
     try {
       var r = UrlFetchApp.fetch(urls[i], { muteHttpExceptions: true, followRedirects: true });

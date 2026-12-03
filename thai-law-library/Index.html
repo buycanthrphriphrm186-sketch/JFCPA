@@ -11722,7 +11722,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261202173746', want: '', timer: 0 };
+var V25 = { build: '20261203044057', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -12410,6 +12410,23 @@ f24WordEditor = function (x, bytes) {
 };
 /* ไม่ให้ระบบแปลหน้าเว็บอัตโนมัติไปแปลข้อความในแบบพิมพ์และข้อความที่ผู้ใช้กรอก */
 if (typeof UI13_SKIP === 'string') UI13_SKIP += ',.f24-doc,.f24-pages,.f25f,.f26w,.f26pv';
+</script>
+<script>
+/* v27: ผู้ที่ยังไม่เข้าสู่ระบบก็เห็นข้อมูลตรงกับ Google ชีท — ping ทุก 5 วินาทีส่งเลขรุ่นข้อมูล (cv) เมื่อเปลี่ยน โหลดรายการกฎหมายใหม่ */
+(function () {
+  var base = api, busy = false;
+  api = function (action, payload, opt) {
+    return base(action, payload, opt).then(function (r) {
+      try {
+        if (action === 'ping' && !S.token && r && r.cv && S.catVer && r.cv !== S.catVer && !busy) {
+          busy = true;
+          loadCatalog(true).then(function () { busy = false; }, function () { busy = false; });
+        }
+      } catch (e) {}
+      return r;
+    });
+  };
+})();
 </script>
 <script>
 /* ==========================================================================
