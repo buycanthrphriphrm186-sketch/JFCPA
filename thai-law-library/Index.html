@@ -11722,7 +11722,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261203124920', want: '', timer: 0 };
+var V25 = { build: '20261203130536', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -12939,6 +12939,113 @@ V25_DEF[Symbol.replace] = function (str, rep) {
   return (out + str.slice(at)).replace(/\u0002/g, '&quot;');
 };
 V25_DEF[Symbol.split] = function (str) { return v25DefSplit(str); };
+</script>
+<script>
+/* =========================================================================
+   v27 — หน้า “สมาชิกและการชำระเงิน”: แพ็กเกจแบบมีโควตาจริง + Stripe (บัญชี thailawlibrary · live)
+   - คีย์สาธารณะ (publishable key) ใช้ระบุบัญชี Stripe ของเว็บไซต์เท่านั้น — คีย์ลับอยู่ที่เซิร์ฟเวอร์
+   - ต่ออายุอัตโนมัติด้วยบัตร 3 เดือนแล้วสิ้นสุดเอง หรือชำระครั้งเดียว 1 เดือน (บัตร/พร้อมเพย์)
+   ========================================================================= */
+var STRIPE_PK = 'pk_live_51UiE8bDtCz25qQ3ysN3M4xS4GqFnxf59cjBwsrMjCrfyrb6B7kzHe0Cnh9L2diwlfypQAH7Ngo1Mh1JjtjUxr650000QQ5sNGc';
+(function () { var st = document.createElement('style'); st.textContent = '.p27-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.p27-card{border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}.p27-card.on{border-color:var(--k,#111);box-shadow:0 0 0 2px var(--k,#111) inset}.p27-card h3{margin:0;font-size:17px}.p27-pr{font-size:24px;font-weight:700}.p27-pr small{font-size:13px;font-weight:400;color:var(--muted,#6b7280)}.p27-card ul{margin:0;padding-left:18px;font-size:14px}.p27-card .btn{width:100%;justify-content:center}.p27-use{display:grid;gap:8px}.p27-bar{height:8px;border-radius:6px;background:var(--line,#e5e7eb);overflow:hidden}.p27-bar i{display:block;height:100%;background:var(--k,#111)}'; document.head.appendChild(st); })();
+VIEWS.membership = function (el) {
+  el.innerHTML = '<div class="view-head"><div><h1>สมาชิกและการชำระเงิน</h1></div></div><div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดข้อมูลสมาชิก…</div></div>';
+  mem26Load(true).then(function (i) {
+    if (!i) { el.querySelector('.v21-ld').innerHTML = '<div class="grow">โหลดข้อมูลสมาชิกไม่สำเร็จ กรุณาลองใหม่</div>'; return; }
+    var head = '<div class="view-head"><div><h1>สมาชิกและการชำระเงิน</h1><p class="sub">ชำระผ่าน Stripe · บัญชี thailawlibrary</p></div></div>';
+    if (!i.on || i.v !== 27) { el.innerHTML = head + '<section class="panel"><p>ขณะนี้เปิดให้ใช้งานครบทุกฟังก์ชันโดยไม่มีค่าใช้จ่าย</p></section>'; return; }
+    var T = i.tiers, cur = i.tier, pl = i.plan || {};
+    var now = cur === 'admin' ? 'ผู้ดูแลระบบ · ใช้งานได้ไม่จำกัดทุกฟังก์ชัน' : pl.trial ? 'ช่วงทดลองใช้ ' + i.trialDays + ' วัน (สิทธิ์ระดับ “' + T.basic.name + '”) เหลือ ' + pl.daysLeft + ' วัน' :
+      cur === 'free' ? 'แพ็กเกจทั่วไป (ไม่มีค่าใช้จ่าย)' : 'แพ็กเกจ' + T[cur].name + (pl.expires ? ' ใช้ได้ถึง ' + fmtDate(pl.expires, true) : '');
+    if (i.autoRenew) now += ' · ต่ออายุอัตโนมัติ (สิ้นสุดเองเมื่อครบ ' + i.renewCycles + ' เดือน)';
+    var lim = T[cur === 'admin' ? 'office' : cur] || T.free;
+    var use = cur === 'admin' ? '' : '<div class="p27-use">' + Object.keys(i.qNames).map(function (q) {
+      var u = i.used[q] || 0, L = lim[q] || 0, pc = L ? Math.min(100, Math.round(u * 100 / L)) : 100;
+      return '<div><div class="row" style="justify-content:space-between"><span class="small">' + esc(i.qNames[q]) + '</span><b class="small">' + fmtN(u) + ' / ' + fmtN(L) + '</b></div><div class="p27-bar"><i style="width:' + pc + '%"></i></div></div>';
+    }).join('') + '<p class="tiny muted">นับใหม่ทุกวัน (เวลาประเทศไทย) · เสียงอ่านที่เคยสร้างแล้วฟังซ้ำได้โดยไม่นับโควตา</p></div>';
+    var feat = function (t) { return '<ul><li>อ่าน/ค้นหากฎหมาย คำพิพากษา แบบพิมพ์ศาล และพิมพ์ PDF ไม่จำกัด</li><li>ผู้ช่วย AI ' + fmtN(t.ai) + ' คำถาม/วัน</li><li>คำอธิบายรายมาตรา ' + fmtN(t.explain) + ' ครั้ง/วัน</li><li>เสียงอ่านใหม่ ' + fmtN(t.tts) + ' ช่วง/วัน</li></ul>'; };
+    var cards = i.order.map(function (k) {
+      var t = T[k], on = k === cur;
+      var btn = k === 'free' ? '<span class="small muted">' + (on ? 'แพ็กเกจปัจจุบัน' : 'ใช้งานได้ทันทีหลังสมัครสมาชิก') + '</span>' :
+        '<button class="btn k p27-buy" data-t="' + k + '" data-m="auto"' + (i.stripe.ready && !i.autoRenew ? '' : ' disabled') + '>' + ic('card') + ' สมัครแบบต่ออายุอัตโนมัติ 3 เดือน</button>' +
+        '<button class="btn p27-buy" data-t="' + k + '" data-m="once"' + (i.stripe.ready ? '' : ' disabled') + '>' + ic('card') + ' ชำระครั้งเดียว 1 เดือน (บัตร/พร้อมเพย์)</button>';
+      return '<div class="p27-card' + (on ? ' on' : '') + '"><h3>' + esc(t.name) + '</h3><div class="p27-pr">' + (t.price ? fmtN(t.price) + ' บาท <small>/ เดือน</small>' : 'ไม่มีค่าใช้จ่าย') + '</div>' + feat(t) + btn + '</div>';
+    }).join('');
+    var notReady = i.stripe.ready ? '' : '<p class="small" style="color:var(--o,#b45309)">ระบบชำระเงินออนไลน์ยังไม่เปิดรับชำระ' + (i.stripe.why === 'NO_KEY' ? ' (ผู้ดูแลระบบยังไม่ได้ตั้งค่าคีย์ลับของ Stripe)' : i.stripe.why === 'WRONG_ACCOUNT' ? ' (คีย์ของเซิร์ฟเวอร์ไม่ตรงกับบัญชี Stripe ของเว็บไซต์)' : '') + '</p>';
+    var hist = i.payments.length ? '<table class="mem26-h"><thead><tr><th>วันที่</th><th>แพ็กเกจ</th><th>จำนวนเงิน</th><th>สถานะ</th></tr></thead><tbody>' + i.payments.map(function (p) { return '<tr><td>' + esc(fmtDate(p.time, true)) + '</td><td>' + esc((T[p.tier] || {}).name || p.tier || '') + '</td><td>' + fmtN(p.amount) + ' บาท</td><td>' + esc(p.status) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="small muted">ยังไม่มีรายการ</p>';
+    el.innerHTML = head +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('badge') + '</span><h3>สถานะของท่าน</h3></div><p>' + esc(now) + '</p>' + use + '</section>' +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('key') + '</span><h3>แพ็กเกจ</h3></div><div class="p27-grid">' + cards + '</div>' + notReady +
+      '<p class="small muted">แบบต่ออายุอัตโนมัติ: ตัดบัตรเดือนละครั้งรวม ' + i.renewCycles + ' ครั้ง แล้วสิ้นสุดเอง เมื่อครบกำหนดสมาชิกต้องสมัครใหม่ด้วยตนเอง · ระบบเปิดสิทธิ์เมื่อยืนยันกับ Stripe แล้วเท่านั้น</p>' +
+      '<button class="btn" id="mem26Chk">' + ic('refresh') + ' ตรวจสอบสถานะการชำระเงิน</button></section>' +
+      '<section class="panel"><div class="panel-title"><span class="ic">' + ic('history') + '</span><h3>ประวัติการชำระเงิน</h3></div><div class="mem26-tw">' + hist + '</div></section>';
+    $$('.p27-buy', el).forEach(function (b) {
+      b.onclick = function () {
+        var w = window.open('', '_blank'); b.disabled = true;
+        withLoading('กำลังสร้างรายการชำระเงินกับ Stripe', api('memCheckout', { tier: b.dataset.t, mode: b.dataset.m }, { noRetry: true })).then(function (r) {
+          MEM26C.pending = true;
+          if (w) w.location.href = r.url; else location.href = r.url;
+          alertBox('ชำระเงินที่หน้า Stripe', 'เมื่อชำระเสร็จแล้ว กลับมาที่หน้านี้ ระบบจะตรวจสอบและเปิดสิทธิ์ให้อัตโนมัติ');
+        }).catch(function (e) { if (w) w.close(); alertBox('ชำระเงินไม่สำเร็จ', e.msg || 'กรุณาลองใหม่'); }).then(function () { b.disabled = false; });
+      };
+    });
+    $('#mem26Chk', el).onclick = function () { mem26Sync(false); };
+  });
+};
+/* กลับมาจากหน้า Stripe (?paid=1) → ตรวจสอบและเปิดสิทธิ์ทันที */
+(function () {
+  if (!/[?&]paid=1/.test(location.search)) return;
+  var t = setInterval(function () { if (S.token && S.member && typeof mem26Sync === 'function') { clearInterval(t); MEM26C.pending = true; mem26Sync(true).then(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }); } }, 1500);
+})();
+</script>
+<script>
+/* ==========================================================================
+   v27 — ปุ่ม Google (Firebase Authentication)
+   - หน้าเข้าสู่ระบบ: “เข้าสู่ระบบด้วย Google” ใต้แบบฟอร์ม (ตำแหน่งเดิม คั่นด้วย “หรือ”)
+     ยืนยันกับ Google แล้วยังต้องใส่รหัสผ่านส่วนตัว + รหัสทางอีเมล เหมือนการเข้าสู่ระบบปกติ
+   - หน้าสมัครสมาชิก (ขั้นที่ 1): “กรอกข้อมูลจากบัญชี Google” เติมอีเมลที่ยืนยันแล้วและชื่อให้
+   - ใช้ได้ทั้งเว็บไซต์บน Google Apps Script และ thailawlibrary.vercel.app
+     (หน้าต่างยืนยันตัวตนเปิดที่ thailawlibrary.vercel.app/auth ซึ่งเป็นโดเมนที่อนุญาตใน Firebase)
+   ========================================================================== */
+var FB27C = { url: 'https://thailawlibrary.vercel.app/auth', origin: 'https://thailawlibrary.vercel.app', mode: '', w: null };
+(function () { var st = document.createElement('style'); st.textContent = '.fb27{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#e5e7eb);background:#fff;color:#111;font-weight:600;cursor:pointer}.fb27 svg{width:20px;height:20px}.fb27-note{text-align:center;margin:6px 0 0}.fb27-reg{margin:0 0 14px}'; document.head.appendChild(st); })();
+var FB27_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+socialButtons = function (mode) {
+  if (mode !== 'login') return '';
+  return '<button type="button" class="fb27" data-fb27="login">' + FB27_G + '<span>เข้าสู่ระบบด้วย Google</span></button><p class="tiny muted fb27-note">สำหรับสมาชิกที่ใช้อีเมลเดียวกับบัญชี Google · ยังต้องยืนยันรหัสผ่านส่วนตัวและรหัสทางอีเมล</p>';
+};
+function fb27Open(mode) {
+  FB27C.mode = mode;
+  var w = 480, h = 640, l = Math.max(0, (screen.width - w) / 2), t = Math.max(0, (screen.height - h) / 2);
+  FB27C.w = window.open(FB27C.url + '?o=' + encodeURIComponent(location.origin), 'tll_google', 'popup,width=' + w + ',height=' + h + ',left=' + l + ',top=' + t);
+  if (!FB27C.w) alertBox('เบราว์เซอร์บล็อกหน้าต่าง', 'กรุณาอนุญาตป๊อปอัปสำหรับเว็บไซต์นี้ แล้วกด “เข้าสู่ระบบด้วย Google” อีกครั้ง');
+}
+on(document, 'click', '[data-fb27]', function (e, b) { e.preventDefault(); tap(); fb27Open(b.getAttribute('data-fb27')); });
+window.addEventListener('message', function (e) {
+  if (e.origin !== FB27C.origin || !e.data || e.data.type !== 'tll-firebase') return;
+  if (e.data.error) { if (!/closed-by-user|cancelled/.test(e.data.error)) toast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', 'กรุณาลองใหม่', 'bad'); return; }
+  var mode = FB27C.mode || 'login';
+  withLoading('กำลังยืนยันตัวตนกับ Google', api('firebaseLogin', { idToken: e.data.idToken }, { noRetry: true })).then(function (soc) {
+    if (mode === 'register' && soc.notRegistered) {
+      REG.email = soc.email || REG.email; REG.emailFromGoogle = true;
+      if (soc.name && !REG.firstName) { var nm = String(soc.name).split(' '); REG.firstName = nm[0]; REG.lastName = nm.slice(1).join(' '); }
+      REG.step = 1; renderRegister(); toast('ดึงข้อมูลจากบัญชี Google แล้ว', 'กรุณากรอกข้อมูลส่วนที่เหลือให้ครบ', 'ok');
+      return;
+    }
+    handleSocialBoot(soc);
+  }).catch(function (er) { alertBox('เข้าสู่ระบบด้วย Google ไม่สำเร็จ', (er && er.msg) || 'กรุณาลองใหม่'); });
+});
+(function () {
+  var base = renderRegister;
+  renderRegister = function () {
+    var r = base.apply(this, arguments);
+    try {
+      var head = document.querySelector('.auth-card .auth-head');
+      if (head && (REG.step || 1) === 1 && !document.querySelector('.fb27-reg')) head.insertAdjacentHTML('afterend', '<div class="fb27-reg"><button type="button" class="fb27" data-fb27="register">' + FB27_G + '<span>กรอกข้อมูลจากบัญชี Google</span></button><p class="tiny muted fb27-note">ระบบใช้เฉพาะอีเมลที่ Google ยืนยันแล้วและชื่อ — ข้อมูลอื่นกรอกตามแบบฟอร์ม</p></div>');
+    } catch (e) {}
+    return r;
+  };
+})();
 </script>
 <script>
 /* ==========================================================================
