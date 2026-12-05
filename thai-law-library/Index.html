@@ -3,7 +3,7 @@
 <head>
 <script>(function(){try{var b=document.createElement("base");b.target="_top";(document.head||document.documentElement).appendChild(b);}catch(e){}})();</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>THAI LAW LIBRARY | คลังกฎหมาย</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11716,7 +11716,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261203165334', want: '', timer: 0 };
+var V25 = { build: '20261205090819', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -13570,6 +13570,775 @@ VIEWS.pricing = function (el) { return VIEWS.membership(el); };
       if (shown >= ls.length) more.remove(); else more.textContent = 'แสดงเพิ่มเติม (' + fmtN(ls.length - shown) + ')';
     }, true);
     return r;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v29 — เสียงกฎหมาย (เสียงที่อัดเก็บไว้ทีละมาตรา)
+   - ขอเสียง “ทั้งมาตรา” ครั้งเดียว (tts29) → มาตราที่อัดไว้แล้วเล่นได้ทันที
+   - ปุ่ม “เสียงภาษาไทย” / “เสียงภาษาอังกฤษ” แยกกัน (จำค่าที่เลือก)
+   - ป๊อปอัพแสดงข้อความของมาตราที่กำลังอ่าน · ส่วนที่อ่านแล้วเป็นสีเขียวอ่อน · ปุ่ม × มุมบนขวา
+   - ปุ่มย้อนกลับ/ถัดไปกดได้เสมอ (กดเสียงมาตราเดียว → คิวเป็นทั้งฉบับ เริ่มที่มาตรานั้น)
+   - เตรียมเสียงมาตราถัดไปล่วงหน้า 2 มาตรา · ถ้ายังไม่ได้อัดและบริการเสียงไม่ว่าง ลองใหม่ให้อัตโนมัติ
+   ========================================================================== */
+var V29C = { lang: (function () { try { return localStorage.getItem('tll.v29.lang') === 'en' ? 'en' : 'th'; } catch (e) { return 'th'; } })(), cache: {}, order: [], loading: {}, meta: null, retry: 0 };
+(function () {
+  var st = document.createElement('style');
+  st.textContent = [
+    '.v18-bar.v29{left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(760px,calc(100vw - 24px));max-height:min(72vh,640px);display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:10px;padding:14px 16px 12px;border-radius:18px;background:var(--card,#fff);box-shadow:0 18px 48px rgba(15,23,42,.22);border:1px solid var(--line,#dbe3ee);z-index:9000}',
+    '.v29 .v29-h{display:flex;align-items:flex-start;gap:10px}.v29 .v29-h .grow{min-width:0}.v29 .v29-h b{display:block;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.v29 .v29-h .small{display:block;overflow-wrap:anywhere}',
+    '.v29 .v29-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#dbe3ee);background:#fff;display:grid;place-items:center;cursor:pointer}',
+    '.v29 .v29-lang{display:flex;gap:8px;flex-wrap:wrap}.v29 .v29-lang button{flex:1 1 150px;min-height:40px;border-radius:12px;border:1px solid var(--line,#dbe3ee);background:#fff;font:inherit;font-weight:600;cursor:pointer;padding:6px 10px;white-space:nowrap}',
+    '.v29 .v29-lang button.on{background:#0f172a;color:#fff;border-color:#0f172a}',
+    '.v29 .v29-txt{flex:1 1 auto;overflow:auto;min-height:60px;max-height:34vh;padding:10px 12px;border-radius:12px;background:var(--bg2,#f6f8fb);line-height:1.85;font-size:16px;overscroll-behavior:contain}',
+    '.v29 .v29-ln{display:block;margin:0 0 6px;padding:2px 6px;border-radius:8px;overflow-wrap:anywhere;--p:0%;background:linear-gradient(90deg,#d6f5dc var(--p),transparent var(--p))}',
+    '.v29 .v29-ln.done{background:#d6f5dc}.v29 .v29-ln.cur{outline:1px solid #9ad8a6}',
+    '.v29 .v18-c{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.v29 .v18-c .icon-btn{width:44px;height:44px}.v29 .v18-c .icon-btn[disabled]{opacity:.35}',
+    '.v29 .v29-st{text-align:center;font-size:13px;color:var(--muted,#64748b);min-height:18px;overflow-wrap:anywhere}',
+    'body.v18-on .main,body.v18-on main{padding-bottom:min(74vh,660px)}',
+    '@media (max-width:560px){.v18-bar.v29{max-height:78vh;padding:12px}.v29 .v29-txt{max-height:30vh;font-size:15px}}'
+  ].join('');
+  document.head.appendChild(st);
+})();
+
+function v29Key(id, lang) { return (lang || V29C.lang) + '|' + id; }
+function v29Url(r) { return v18Url(r); }
+/* ขอเสียงทั้งมาตรา (ลองใหม่อัตโนมัติเมื่อยังไม่ได้อัดและบริการไม่ว่าง) */
+function v29Get(id, lang) {
+  lang = lang || V29C.lang;
+  var k = v29Key(id, lang);
+  if (V29C.cache[k]) return Promise.resolve(V29C.cache[k]);
+  if (V29C.loading[k]) return V29C.loading[k];
+  var s = SECS[id]; if (!s) return Promise.reject({ msg: 'ไม่พบมาตรา' });
+  var p = new Promise(function (res, rej) {
+    var go = function (n) {
+      api('tts29', { law: s.law, id: id, lang: lang }, { timeout: 120000, noRetry: true }).then(function (r) {
+        var o = { url: v29Url(r), lines: r.lines || [], marks: r.marks || [], dur: r.dur || 0, cached: !!r.cached, lang: lang, id: id };
+        V29C.cache[k] = o; V29C.order.push(k);
+        while (V29C.order.length > 30) { var old = V29C.order.shift(); if (old === k) continue; try { URL.revokeObjectURL(V29C.cache[old].url); } catch (e) {} delete V29C.cache[old]; }
+        res(o);
+      }, function (e) {
+        var again = e && /TTS_QUOTA|TTS_FAIL|NETWORK|TIMEOUT|RATE_LIMIT/.test(e.code || '') && n < 8;
+        if (again) { if (V18.queue[V18.idx] === id) v18Paint('กำลังอัดเสียงมาตรานี้ · ' + ((e && e.msg) || '') ); setTimeout(function () { go(n + 1); }, Math.min(4000 * (n + 1), 15000)); }
+        else rej(e);
+      });
+    };
+    go(0);
+  });
+  V29C.loading[k] = p;
+  p.then(function () { delete V29C.loading[k]; }, function () { delete V29C.loading[k]; });
+  return p;
+}
+v18Fetch = function (id) { return v29Get(id); };
+v18Prefetch = function () { for (var k = 1; k <= 2; k++) { var id = V18.queue[V18.idx + k]; if (id) v29Get(id).catch(function () {}); } };
+
+v18Audio = function () {
+  if (V18.audio) return V18.audio;
+  var a = V18.audio = new Audio(); a.preload = 'auto';
+  try { a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+  ['play', 'loadedmetadata', 'playing'].forEach(function (ev) { a.addEventListener(ev, v25ApplyRate); });
+  a.addEventListener('timeupdate', v29Mark);
+  a.addEventListener('ended', function () {
+    v29Mark(true);
+    if (!V18.playing) return;
+    var tok = V18.on;
+    if (V18.idx < V18.queue.length - 1) { clearTimeout(V18.gapT); V18.gapT = setTimeout(function () { if (V18.playing && V18.on === tok) v18PlayAt(V18.idx + 1); }, Math.round(1300 / (V25V.rate || 1))); }
+    else { V18.playing = false; v18Paint('ฟังจบแล้ว'); }
+  });
+  a.addEventListener('error', function () { if (V18.playing && a.getAttribute('src')) { V18.playing = false; v18Paint('เล่นเสียงไม่สำเร็จ · กดปุ่มเล่นเพื่อลองใหม่'); } });
+  v25ApplyRate();
+  return a;
+};
+v18PlayAt = function (i) {
+  clearTimeout(V18.gapT);
+  var a = v18Audio(), id = V18.queue[i]; if (!id) return;
+  try { HTMLMediaElement.prototype.pause.call(a); a.removeAttribute('src'); a.load(); } catch (e) {}
+  V18.idx = i; V18.chunk = 0; V18.playing = true; V29C.meta = null;
+  var tok = V18.on = {};
+  v29Lines(null); v18Paint('กำลังเตรียมเสียง…');
+  v29Get(id).then(function (o) {
+    if (V18.on !== tok || !V18.playing) return;
+    V29C.meta = o; v29Lines(o);
+    a.src = o.url; v25ApplyRate();
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () { if (V18.on === tok) { V18.playing = false; v18Paint('แตะปุ่มเล่นเพื่อฟัง'); } });
+    v18Paint(); v18Prefetch();
+  }).catch(function (e) {
+    if (V18.on !== tok) return; V18.playing = false;
+    v18Paint(((e && e.msg) || 'ยังเล่นเสียงไม่ได้') + ' · กดปุ่มเล่นเพื่อลองใหม่');
+  });
+};
+/* กดเสียงมาตราเดียว → คิวเป็นทั้งฉบับ (ปุ่มย้อนกลับ/ถัดไปใช้ได้) */
+v18Play = (function (base) {
+  return function (ids, start) {
+    ids = (ids || []).filter(Boolean);
+    if (ids.length === 1) { var s = SECS[ids[0]]; if (s && SECS_BY_LAW[s.law] && SECS_BY_LAW[s.law].length > 1) { ids = v18LawIds(s.law); start = s.id; } }
+    if (V18.voice !== 'm') { V18.voice = 'm'; try { localStorage.setItem('tll.v18.voice', 'm'); } catch (e) {} }
+    return base(ids, start);
+  };
+})(v18Play);
+
+function v29SetLang(l) {
+  l = l === 'en' ? 'en' : 'th'; if (l === V29C.lang) return;
+  V29C.lang = l; try { localStorage.setItem('tll.v29.lang', l); } catch (e) {}
+  $$('[data-v29lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v29lang') === l); });
+  if (V18.bar && V18.queue.length) v18PlayAt(V18.idx);
+}
+v18Bar = function () {
+  if (V18.bar && V18.bar.isConnected) return V18.bar;
+  V18.bar = h('<div class="v18-bar v29" role="dialog" aria-label="เสียงอ่านกฎหมาย">' +
+    '<div class="v29-h"><div class="grow"><b id="v18T"></b><span id="v29Sub" class="small muted"></span></div><button class="v29-x" data-v18c="stop" aria-label="ปิด">' + ic('x') + '</button></div>' +
+    '<div class="v29-lang" role="group" aria-label="ภาษาเสียงอ่าน"><button data-v29lang="th">เสียงภาษาไทย</button><button data-v29lang="en">เสียงภาษาอังกฤษ</button></div>' +
+    '<div class="v29-txt" id="v29Txt" aria-live="off"></div>' +
+    '<div class="v18-c"><button class="icon-btn" data-v18c="prev" aria-label="มาตราก่อนหน้า">' + ic('skipB') + '</button><button class="icon-btn v18-pp" data-v18c="pp" aria-label="หยุดชั่วคราว">' + ic('pause') + '</button><button class="icon-btn" data-v18c="next" aria-label="มาตราถัดไป">' + ic('skipF') + '</button>' +
+    '<div class="v25-rate" role="group" aria-label="ความเร็วเสียงอ่าน"><button class="icon-btn" data-v25r="-1" aria-label="อ่านช้าลง">−</button><b aria-live="polite"></b><button class="icon-btn" data-v25r="1" aria-label="อ่านเร็วขึ้น">+</button></div></div>' +
+    '<div class="v29-st" id="v18S"></div></div>');
+  document.body.appendChild(V18.bar);
+  $$('[data-v29lang]', V18.bar).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v29lang') === V29C.lang); });
+  V18.bar.addEventListener('click', function (e) {
+    var L = e.target.closest('[data-v29lang]'); if (L) { e.stopPropagation(); v29SetLang(L.getAttribute('data-v29lang')); return; }
+    var r = e.target.closest('[data-v25r]');
+    if (r) { e.stopPropagation(); var steps = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2], cur = steps.indexOf(V25V.rate); if (cur < 0) cur = 3; v25SetRate(steps[Math.max(0, Math.min(steps.length - 1, cur + Number(r.getAttribute('data-v25r'))))]); return; }
+    var b = e.target.closest('[data-v18c]'); if (!b) return;
+    var c = b.getAttribute('data-v18c');
+    if (c === 'pp') { if (V18.playing) { V18.audio.pause(); V18.playing = false; } else { V18.playing = true; if (V18.audio && V18.audio.getAttribute('src') && V29C.meta) V18.audio.play().catch(function () {}); else v18PlayAt(V18.idx); } v18Paint(); }
+    else if (c === 'next') { if (V18.idx < V18.queue.length - 1) v18PlayAt(V18.idx + 1); }
+    else if (c === 'prev') { if (V18.idx > 0) v18PlayAt(V18.idx - 1); else v18PlayAt(0); }
+    else if (c === 'stop') v18Stop();
+  });
+  v25ApplyRate();
+  return V18.bar;
+};
+v18Paint = function (status) {
+  var b = v18Bar(), s = SECS[V18.queue[V18.idx]] || {}, l = LAWS[s.law] || {};
+  $('#v18T', b).textContent = lawShort(l) + (s.no ? ' · มาตรา ' + s.no : '');
+  var sub = $('#v29Sub', b); if (sub) sub.textContent = (s.name && !/^มาตรา/.test(s.name) ? s.name + ' · ' : '') + (V18.queue.length > 1 ? 'มาตราที่ ' + (V18.idx + 1) + ' จาก ' + fmtN(V18.queue.length) : '') ;
+  $('#v18S', b).textContent = status || (V29C.lang === 'en' ? 'เสียงภาษาอังกฤษ · เสียงผู้ชาย' : 'เสียงภาษาไทย · เสียงผู้ชาย') + (V29C.meta && V29C.meta.cached ? ' · เสียงที่อัดไว้' : '');
+  $('.v18-pp', b).innerHTML = ic(V18.playing ? 'pause' : 'play'); $('.v18-pp', b).setAttribute('aria-label', V18.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ');
+  var pv = $('[data-v18c="prev"]', b), nx = $('[data-v18c="next"]', b);
+  if (pv) pv.disabled = V18.idx <= 0; if (nx) nx.disabled = V18.idx >= V18.queue.length - 1;
+  $$('.v18b').forEach(function (x) { x.classList.toggle('on', V18.playing && x.getAttribute('data-v18') === V18.queue[V18.idx]); });
+  document.body.classList.add('v18-on');
+};
+/* ข้อความของมาตราที่กำลังอ่าน */
+function v29Lines(o) {
+  var box = V18.bar && V18.bar.querySelector('#v29Txt'); if (!box) { v18Bar(); box = V18.bar.querySelector('#v29Txt'); }
+  if (!o) {
+    var s = SECS[V18.queue[V18.idx]] || {};
+    box.innerHTML = '<span class="v29-ln muted">' + esc(String(s.text || '').slice(0, 600)) + '</span>';
+    return;
+  }
+  box.innerHTML = o.lines.map(function (t, i) { return '<span class="v29-ln" data-i="' + i + '">' + esc(t) + '</span>'; }).join('');
+  box.scrollTop = 0;
+}
+function v29Mark(end) {
+  var o = V29C.meta, a = V18.audio, box = V18.bar && V18.bar.querySelector('#v29Txt'); if (!o || !a || !box) return;
+  var t = end === true ? 1e9 : a.currentTime, m = o.marks || [], dur = o.dur || a.duration || 0, cur = -1;
+  for (var i = 0; i < m.length; i++) if (t >= m[i]) cur = i;
+  $$('.v29-ln', box).forEach(function (el, i) {
+    var done = i < cur || end === true, isCur = i === cur && end !== true;
+    el.classList.toggle('done', done); el.classList.toggle('cur', isCur);
+    if (isCur) { var st = m[i], en = (m[i + 1] || dur || st + 1) - 0.4, p = Math.max(0, Math.min(1, (t - st) / Math.max(0.5, en - st))); el.style.setProperty('--p', Math.round(p * 100) + '%'); }
+    else el.style.setProperty('--p', done ? '100%' : '0%');
+  });
+  var ce = box.querySelector('.v29-ln.cur');
+  if (ce && ce.dataset.sc !== '1') { $$('.v29-ln', box).forEach(function (x) { x.dataset.sc = ''; }); ce.dataset.sc = '1'; var top = ce.offsetTop - box.offsetTop - 10; box.scrollTo({ top: top, behavior: 'smooth' }); }
+}
+v18Stop = (function (base) { return function () { V29C.meta = null; return base.apply(this, arguments); }; })(v18Stop);
+</script>
+<script>
+/* ==========================================================================
+   v29 — ค้นหาอัจฉริยะ (ใช้ทุกช่องค้นหา เน้น “เสียงกฎหมาย”)
+   - ชื่อกฎหมายตรงฉบับ: รองรับคำย่อ (ป.อ. ป.วิ.พ. พ.ร.บ. พรบ คอม …) เลขไทย/อารบิก เว้นวรรค/จุดไม่ตรง
+     ปี พ.ศ. และพิมพ์ผิดเล็กน้อย (ถ้าไม่พบแบบตรงทุกคำ ใช้ความคล้ายของตัวอักษร) → ไม่ขึ้น “ไม่พบ” ถ้ามีกฎหมายนั้นจริง
+   - เลขมาตราตรงเลข: “มาตรา 4”, “ม.4”, “4 ทวิ”, “4/1”, “ป.อ. 112”, “section 420”
+   ========================================================================== */
+var V29S = { SUF: 'ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|นว|ทศ|เอกาทศ|ทวาทศ|เตรส' };
+function v29Dg(s) { return String(s || '').replace(/[๐-๙]/g, function (d) { return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d)); }); }
+function v29N(s) { return v29Dg(s).toLowerCase().replace(/[\s.,'"“”‘’()\-–—_/]+/g, ''); }
+function v29NoKey(no) { return v29Dg(no).toLowerCase().replace(/\s+/g, '').replace(/\./g, ''); }
+/** แยกคำค้น → { words: [...], no: 'เลขมาตรา' | null, raw } */
+function v29Parse(q) {
+  var raw = v29Dg(String(q || '').trim()), no = null;
+  var re = new RegExp('(?:มาตรา|ม\\.|section|sec\\.?|s\\.)\\s*(\\d+(?:\\s*/\\s*\\d+)?(?:\\s*(?:' + V29S.SUF + '))?)', 'i');
+  var m = raw.match(re);
+  if (m) { no = m[1]; raw = raw.replace(m[0], ' '); }
+  else {
+    var m2 = raw.match(new RegExp('(?:^|\\s)(\\d{1,4}(?:\\s*/\\s*\\d+)?(?:\\s*(?:' + V29S.SUF + '))?)\\s*$'));
+    // ตัวเลขท้ายคำค้นที่ไม่ใช่ปี พ.ศ. (4 หลักขึ้นต้น 24/25) = เลขมาตรา
+    if (m2 && !/^(24|25)\d\d$/.test(m2[1].replace(/\s/g, ''))) { no = m2[1]; raw = raw.slice(0, m2.index) + ' '; }
+  }
+  var words = [];
+  (typeof expandQuery === 'function' ? expandQuery(raw.trim()) : [raw]).slice(0, 4).forEach(function (x, i) { if (i === 0 || x !== raw) words.push(x); });
+  return { raw: raw.trim(), no: no ? v29NoKey(no) : null, alts: words.filter(Boolean) };
+}
+var V29S_STOP = /^(พระราชบัญญัติ|พรบ|พระราชกำหนด|พรก|กฎหมาย|ฉบับ|ฉบับที่|พศ|พุทธศักราช|แห่ง|ว่าด้วย|และ|the|act|law|of)$/;
+function v29Tokens(s) { return v29Dg(s).toLowerCase().split(/[\s,]+/).map(function (w) { return w.replace(/[.'"“”()]/g, ''); }).filter(function (w) { return w && !V29S_STOP.test(w); }); }
+function v29Hay(l) { return l.__h29 || (l.__h29 = v29N((l.title || '') + ' ' + (l.short || '') + ' ' + (l.year || '') + ' ' + (l.cat || ''))); }
+function v29Bi(s) { var o = {}; for (var i = 0; i < s.length - 1; i++) { var b = s.substr(i, 2); o[b] = (o[b] || 0) + 1; } return o; }
+function v29Dice(a, b) {
+  if (!a || !b) return 0; if (a.length < 2 || b.length < 2) return a === b ? 1 : 0;
+  var A = v29Bi(a), B = v29Bi(b), n = 0, ta = 0, tb = 0, k;
+  for (k in A) { ta += A[k]; if (B[k]) n += Math.min(A[k], B[k]); } for (k in B) tb += B[k];
+  return 2 * n / (ta + tb);
+}
+/** คะแนนความตรงของกฎหมายกับคำค้น (0 = ไม่ตรง) */
+function v29LawScore(l, P) {
+  if (!P.raw && P.alts.length <= 1) return 1;
+  var hay = v29Hay(l), best = 0, t = v29N(l.title);
+  P.alts.forEach(function (alt) {
+    var nq = v29N(alt), tk = v29Tokens(alt);
+    if (!nq) { best = Math.max(best, 1); return; }
+    if (t === nq) best = Math.max(best, 100);
+    else if (t.indexOf(nq) === 0) best = Math.max(best, 80);
+    else if (hay.indexOf(nq) > -1) best = Math.max(best, 60);
+    else if (tk.length && tk.every(function (w) { return hay.indexOf(v29N(w)) > -1; })) best = Math.max(best, 40);
+  });
+  return best;
+}
+/** ค้นกฎหมายจากรายการ · คืนรายการที่เรียงตามความตรง (มีผลเสมอถ้ามีฉบับที่ใกล้เคียง) */
+function v29FindLaws(list, q) {
+  var P = typeof q === 'string' ? v29Parse(q) : q;
+  if (!P.raw) return list.slice();
+  var sc = list.map(function (l) { return [v29LawScore(l, P), l]; }).filter(function (x) { return x[0] > 0; });
+  if (!sc.length) {
+    // พิมพ์ผิด/สะกดต่าง → ใช้ความคล้ายของตัวอักษร
+    var nq = v29N(P.alts[P.alts.length - 1] || P.raw).replace(/^(พระราชบัญญัติ|พรบ)/, '');
+    sc = list.map(function (l) {
+      var t = v29N(l.title).replace(/^พระราชบัญญัติ/, ''), d = v29Dice(nq, t.slice(0, Math.max(nq.length + 6, 12)));
+      for (var i = 0; i + nq.length <= t.length && i < 200; i += 3) d = Math.max(d, v29Dice(nq, t.substr(i, nq.length + 2)));
+      return [d * 30, l];
+    }).filter(function (x) { return x[0] >= 15; });
+  }
+  sc.sort(function (a, b) { return b[0] - a[0] || String(a[1].title).length - String(b[1].title).length; });
+  return sc.map(function (x) { return x[1]; });
+}
+/** มาตราที่ตรงคำค้นภายในกฎหมายฉบับเดียว */
+function v29FindSecs(secs, q) {
+  var P = typeof q === 'string' ? v29Parse(q) : q, raw = String(q && q.raw !== undefined ? q.raw : q || '').trim();
+  if (P.no) {
+    var exact = secs.filter(function (s) { return v29NoKey(s.no) === P.no; });
+    if (exact.length) return exact;
+    var pre = secs.filter(function (s) { return v29NoKey(s.no).indexOf(P.no) === 0; });
+    if (pre.length) return pre;
+  }
+  if (!P.raw) return P.no ? [] : secs.slice();
+  // ตัวเลขล้วน = เลขมาตรา
+  if (/^\d+(?:\/\d+)?$/.test(P.raw)) { var ex = secs.filter(function (s) { return v29NoKey(s.no) === P.raw; }); if (ex.length) return ex; }
+  var tk = v29Tokens(P.raw);
+  return secs.filter(function (s) { var hay = v29N((s.name || '') + ' ' + (s.text || '') + ' ' + (s.tags || '')); return tk.length ? tk.every(function (w) { return hay.indexOf(v29N(w)) > -1; }) : hay.indexOf(v29N(P.raw)) > -1; });
+}
+
+/* ---------- ช่องค้นหาหลักของเว็บไซต์ ---------- */
+searchAll = (function (base) {
+  return function (q, opt) {
+    var r = base.apply(this, arguments);
+    try {
+      opt = opt || {};
+      if (!S.catalog || !String(q || '').trim()) return r;
+      var P = v29Parse(q), pool = S.catalog.laws.filter(function (l) { return (!opt.cat || l.cat === opt.cat) && (!opt.year || String(l.year) === String(opt.year)); });
+      var laws = P.raw ? v29FindLaws(pool, P) : [];
+      if (laws.length) { var seen = {}; r.laws = laws.slice(0, 60).concat(r.laws).filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; }); }
+      if (P.no && laws.length) {
+        var top = laws.slice(0, 3), hits = [];
+        top.forEach(function (l) {
+          if (!LAW_LOADED[l.id]) { ensureLaw(l.id).then(function () { var qi = document.getElementById('qsIn'); if (qi) qi.dispatchEvent(new Event('input', { bubbles: true })); else if (S.ui && S.ui.view === 'search') refreshCurrent(); }); return; }
+          hits = hits.concat(v29FindSecs(SECS_BY_LAW[l.id] || [], { raw: '', no: P.no, alts: [] }));
+        });
+        if (hits.length) { var sn = {}; r.sections = hits.concat(r.sections).filter(function (s) { if (sn[s.id]) return false; sn[s.id] = 1; return true; }); }
+      }
+    } catch (e) {}
+    return r;
+  };
+})(searchAll);
+
+/* ---------- เสียงกฎหมาย ---------- */
+(function () {
+  var baseView = VIEWS.voice;
+  var pool = function (lvl) {
+    return Object.keys(LAWS).map(function (k) { return LAWS[k]; }).filter(function (l) {
+      if (lvl === 'codes') return l.cat === 'ประมวลกฎหมาย'; if (lvl === 'consts') return l.cat === 'รัฐธรรมนูญ'; if (lvl === 'acts') return v27IsAct(l);
+      return v18Ok(l.id);
+    });
+  };
+  var row = function (l, no) {
+    return '<div class="v18-sec v29-lr"><button class="grow law-item" data-v18law="' + esc(l.id) + '"><span class="li-ic">' + ic('speaker') + '</span><span class="grow"><span class="li-t">' + esc(l.title) + '</span><br><span class="li-s">' + esc(l.cat) + ' · ' + fmtN(l.n || 0) + ' มาตรา</span></span>' + ic('chevR') + '</button>' +
+      (no ? '<button class="btn k sm" data-v29play="' + esc(l.id) + '" data-no="' + esc(no) + '">' + ic('play') + ' ฟังมาตรา ' + esc(no) + '</button>' : '') + '</div>';
+  };
+  var st29 = document.createElement('style');
+  st29.textContent = '.v29-lr{align-items:center;gap:8px;flex-wrap:wrap}.v29-lr .law-item{border:0;background:transparent;padding:0;text-align:left;min-width:0}.v29-lr .li-t{overflow-wrap:anywhere}.v29-sq{margin:14px 0 10px}.v29-hint{margin:6px 2px 12px}';
+  document.head.appendChild(st29);
+  function playNo(lawId, no) {
+    ensureLaw(lawId).then(function () {
+      var hit = v29FindSecs(SECS_BY_LAW[lawId] || [], { raw: '', no: v29NoKey(no), alts: [] })[0];
+      if (!hit) return toast('ไม่พบมาตรา ' + no, 'ใน' + ((LAWS[lawId] || {}).title || 'กฎหมายฉบับนี้'), 'warn');
+      v18Play([hit.id], hit.id);
+    });
+  }
+  VIEWS.voice = function (el) {
+    var st = S.ui.voice = S.ui.voice || { lvl: 'root' }, q = st.q || '';
+    var r = baseView.apply(this, arguments);
+    var P = v29Parse(q);
+    if (st.lvl === 'root') {
+      var tiles = el.querySelector('.v18-tiles');
+      if (tiles && !el.querySelector('#v29Q')) {
+        tiles.insertAdjacentHTML('beforebegin', '<div class="row v18-q v29-sq"><div class="input grow">' + ic('search') + '<input id="v29Q" placeholder="ค้นหากฎหมายหรือเลขมาตรา เช่น ป.อ. มาตรา 112, พ.ร.บ. คอมพิวเตอร์ 14, รัฐธรรมนูญ 2560" value="' + esc(q) + '"></div><button class="btn" id="v29QC">' + ic('x') + ' ล้าง</button></div><div id="v29R"></div>');
+      }
+      var box = el.querySelector('#v29R');
+      if (box && q) {
+        var ls = v29FindLaws(pool('all'), P).slice(0, 40);
+        box.innerHTML = '<p class="small muted v29-hint">พบ ' + fmtN(ls.length) + ' ฉบับ' + (P.no ? ' · มาตรา ' + esc(P.no) : '') + '</p><div class="col">' + ls.map(function (l) { return row(l, P.no); }).join('') + '</div>' + (ls.length ? '' : '<div class="panel flat"><p class="small muted">ไม่พบกฎหมายที่ตรงกับ “' + esc(q) + '” ในหมวดเสียงกฎหมาย ลองพิมพ์ชื่อย่อ เช่น ป.พ.พ. หรือคำสำคัญในชื่อกฎหมาย</p></div>');
+      }
+      var qi = el.querySelector('#v29Q');
+      if (qi && !qi.__v29) {
+        qi.__v29 = 1;
+        qi.addEventListener('input', debounce(function () { st.q = qi.value; store.set('ui', S.ui); var pos = qi.selectionStart; refreshCurrent(); var n = document.getElementById('v29Q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } }, 300));
+        if (typeof attachSuggest === 'function') try { attachSuggest(qi, {}); } catch (e) {}
+      }
+    } else if ((st.lvl === 'codes' || st.lvl === 'consts' || st.lvl === 'acts') && q) {
+      var list = el.querySelector('.v18v > .col') || el.querySelector('.col');
+      var found = v29FindLaws(pool(st.lvl), P);
+      if (list) list.innerHTML = found.slice(0, st.lim || 150).map(function (l) { return row(l, P.no); }).join('') || '<div class="panel flat"><p class="small muted">ไม่พบ “' + esc(q) + '”</p></div>';
+      var more = el.querySelector('#v27More'); if (more) more.remove();
+      var sub = el.querySelector('.view-head .sub'); if (sub) sub.textContent = 'พบ ' + fmtN(found.length) + ' ฉบับ' + (P.no ? ' · กด “ฟังมาตรา ' + P.no + '” เพื่อฟังทันที' : '');
+    } else if (st.lvl === 'law' && q && LAW_LOADED[st.law]) {
+      var secs = v29FindSecs((SECS_BY_LAW[st.law] || []).slice().sort(secCmp), P), wrap = el.querySelector('.v18-secs');
+      if (wrap) {
+        wrap.innerHTML = secs.slice(0, 200).map(function (s) { return '<div class="v18-sec"><button class="icon-btn v18-ps v18b" data-v18="' + esc(s.id) + '" aria-label="ฟังมาตรา ' + esc(s.no) + '">' + ic('play') + '</button><div class="grow"><b>มาตรา ' + esc(s.no) + (s.name && !/^มาตรา/.test(s.name) ? ' · ' + esc(s.name) : '') + '</b><div class="small muted v18-pv">' + esc(String(s.text || '').slice(0, 140)) + '…</div></div><button class="icon-btn" data-v18add="' + esc(s.id) + '" aria-label="เพิ่มลงโฟลเดอร์">' + ic('plus') + '</button></div>'; }).join('') || '<div class="panel flat"><p class="small muted">ไม่พบมาตราที่ตรงกับ “' + esc(q) + '”</p></div>';
+        var mb = el.querySelector('#v18More'); if (mb) mb.remove();
+      }
+    }
+    if (!el.__v29) {
+      el.__v29 = 1;
+      el.addEventListener('click', function (e) {
+        var p = e.target.closest('[data-v29play]'); if (p) { e.stopPropagation(); playNo(p.getAttribute('data-v29play'), p.getAttribute('data-no')); return; }
+        var c = e.target.closest('#v29QC'); if (c) { e.stopPropagation(); (S.ui.voice || {}).q = ''; store.set('ui', S.ui); refreshCurrent(); }
+        var lw = e.target.closest('.v29-lr [data-v18law]'); if (lw && (S.ui.voice || {}).lvl !== 'root') return;
+        if (lw) { e.stopPropagation(); var from = (S.ui.voice || {}).lvl; S.ui.voice = { lvl: 'law', law: lw.getAttribute('data-v18law'), q: '', from: from }; store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+      }, true);
+    }
+    return r;
+  };
+})();
+</script>
+<script>
+/* =========================================================================
+ *  v29 — ส่วนติดต่อผู้ใช้ตามคำสั่งแก้ไข (ไฟล์ PDF คำสั่งที่ต้องแก้ไข)
+ *  1) ป้ายพลิกมาตรา: ลบปุ่ม AI และปุ่มหมายเหตุ · ปุ่ม PDF พิมพ์แบบคำพิพากษา (ขีดบน/ขีดล่าง) · ไปมาตราอื่นได้เฉพาะลูกศร
+ *     · ป้ายล่าง “มาตรา X จาก N มาตรา”
+ *  2) ปุ่ม “จับเวลา” บนป้ายรายการไม่ตัดบรรทัด · กล่องชำระเงินสีดำข้อความไม่ล้นกรอบ
+ *  3) ล็อกการซูมหน้าเว็บ (ไม่ขยาย/ย่อ)
+ *  4) เมนู: “สมาชิกและการชำระเงิน” อยู่ก่อน “ออกจากระบบ” (ออกจากระบบเป็นบรรทัดสุดท้าย) · คำอธิบายตรงกับแพ็กเกจจริง
+ *     · “แบบพิมพ์ศาล” → “เขียนกฎหมาย”
+ *  5) ใบเสร็จรับเงิน PDF รูปแบบคำพิพากษา สำหรับรายการที่ชำระแล้ว
+ *  6) ชื่อมาตรา: ไม่ใช้ข้อความบรรทัดแรกของตัวบท (ใช้ชื่อเชิงวิชาการจากเซิร์ฟเวอร์ secTitles29 · ชั่วคราวใช้ชื่อจากหมวด)
+ *  7) เขียนกฎหมาย: ข้อกำหนด → หมวดหมู่ → รายการมาตรา → พิมพ์ A4 แนวนอนแบบสมุดคู่หน้า (ตัวบท | เส้นประสำหรับเขียน)
+ * ========================================================================= */
+(function () {
+  var st = document.createElement('style'); st.id = 'v29ui';
+  st.textContent =
+    '.focus [data-f="ai"],.focus [data-f="note"]{display:none !important}' +
+    '.gcard .bar{flex-wrap:wrap;row-gap:6px}.gcard .bar .cbtn,.gcard .bar .cbtn span,.gcard .open-hint{white-space:nowrap}' +
+    '.gcard .bar .cbtn span{font-size:.82rem}.focus .bar .cbtn span{white-space:nowrap}' +
+    '.fnav-t{white-space:normal;text-align:center;line-height:1.35}' +
+    '.p28-per button{white-space:normal;line-height:1.35;text-align:center;max-width:100%}' +
+    '.p28-card .btn,.p27-card .btn,.p11-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;text-align:center;overflow-wrap:anywhere}' +
+    '.p28-card,.p27-card,.p28-st>div,.mem26-tw{min-width:0;overflow-wrap:anywhere}' +
+    'html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
+    '.lw29 .p11-actions{flex-direction:row-reverse}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
+    '.lw29-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}' +
+    '.lw29-cat{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;min-width:0}' +
+    '.lw29-cat b{display:block;font-size:1.02rem}.lw29-cat .mi{flex:0 0 auto}' +
+    '.lw29-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;min-width:0}' +
+    '.lw29-row .grow{min-width:0}.lw29-row .t{font-weight:600;overflow-wrap:anywhere}.lw29-row .s{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}' +
+    '.lw29-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}';
+  document.head.appendChild(st);
+})();
+
+/* ---------- 3) ล็อกการซูม ---------- */
+(function () {
+  try {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+    m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover');
+  } catch (e) {}
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, stop, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && /^(=|\+|-|_|0)$/.test(e.key)) e.preventDefault(); });
+  var lastT = 0;
+  document.addEventListener('touchend', function (e) { var n = Date.now(); if (n - lastT < 320 && !(e.target.closest && e.target.closest('input,textarea,select,button,a,[data-act],[data-f]'))) e.preventDefault(); lastT = n; }, { passive: false });
+})();
+
+/* ---------- 1) ป้ายพลิกมาตรา ---------- */
+function v29FlipPdf(id) {
+  var s = SECS[id]; if (!s) return;
+  var l = LAWS[s.law] || {};
+  pv22Open();
+  return printDoc21({
+    title: (l.short || l.title || '') + ' มาตรา ' + s.no,
+    hdrLeft: (lawShort(l) || l.title || '') + ' · มาตรา ' + thd(s.no),
+    footLeft: 'คลังกฎหมาย · ' + (l.title || ''),
+    srcNote: 'ตัวบทจาก ' + (l.title || '') + (l.src ? ' (' + l.src + ')' : '') + ' ตรวจสอบฉบับปัจจุบันกับสำนักงานคณะกรรมการกฤษฎีกาก่อนนำไปอ้างอิง',
+    body: '<div class="ti">' + esc(l.title || '') + '</div>' + (s.head ? '<p class="ni" style="text-align:center">' + esc(s.head) + '</p>' : '') +
+      '<h3>มาตรา ' + esc(thd(s.no)) + (s.name ? ' ' + esc(s.name) : '') + '</h3>' + paras21(s.text)
+  });
+}
+function v29PosLabel(id) {
+  var s = SECS[id]; if (!s) return '';
+  var l = LAWS[s.law] || {}, list = SECS_BY_LAW[s.law] || [], i = list.indexOf(s) + 1, n = Math.max(list.length, Number(l.n) || 0);
+  var no = String(s.no);
+  return esc(lawShort(l)) + ' · มาตรา ' + esc(no) + (n ? (String(i) === no ? ' จาก ' + fmtN(n) + ' มาตรา' : ' (ลำดับที่ ' + fmtN(i) + ' จาก ' + fmtN(n) + ' มาตรา)') : '');
+}
+(function () {
+  var base = openFocus;
+  openFocus = function (id) {
+    var r = base.apply(this, arguments);
+    try { var t = focusEl && focusEl.querySelector('.fnav-t'); if (t) t.innerHTML = v29PosLabel(id); } catch (e) {}
+    return r;
+  };
+  /* ปุ่ม PDF → เอกสารแบบคำพิพากษา (แทนการสร้าง PDF ฝั่งเซิร์ฟเวอร์รูปแบบเดิม) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.focus [data-f="pdf"]');
+    if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    var card = b.closest('.flip'), id = card && card.getAttribute('data-id');
+    if (id && gate('pdf')) v29FlipPdf(id);
+  }, true);
+  /* แตะพื้นที่รอบป้าย: ไม่ปิดป้าย/ไม่ไปมาตราอื่น (ใช้ลูกศรเท่านั้น) */
+  document.addEventListener('click', function (e) { var t = e.target; if (t && t.classList && (t.classList.contains('focus') || t.classList.contains('stagec'))) { e.stopPropagation(); e.preventDefault(); } }, true);
+  window.addEventListener('touchend', function (e) {
+    var t = e.target; if (!t || !t.closest || !t.closest('.focus')) return;
+    if (t.closest('button,input,textarea,select,a,canvas,[data-tm],.timer-panel')) return;
+    e.stopPropagation();   // ไม่ส่งต่อให้ตัวจับการปัดไปมาตราอื่น
+  }, true);
+})();
+
+/* ---------- 4) เมนู ---------- */
+(function () {
+  var baseMenu = openMainMenu;
+  openMainMenu = function () {
+    var r = baseMenu.apply(this, arguments);
+    var list = document.querySelector('.drawer .menu-list'); if (!list) return r;
+    var cf = list.querySelector('[data-v="courtforms"]');
+    if (cf) { cf.setAttribute('data-v', 'lawwrite'); cf.querySelector('.mi').innerHTML = ic('edit'); cf.querySelector('.mt').textContent = 'เขียนกฎหมาย'; var ms = cf.querySelector('.ms'); if (ms) ms.textContent = 'คัดตัวบทประมวลกฎหมาย รัฐธรรมนูญ และพระราชบัญญัติด้วยลายมือ พิมพ์เป็นสมุดคู่หน้า A4 แนวนอน'; }
+    var gf = list.querySelector('[data-v="govforms"]'); if (gf) gf.remove();
+    var mem = list.querySelector('[data-v="membership"]'), out = list.querySelector('[data-logout]');
+    if (mem) {
+      var i = (typeof MEM26C !== 'undefined' && MEM26C.info) || {}, sub = mem.querySelector('.ms');
+      if (sub) sub.textContent = 'ทดลองใช้ ' + (i.trialDays || 7) + ' วัน · แพ็กเกจรายเดือน / รายปี / ตลอดชีพ · ประวัติและใบเสร็จการชำระเงิน';
+      if (out) out.parentNode.insertBefore(mem, out);
+    }
+    if (out) out.parentNode.appendChild(out);   // ออกจากระบบเป็นบรรทัดสุดท้าย
+    return r;
+  };
+  I18N.th.lawwrite = 'เขียนกฎหมาย';
+})();
+
+/* ---------- 5) ใบเสร็จรับเงิน ---------- */
+function v29Receipt(p) {
+  var m = S.member || {}, no = 'TLL-' + String(p.time || '').replace(/\D/g, '').slice(0, 14);
+  var kv = function (k, v) { return '<tr><th>' + esc(k) + '</th><td>' + (v ? esc(v) : '–') + '</td></tr>'; };
+  var info = (typeof MEM26C !== 'undefined' && MEM26C.info) || {}, T = info.tiers || {};
+  pv22Open();
+  return printDoc21({
+    title: 'ใบเสร็จรับเงิน ' + no, hdrLeft: 'ใบเสร็จรับเงิน เลขที่ ' + no, footLeft: 'คลังกฎหมาย · ชำระผ่าน Stripe (บัญชี thailawlibrary)',
+    srcNote: 'ใบเสร็จนี้ออกโดยระบบของเว็บไซต์จากข้อมูลการชำระเงินที่ยืนยันกับ Stripe แล้ว',
+    body: '<div class="ti">ใบเสร็จรับเงิน</div><table class="kv">' +
+      kv('เลขที่ใบเสร็จ', no) + kv('วันที่ชำระ', fmtDateTime(new Date(p.time))) + kv('ผู้ชำระเงิน', (m.displayName || m.username || '') + (m.memberId ? ' (รหัสสมาชิก ' + m.memberId + ')' : '')) +
+      kv('รายการ', 'ค่าสมาชิกเว็บไซต์คลังกฎหมาย แพ็กเกจ' + ((T[p.tier] || {}).name || p.tier || '') + ' · ' + p28CycleName(p.cycle)) +
+      kv('จำนวนเงิน', fmtN(p.amount) + ' บาท') + kv('ช่องทางชำระ', 'Stripe (บัตรเครดิต/เดบิต หรือพร้อมเพย์)') + kv('สถานะ', p.status) +
+      (p.ref || p.sid ? kv('เลขอ้างอิงรายการ', p.ref || p.sid) : '') + '</table>' +
+      paras21('ผู้รับเงิน: เว็บไซต์คลังกฎหมาย (THAI LAW LIBRARY) · thailawlibrary.vercel.app · ติดต่อ thailawlibrary.official@gmail.com')
+  });
+}
+(function () {
+  if (typeof p28Hist !== 'function') return;
+  var base = p28Hist;
+  p28Hist = function (i, n) {
+    var html = base.apply(this, arguments), rows = (i.payments || []).slice(0, n || 20), k = 0;
+    return html.replace(/<th>สถานะ<\/th>/, '<th>สถานะ</th><th>ใบเสร็จ</th>').replace(/<\/td><\/tr>/g, function () {
+      var p = rows[k], idx = k++;
+      return '</td><td>' + (p && /ชำระแล้ว/.test(p.status) ? '<button class="btn sm" data-rc29="' + idx + '">' + ic('download') + ' PDF</button>' : '–') + '</td></tr>';
+    });
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rc29]'); if (!b) return;
+    var info = (typeof MEM26C !== 'undefined' && MEM26C.info) || {}, p = (info.payments || [])[+b.getAttribute('data-rc29')];
+    if (p) v29Receipt(p);
+  });
+})();
+
+/* ---------- 6) ชื่อมาตราเชิงวิชาการ (ไม่คัดลอกบรรทัดแรก) ---------- */
+var V29T = { loaded: {}, map: {} };
+function v29Sq(x) { return String(x || '').replace(/[\s“”"'()\[\]]/g, ''); }
+function v29FirstLine(name, text) {
+  if (/ว่าด้วย|ตามมาตรา/.test(String(name || ''))) return false;   // ชื่อที่ระบบตั้งจากหมวด
+  var n = v29Sq(name).replace(/^กรณี/, ''), t = v29Sq(text).slice(0, 90);
+  if (n.length < 10) return false;
+  var k = t.indexOf(n.slice(0, 10));
+  return k > -1 && k < 20;
+}
+function v29HeadTopic(h) { return String(h || '').replace(/^\s*(ภาค|ลักษณะ|หมวด|ส่วนที่|ส่วน|บรรพ|บทที่)\s*[0-9๐-๙]+\s*/, '').replace(/^\s*(บทเฉพาะกาล|บททั่วไป)\s*$/, '$1').trim(); }
+function v29RuleName(s) {
+  var t = String(s.text || ''), topic = v29HeadTopic(s.head);
+  var kind = /ห้ามมิให้|ห้าม/.test(t.slice(0, 120)) ? 'ข้อห้าม' : /มีอำนาจ|ให้อำนาจ/.test(t) ? 'อำนาจ' : /ภายใน\s*[0-9๐-๙]+\s*(วัน|เดือน|ปี)|ระยะเวลา|อายุความ/.test(t) ? 'ระยะเวลา' :
+    /ยื่น.{0,20}(คำฟ้อง|คำร้อง|คำขอ|คำให้การ)/.test(t) ? 'การยื่นคำคู่ความ' : /ต้อง|มีหน้าที่/.test(t) ? 'หน้าที่' : /เว้นแต่/.test(t) ? 'หลักและข้อยกเว้น' : 'หลักเกณฑ์';
+  return topic ? kind + 'ว่าด้วย' + topic : kind + 'ตามมาตรา ' + s.no;
+}
+function v29ApplyTitles(lawId) {
+  var m = V29T.map[lawId] || {}, list = SECS_BY_LAW[lawId] || [], ch = 0;
+  list.forEach(function (s) {
+    var t = m[s.no] || m[thd(s.no)];
+    if (t && s.name !== t) { s.name = t; ch++; }
+    else if (!t && v29FirstLine(s.name, s.text)) { s.name = v29RuleName(s); ch++; }
+  });
+  return ch;
+}
+function v29LoadTitles(lawId) {
+  if (!lawId || V29T.loaded[lawId]) return;
+  V29T.loaded[lawId] = 1;
+  api('secTitles29', { law: lawId }, { silent: true, timeout: 40000, noRetry: true }).then(function (r) {
+    V29T.map[lawId] = (r && r.titles) || {};
+    if (v29ApplyTitles(lawId) && !focusEl && S.ui && /content|voice|lawwrite/.test(S.ui.view)) refreshCurrent();
+    if (r && r.n < (SECS_BY_LAW[lawId] || []).length) setTimeout(function () { delete V29T.loaded[lawId]; }, 10 * 60 * 1000);   // ยังตั้งชื่อไม่ครบ → ลองใหม่ภายหลัง
+  }).catch(function () { delete V29T.loaded[lawId]; });
+}
+(function () {
+  var base = nameLawSections;
+  nameLawSections = function (list) {
+    var r = base.apply(this, arguments);
+    try {
+      var laws = {};
+      (list || []).forEach(function (s) { laws[s.law] = 1; if (v29FirstLine(s.name, s.text)) s.name = v29RuleName(s); });
+      Object.keys(laws).forEach(function (k) { if (V29T.map[k]) v29ApplyTitles(k); else v29LoadTitles(k); });
+    } catch (e) {}
+    return r;
+  };
+})();
+
+/* ---------- 7) เขียนกฎหมาย ---------- */
+var LW29 = { st: { lvl: '', law: '', q: '' }, brief: null };
+var LW29_TERMS = [
+  'เอกสาร “เขียนกฎหมาย” จัดทำขึ้นโดยเว็บไซต์คลังกฎหมาย (THAI LAW LIBRARY) เพื่ออำนวยความสะดวกแก่ผู้ศึกษากฎหมายในการคัดลอกตัวบทประมวลกฎหมาย รัฐธรรมนูญ และพระราชบัญญัติด้วยลายมือของตนเอง เพื่อการศึกษา ทบทวน และเตรียมสอบเท่านั้น',
+  'รูปแบบการจัดหน้าแบบสมุดคู่หน้า การเรียงตัวบท ชื่อมาตรา คำพิพากษาศาลฎีกาโดยย่อ ตราสัญลักษณ์ และองค์ประกอบทั้งหมดของเอกสาร เป็นงานที่ได้รับความคุ้มครองตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537 และที่แก้ไขเพิ่มเติม',
+  'ห้ามมิให้ผู้ใดทำซ้ำ ดัดแปลง แก้ไข ตัดทอน หรือเปลี่ยนแปลงรูปแบบและเนื้อหาของเอกสารนี้ ไม่ว่าทั้งหมดหรือบางส่วน และห้ามนำออกจำหน่าย ให้เช่า เผยแพร่ หรือแสวงหาประโยชน์ในทางการค้าโดยประการใด ๆ เว้นแต่จะได้รับอนุญาตเป็นหนังสือจากผู้ดูแลเว็บไซต์คลังกฎหมายเป็นลายลักษณ์อักษรก่อนเท่านั้น',
+  'ผู้ใดฝ่าฝืนข้อกำหนดนี้ ผู้ดูแลเว็บไซต์จะดำเนินคดีตามกฎหมายทั้งทางแพ่งและทางอาญาจนถึงที่สุด รวมถึงเรียกร้องค่าเสียหายที่เกิดขึ้นทั้งหมด โดยไม่มีการแจ้งเตือนล่วงหน้า',
+  'ตัวบทกฎหมายในเอกสารนี้รวบรวมจากแหล่งข้อมูลทางการและชุดข้อมูลเปิด เพื่อการศึกษาเท่านั้น มิใช่คำปรึกษาทางกฎหมาย ผู้ใช้ต้องตรวจสอบฉบับปัจจุบันกับสำนักงานคณะกรรมการกฤษฎีกาและราชกิจจานุเบกษาก่อนนำไปอ้างอิง',
+  'คำพิพากษาศาลฎีกาโดยย่อที่แสดงประกอบแต่ละมาตรา คัดจากข้อความย่อของศาลฎีกาที่เผยแพร่ผ่านชุดข้อมูลเปิด แต่ละฉบับวินิจฉัยตามข้อเท็จจริงเฉพาะคดีซึ่งแตกต่างกัน ผู้ใช้ควรอ่านคำพิพากษาฉบับเต็มประกอบ',
+  'การกด “ยืนยัน” ถือว่าท่านได้อ่าน เข้าใจ และตกลงปฏิบัติตามข้อกำหนดนี้ทุกประการ หากไม่ยอมรับ กรุณากด “ยกเลิก”'
+];
+function lw29Terms() {
+  try { if (sessionStorage.getItem('tll.lw29.ok') === '1') return Promise.resolve(true); } catch (e) {}
+  return popup11({ cls: 'lw29', icon: 'shield', title: 'ข้อกำหนดการใช้เอกสาร “เขียนกฎหมาย”', sub: 'โปรดอ่านให้ครบถ้วนก่อนใช้งาน', ok: 'ยืนยัน', cancel: 'ยกเลิก',
+    html: '<ol>' + LW29_TERMS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' }).then(function (ok) {
+    if (ok) { try { sessionStorage.setItem('tll.lw29.ok', '1'); } catch (e) {} }
+    return ok;
+  });
+}
+function lw29Brief() {
+  if (LW29.brief) return LW29.brief;
+  LW29.brief = loadIndex(DB_RAW + 'explain/brief.json.gz').catch(function () { LW29.brief = null; return {}; });
+  return LW29.brief;
+}
+function lw29Lines(text) {
+  var out = [];
+  String(text || '').split(/\n+/).map(function (t) { return t.trim(); }).filter(Boolean).forEach(function (ln) {
+    (typeof v25DefSplit === 'function' ? v25DefSplit(ln) : [ln]).forEach(function (d) { (typeof splitInlineItems === 'function' ? splitInlineItems(d) : [d]).forEach(function (x) { x = String(x).trim(); if (x) out.push(x); }); });
+  });
+  return out;
+}
+function lw29Key(id) { return String(id).replace(/[๐-๙]/g, function (d) { return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d)); }); }
+
+VIEWS.lawwrite = function (el) {
+  var st = LW29.st;
+  el.innerHTML = '<div class="view-head"><div><h1>เขียนกฎหมาย</h1><p class="sub">คัดตัวบทด้วยลายมือ สำหรับประมวลกฎหมาย รัฐธรรมนูญ และพระราชบัญญัติทุกฉบับ · พิมพ์เป็นสมุดคู่หน้า A4 แนวนอน</p></div></div><div id="lw29"></div>';
+  var box = $('#lw29', el);
+  lw29Terms().then(function (ok) { if (!ok) { nav('home'); return; } lw29Render(box); });
+};
+function lw29Render(box) {
+  var st = LW29.st;
+  if (!S.catalog) { box.innerHTML = '<div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดรายการกฎหมาย…</div></div>'; loadCatalog().then(function () { lw29Render(box); }); return; }
+  var all = S.catalog.laws || [];
+  var codes = all.filter(function (l) { return l.cat === 'ประมวลกฎหมาย'; }), consts = all.filter(function (l) { return l.cat === 'รัฐธรรมนูญ'; }), acts = all.filter(function (l) { return v27IsAct(l); });
+  var back = function (t) { return '<button class="btn sm" data-lwback>' + ic('arrowL') + ' ' + esc(t) + '</button>'; };
+  if (st.law) return lw29Law(box, st.law);
+  if (!st.lvl) {
+    var cat = function (k, icn, t, n) { return '<button class="lw29-cat" data-lwlvl="' + k + '"><span class="mi">' + ic(icn) + '</span><span class="grow"><b>' + t + '</b><span class="small muted">' + fmtN(n) + ' ฉบับ</span></span>' + ic('chevR') + '</button>'; };
+    box.innerHTML = '<div class="input" style="min-height:44px;margin:0 0 14px">' + ic('search') + '<input id="lw29Q" placeholder="ค้นหาชื่อกฎหมายหรือมาตรา เช่น ป.วิ.พ. มาตรา 55" value="' + esc(st.q) + '"></div><div id="lw29R"></div>' +
+      '<div class="lw29-cats">' + cat('codes', 'book', 'ประมวลกฎหมาย', codes.length) + cat('consts', 'scale', 'รัฐธรรมนูญ', consts.length) + cat('acts', 'file', 'พระราชบัญญัติ', acts.length) + '</div>';
+  } else {
+    var pool = st.lvl === 'codes' ? codes : st.lvl === 'consts' ? consts : acts, name = { codes: 'ประมวลกฎหมาย', consts: 'รัฐธรรมนูญ', acts: 'พระราชบัญญัติ' }[st.lvl];
+    box.innerHTML = '<div class="lw29-bar">' + back('หมวดหมู่') + '<b style="align-self:center">' + name + ' · ' + fmtN(pool.length) + ' ฉบับ</b></div>' +
+      '<div class="input" style="min-height:44px;margin:0 0 12px">' + ic('search') + '<input id="lw29Q" placeholder="ค้นหาใน' + name + '" value="' + esc(st.q) + '"></div><div id="lw29R"></div>';
+  }
+  var q = $('#lw29Q', box), res = $('#lw29R', box);
+  var paint = function () {
+    st.q = q.value;
+    var pool = st.lvl === 'codes' ? codes : st.lvl === 'consts' ? consts : st.lvl === 'acts' ? acts : codes.concat(consts, acts);
+    var v = st.q.trim();
+    if (!v && !st.lvl) { res.innerHTML = ''; return; }
+    var list = v ? (typeof v29FindLaws === 'function' ? v29FindLaws(pool, v) : pool.filter(function (l) { return norm(l.title).indexOf(norm(v)) > -1; })) : pool.slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'th'); });
+    var P = typeof v29Parse === 'function' && v ? v29Parse(v) : {};
+    res.innerHTML = list.length ? list.slice(0, 200).map(function (l) {
+      return '<div class="lw29-row"><span class="mi">' + ic('edit') + '</span><span class="grow"><span class="t">' + esc(l.title) + '</span><br><span class="s">' + esc(l.cat || '') + (l.n ? ' · ' + fmtN(l.n) + ' มาตรา' : '') + '</span></span><button class="btn sm k" data-lwlaw="' + esc(l.id) + '"' + (P.no ? ' data-no="' + esc(P.no) + '"' : '') + '>' + (P.no ? 'มาตรา ' + esc(P.no) : 'เลือก') + '</button></div>';
+    }).join('') + (list.length > 200 ? '<p class="small muted">แสดง 200 รายการแรก กรุณาพิมพ์คำค้นให้เจาะจงขึ้น</p>' : '') : '<p class="small muted">ไม่พบกฎหมายที่ตรงกับคำค้น ลองพิมพ์ชื่อย่อ เช่น ป.อ. ป.พ.พ. หรือคำสำคัญในชื่อกฎหมาย</p>';
+  };
+  q.addEventListener('input', paint); if (typeof attachSuggest === 'function') { try { attachSuggest(q); } catch (e) {} }
+  paint();
+  box.onclick = function (e) {
+    var b = e.target.closest('[data-lwlvl],[data-lwlaw],[data-lwback]'); if (!b) return;
+    if (b.hasAttribute('data-lwback')) { if (st.law) st.law = ''; else st.lvl = ''; st.q = ''; }
+    else if (b.hasAttribute('data-lwlvl')) { st.lvl = b.getAttribute('data-lwlvl'); st.q = ''; }
+    else { st.law = b.getAttribute('data-lwlaw'); st.no = b.getAttribute('data-no') || ''; }
+    lw29Render(box); window.scrollTo(0, 0);
+  };
+}
+function lw29Law(box, lawId) {
+  var st = LW29.st, l = LAWS[lawId] || {};
+  box.innerHTML = '<div class="v18-sec v21-ld"><span class="sp21 sm"></span><div class="grow">กำลังโหลดตัวบท ' + esc(l.title || '') + '…</div></div>';
+  ensureLaw(lawId).then(function (ok) {
+    var secs = (SECS_BY_LAW[lawId] || []).slice();
+    if (!ok || !secs.length) { box.innerHTML = '<div class="lw29-bar"><button class="btn sm" data-lwback>' + ic('arrowL') + ' ย้อนกลับ</button></div><p>โหลดตัวบทไม่สำเร็จ กรุณาลองใหม่</p>'; box.onclick = function (e) { if (e.target.closest('[data-lwback]')) { st.law = ''; lw29Render(box); } }; return; }
+    box.innerHTML = '<div class="lw29-bar"><button class="btn sm" data-lwback>' + ic('arrowL') + ' ย้อนกลับ</button></div>' +
+      '<section class="panel"><h2 style="margin:0 0 4px">' + esc(l.title) + '</h2><p class="small muted" style="margin:0">' + fmtN(secs.length) + ' มาตรา · พิมพ์เป็นสมุดคู่หน้า A4 แนวนอน: ตัวบทด้านหนึ่ง เส้นประสำหรับเขียนอีกด้านหนึ่ง สลับด้านทุกหน้า</p>' +
+      '<div class="lw29-bar"><button class="btn k" data-lwall>' + ic('download') + ' พิมพ์ทั้งหมด</button><button class="btn" data-lwpick>' + ic('list') + ' เลือกมาตราที่จะพิมพ์</button></div>' +
+      '<div class="input" style="min-height:44px">' + ic('search') + '<input id="lw29S" placeholder="ค้นหาเลขมาตราหรือข้อความ" value="' + esc(st.no ? 'มาตรา ' + st.no : '') + '"></div></section><div id="lw29L" style="margin-top:12px"></div>';
+    var L = $('#lw29L', box), qi = $('#lw29S', box);
+    var paint = function () {
+      var v = qi.value.trim(), list = v ? (typeof v29FindSecs === 'function' ? v29FindSecs(secs, v) : secs.filter(function (s) { return String(s.no) === v; })) : secs;
+      L.innerHTML = list.slice(0, 300).map(function (s) { return '<div class="lw29-row"><span class="grow"><span class="t">มาตรา ' + esc(s.no) + ' ' + esc(s.name || '') + '</span>' + (s.head ? '<br><span class="s">' + esc(s.head) + '</span>' : '') + '</span><button class="btn sm" data-lwone="' + esc(s.id) + '">' + ic('download') + ' พิมพ์</button></div>'; }).join('') ||
+        '<p class="small muted">ไม่พบมาตราที่ตรงกับคำค้น</p>';
+    };
+    qi.addEventListener('input', paint); paint(); st.no = '';
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-lwback],[data-lwall],[data-lwpick],[data-lwone]'); if (!b) return;
+      if (b.hasAttribute('data-lwback')) { st.law = ''; lw29Render(box); return; }
+      if (b.hasAttribute('data-lwall')) return lw29Print(l, secs);
+      if (b.hasAttribute('data-lwone')) return lw29Print(l, [SECS[b.getAttribute('data-lwone')]].filter(Boolean));
+      printPicker(l.title, secs.map(function (s) { return { label: 'มาตรา ' + s.no + ' ' + (s.name || ''), group: s.head || '' }; }), function (sel) { lw29Print(l, sel.map(function (i) { return secs[i]; })); });
+    };
+  });
+}
+
+/* ---- เอกสารพิมพ์: A4 แนวนอน หน้าคู่ (ตัวบท | เส้นประ) สลับด้านทุกหน้า ---- */
+function lw29Print(l, secs) {
+  if (!secs.length) return;
+  var el = pv22Open(); el.removeAttribute('data-pending');
+  var who = (S.member && (S.member.username || S.member.displayName)) || 'ผู้เยี่ยมชม', stamp = printStamp().replace(/^วันที่ /, '');
+  Promise.all([typeof pdfFonts14 === 'function' ? pdfFonts14().catch(function () { return {}; }) : {}, qr21(), lw29Brief()]).then(function (x) {
+    var F = x[0] || {}, qr = x[1] || '', B = x[2] || {};
+    var ff = F.n && F.b ? '@font-face{font-family:"TH Sarabun New";src:url(' + F.n + ') format("woff");font-weight:normal}@font-face{font-family:"TH Sarabun New";src:url(' + F.b + ') format("woff");font-weight:bold}' : fontFace();
+    var data = secs.map(function (s) {
+      var br = (B[lw29Key(s.id)] || []).map(function (b) { return { l: b[0], t: b[1] }; });
+      return { no: thd(s.no), name: s.name || '', head: s.head || '', paras: lw29Lines(s.text), br: br };
+    });
+    var css = ff + '@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}' +
+      '*{box-sizing:border-box;font-family:"TH Sarabun New","TH SarabunPSK",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.sp{width:297mm;height:209mm;padding:10mm 14mm 9mm;display:flex;flex-direction:column;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#000}' +
+      '.sp:last-child{page-break-after:auto;break-after:auto}' +
+      '.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:0 0 3pt;font-size:13pt;line-height:1.25}' +
+      '.rh .br{display:flex;align-items:center;gap:6pt;font-weight:bold;white-space:nowrap}.rh .br img{width:9mm;height:9mm;border-radius:50%}.rh .br small{display:block;font-size:10pt;font-weight:normal;letter-spacing:1pt}' +
+      '.rh .lt{text-align:center;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rh .qr{width:11mm;height:11mm;display:block}' +
+      '.rf{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-top:.75pt solid #000;padding:3pt 0 0;font-size:11.5pt;line-height:1.3}.rf .pg{font-weight:bold;font-size:13pt;white-space:nowrap}' +
+      '.body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:6pt 0}' +
+      '.half{min-height:0;overflow:hidden;padding:0 9mm 0 0}.half+.half{padding:0 0 0 9mm;border-left:.6pt solid #999}' +
+      '.lines{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4mm}.lines i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +
+      '.band{background:#e6e6e6;border-radius:2mm;padding:1.5pt 8pt;margin:0 0 5pt;font-size:16pt;font-weight:bold;line-height:1.35}.band span{font-weight:normal}' +
+      '.hd{font-size:13pt;color:#333;margin:0 0 3pt}.p{font-size:16pt;line-height:1.5;margin:0 0 4pt;text-indent:2.2em;text-align:justify;text-align-last:left}' +
+      '.p.it{text-indent:0;padding-left:2.2em}.dk{border-top:.6pt solid #000;margin:6pt 0 0;padding-top:3pt}.dk h4{margin:0 0 2pt;font-size:14pt}.dk p{font-size:13.5pt;line-height:1.38;margin:0 0 4pt;text-align:justify;text-align-last:left}.dk b{font-size:13.5pt}' +
+      '.cv{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}.cv img.lg{width:34mm;height:34mm;border-radius:50%}.cv .n1{font-size:26pt;font-weight:bold;margin:6pt 0 0}.cv .n2{font-size:15pt;letter-spacing:3pt}.cv .t{font-size:20pt;font-weight:bold;margin:12pt 0 2pt}.cv .s{font-size:14pt}.cv img.q{width:24mm;height:24mm;margin-top:10pt}' +
+      '.tm h3{font-size:16pt;text-align:center;margin:0 0 4pt}.tm ol{margin:0;padding-left:1.3em}.tm li{font-size:12pt;line-height:1.3;margin:0 0 3pt;text-align:justify;text-align-last:left}' +
+      '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.sp{margin:4px auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);zoom:var(--z,1)}}@media print{html,body{background:#fff}.sp{margin:0;box-shadow:none;zoom:1 !important}}';
+    var meta = { law: l.title || '', short: lawShort(l) || l.title || '', who: who, stamp: stamp, logo: LOGO, qr: qr, terms: LW29_TERMS };
+    var html = '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เขียนกฎหมาย — ' + esc(l.title || '') + '</title><style>' + css + '</style></head><body><div id="book"></div><script>window.LWD=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';window.LWM=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';var lwgo=' + lw29Paginate.toString() + ';var lwd=0,lwrun=function(){if(lwd)return;lwd=1;try{lwgo();}catch(x){try{parent.postMessage({pv22:"error",msg:String(x&&x.message||x)},"*");}catch(y){}}};var lwf=document.fonts,lwt=setTimeout(lwrun,3500);if(lwf&&lwf.load){Promise.all([lwf.load("16pt \\"TH Sarabun New\\""),lwf.load("bold 16pt \\"TH Sarabun New\\"")]).then(function(){return lwf.ready;}).then(function(){clearTimeout(lwt);lwrun();}).catch(function(){});}<\/script></body></html>';
+    var fr = el.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
+  }).catch(function () { var s = el.querySelector('.pv22-st'); if (s) s.textContent = 'จัดเตรียมเอกสารไม่สำเร็จ กรุณาลองใหม่'; });
+}
+/* ทำงานภายในหน้าตัวอย่าง: วางเนื้อหาทีละย่อหน้า ถ้าล้นครึ่งหน้า ขึ้นหน้าใหม่ (ย่อหน้ายาวมากตัดที่ช่องว่าง) */
+function lw29Paginate() {
+  var D = document, M = window.LWM, data = window.LWD, book = D.getElementById('book'), pages = [];
+  function e(t, c, h) { var x = D.createElement(t); if (c) x.className = c; if (h != null) x.innerHTML = h; return x; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function newPage() {
+    var n = pages.length + 1, odd = n % 2 === 1, p = e('div', 'sp');
+    p.appendChild(e('div', 'rh', '<span class="br"><img src="' + M.logo + '" alt=""><span>คลังกฎหมาย<small>THAI LAW LIBRARY</small></span></span><span class="lt">เขียนกฎหมาย · ' + esc(M.law) + '</span>' + (M.qr ? '<img class="qr" src="' + M.qr + '" alt="QR">' : '<span></span>')));
+    var b = e('div', 'body'), c = e('div', 'half txt'), w = e('div', 'half lines');
+    if (odd) { b.appendChild(c); b.appendChild(w); } else { b.appendChild(w); b.appendChild(c); }
+    p.appendChild(b);
+    var pg = '<span class="pg">หน้า ' + n + '</span>', mid = '<span>ห้ามทำซ้ำ ดัดแปลง หรือจำหน่ายเชิงพาณิชย์โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร · พิมพ์โดย ' + esc(M.who) + ' · ' + esc(M.stamp) + '</span>';
+    p.appendChild(e('div', 'rf', odd ? mid + pg : pg + mid));   // เลขหน้าอยู่มุมด้านนอกของสมุด
+    book.appendChild(p); pages.push(p);
+    var h = w.clientHeight, k = Math.max(1, Math.floor((h - 16) / (9 * 96 / 25.4)));
+    for (var i = 0; i < k; i++) w.appendChild(D.createElement('i'));
+    return c;
+  }
+  function fits(c) { return c.scrollHeight <= c.clientHeight + 1; }
+  var cur = null;
+  function place(node, splittable) {
+    if (!cur) cur = newPage();
+    cur.appendChild(node);
+    if (fits(cur)) return;
+    cur.removeChild(node);
+    if (!splittable) { if (cur.childNodes.length) { cur = newPage(); } cur.appendChild(node); return; }
+    /* ย่อหน้ายาวเกินครึ่งหน้า: ตัดที่ช่องว่าง */
+    var words = node.textContent.split(/(\s+)/), cls = node.className, lo = 1, hi = words.length, best = 1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; node.textContent = words.slice(0, mid).join(''); cur.appendChild(node); var ok = fits(cur); cur.removeChild(node); if (ok) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    if (best < 3 && cur.childNodes.length) { cur = newPage(); return place(node, true); }   // เหลือที่ว่างน้อยเกินไป → ขึ้นหน้าใหม่ทั้งย่อหน้า
+    node.textContent = words.slice(0, best).join(''); cur.appendChild(node);
+    var rest = e('p', cls.replace(/\bp\b/, 'p it')); rest.textContent = words.slice(best).join('').replace(/^\s+/, '');
+    cur = newPage(); place(rest, true);
+  }
+  /* หน้าปก (ซ้าย) + ข้อกำหนด (ขวา) */
+  var c0 = newPage(), cvr = e('div', 'cv', '<img class="lg" src="' + M.logo + '" alt=""><div class="n1">คลังกฎหมาย</div><div class="n2">THAI LAW LIBRARY</div><div class="t">เขียนกฎหมาย</div><div class="s">' + esc(M.law) + '</div><div class="s">' + data.length + ' มาตรา · พิมพ์เมื่อ ' + esc(M.stamp) + '</div>' + (M.qr ? '<img class="q" src="' + M.qr + '" alt="QR">' : ''));
+  c0.style.overflow = 'hidden'; c0.appendChild(cvr);
+  var w0 = c0.parentNode.querySelector('.lines'); w0.innerHTML = ''; w0.className = 'half tm'; w0.innerHTML = '<h3>ข้อกำหนดในการใช้เอกสาร</h3><ol>' + M.terms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  data.forEach(function (s) {
+    cur = newPage();
+    if (s.head) place(e('div', 'hd', esc(s.head)), false);
+    place(e('div', 'band', 'มาตรา ' + esc(s.no) + (s.name ? ' <span>' + esc(s.name) + '</span>' : '')), false);
+    s.paras.forEach(function (t) { var p = e('p', /^\(?\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(t) ? 'p it' : 'p'); p.textContent = t; place(p, true); });
+    if (s.br.length) {
+      place(e('div', 'dk', '<h4>คำพิพากษาศาลฎีกาโดยย่อที่เกี่ยวข้อง (' + s.br.length + ' ฉบับ)</h4>'), false);
+      s.br.forEach(function (b, i) { var p = e('p', ''); p.innerHTML = '<b>' + (i + 1) + ') ' + esc(b.l) + '</b> — ' + esc(b.t); place(p, false); });
+      if (s.br.length > 1) { var n = e('p', ''); n.innerHTML = '<i>ข้อแตกต่าง: แต่ละฉบับวินิจฉัยตามข้อเท็จจริงเฉพาะคดีที่ต่างกันตามที่ย่อไว้ข้างต้น โปรดอ่านฉบับเต็มประกอบ</i>'; place(n, false); }
+    }
+  });
+  function fit() { var z = Math.min(1, (D.documentElement.clientWidth - 16) / 1122.5); D.documentElement.style.setProperty('--z', z.toFixed(3)); }
+  fit(); addEventListener('resize', fit);
+  window.PV22DONE = pages.length;
+  try { parent.postMessage({ pv22: 'done', pages: pages.length }, '*'); } catch (x) {}
+}
+VIEWS.courtforms = function (el) { S.ui.view = 'lawwrite'; return VIEWS.lawwrite(el); };   // แบบพิมพ์ศาล → เขียนกฎหมาย
+</script>
+<script>
+/* ---------- J) ความคมชัดของ PDF: QR ความละเอียดสูง (ขยายแบบพิกเซลคม) + คำแนะนำการตั้งค่าพิมพ์ ---------- */
+qr21 = function () {
+  if (QR21) return Promise.resolve(QR21);
+  return loadQrLib().then(function () { var q = qrcode(0, 'M'); q.addData(QRURL21); q.make(); QR21 = q.createDataURL(12, 0); return QR21; }).catch(function () { return ''; });
+};
+QR21 = null;
+(function () {
+  var base = pv22Open;
+  pv22Open = function () {
+    var el = base.apply(this, arguments);
+    if (el && !el.querySelector('.pv29-tip')) {
+      var t = el.querySelector('.pv22-t');
+      if (t) t.insertAdjacentHTML('beforeend', '<span class="pv29-tip tiny muted">เพื่อความคมชัด: ตั้งขนาด “ขนาดจริง (Actual size) 100%” · เลือก “เอกสารและมาร์กอัป” · คุณภาพสูง 300 DPI ขึ้นไป · ไม่เลือก “พิมพ์เป็นภาพ” ยกเว้นเครื่องพิมพ์แสดงผลผิด</span>');
+    }
+    return el;
+  };
+  var st = document.createElement('style');
+  st.textContent = '.pv29-tip{display:block;line-height:1.35;margin-top:2px;white-space:normal}';
+  document.head.appendChild(st);
+})();
+(function () {   // CSS พิมพ์คมชัดสำหรับเอกสารทุกฉบับที่ผ่านหน้าตัวอย่าง
+  var base = pv22Build;
+  pv22Build = function (html, meta) {
+    return base.apply(this, arguments).then(function (out) {
+      return String(out).replace('</head>', '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}img[alt="QR"],.rh img,.brand img{image-rendering:pixelated;image-rendering:crisp-edges}</style></head>');
+    });
   };
 })();
 </script>

@@ -14,7 +14,7 @@
   @media (prefers-color-scheme: dark){:root{--ink:#EEF2F7;--muted:#9AA6B5;--line:#222B38;--bg:#0C0F14;--card:#121821;--navy:#EEF2F7}}
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Sarabun","TH Sarabun New",system-ui,-apple-system,sans-serif}
-  main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+  main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px}
   .card{width:100%;max-width:520px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 22px 30px}
   .logo{width:132px;height:132px;border-radius:50%;background:#fff;object-fit:cover;box-shadow:0 6px 24px rgba(11,37,69,.14)}
   .en{font-size:.95rem;letter-spacing:.16em;color:var(--sky);font-weight:700;margin:20px 0 4px}
@@ -26,6 +26,10 @@
   @media (prefers-color-scheme: dark){.go{background:#EEF2F7;color:#0E1116}}
   .go svg{width:22px;height:22px}
   small{display:block;margin-top:22px;color:var(--muted);font-size:.85rem}
+  .terms{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;text-align:left}
+  .terms h3{margin:0 0 10px;font-size:1.1rem;color:var(--navy);text-align:center}
+  .terms ol{margin:0;padding-left:1.3em;color:var(--muted);line-height:1.75;font-size:.95rem}
+  .terms li{margin:0 0 8px;text-align:justify;text-align-last:left}
 </style>
 <script type="module" src="/fb.js"></script>
 </head>
@@ -39,6 +43,16 @@
     <p>แหล่งรวบรวมกฎหมายไทย คำพิพากษาศาลฎีกา และแบบพิมพ์ เพื่อการศึกษาและค้นคว้า</p>
     <a class="go" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>เข้าสู่หน้าเว็บไซต์</a>
     <small>thailawlibrary.vercel.app</small>
+  </section>
+  <section class="terms" aria-labelledby="tt">
+    <h3 id="tt">ข้อกำหนดการใช้เนื้อหาและเอกสาร</h3>
+    <ol>
+      <li>เนื้อหา การจัดรูปแบบ ชื่อมาตรา คำอธิบาย ภาพ และเอกสารที่พิมพ์จากเว็บไซต์คลังกฎหมาย (THAI LAW LIBRARY) จัดทำขึ้นเพื่อการศึกษาและค้นคว้าเท่านั้น มิใช่คำปรึกษาทางกฎหมาย</li>
+      <li>ห้ามลอกเลียนแบบ ทำซ้ำ ดัดแปลง หรือแก้ไขรูปแบบและเนื้อหาของเว็บไซต์หรือเอกสารที่พิมพ์ออกไป เพื่อนำไปเผยแพร่ในลักษณะที่ทำให้ผู้อื่นเข้าใจผิดว่าเป็นเอกสารต้นฉบับ</li>
+      <li>ห้ามนำเนื้อหาหรือเอกสารไปจำหน่าย เผยแพร่ หรือใช้ประโยชน์ในเชิงพาณิชย์ ไม่ว่าทั้งหมดหรือบางส่วน เว้นแต่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากผู้ดูแลเว็บไซต์</li>
+      <li>ผู้ฝ่าฝืนข้อกำหนดนี้อาจต้องรับผิดตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537 และกฎหมายอื่นที่เกี่ยวข้อง ผู้ดูแลเว็บไซต์ขอสงวนสิทธิ์ในการดำเนินคดีตามกฎหมายจนถึงที่สุด</li>
+      <li>ตัวบทกฎหมายฉบับทางการให้ตรวจสอบกับสำนักงานคณะกรรมการกฤษฎีกาและราชกิจจานุเบกษาก่อนนำไปใช้อ้างอิง</li>
+    </ol>
   </section>
 </main>
 </body>
