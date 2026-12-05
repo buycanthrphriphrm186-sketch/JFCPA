@@ -11718,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261205191244', want: '', timer: 0 };
+var V25 = { build: '20261205192511', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -14254,7 +14254,7 @@ function lw29Print(l, secs) {
       '.ct{font-size:12pt;font-weight:bold;line-height:1.8;margin:6pt 0 0;padding:0 0 1pt}.fill{display:flex;flex-direction:column}.fill i,.note i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +
       '.body.full{display:block;padding:6pt 0}.note{height:100%;overflow:hidden;display:flex;flex-direction:column}.note .ct{margin:0 0 2mm}' +
       '.cv{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}.cv img.lg{width:34mm;height:34mm;border-radius:50%}.cv .n1{font-size:26pt;font-weight:bold;margin:6pt 0 0}.cv .n2{font-size:15pt;letter-spacing:3pt}.cv .t{font-size:20pt;font-weight:bold;margin:12pt 0 2pt}.cv .s{font-size:14pt}.cv img.q{width:24mm;height:24mm;margin-top:10pt}' +
-      '.tm h3{font-size:13.5pt;text-align:center;margin:0 0 4pt;line-height:1.8}.tm ol{margin:0;padding-left:1.3em}.tm li{font-size:11pt;line-height:1.6;margin:0 0 3pt;text-align:justify;text-justify:inter-character;text-align-last:left}' +
+      '.tm h3{font-size:13pt;text-align:center;margin:0 0 2pt;line-height:1.7}.tm ol{margin:0;padding-left:1.3em}.tm li{font-size:10.5pt;line-height:1.55;margin:0 0 1.5pt;text-align:justify;text-justify:inter-character;text-align-last:left}' +
       '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.sp{margin:4px auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);zoom:var(--z,1)}}@media print{html,body{background:#fff}.sp{margin:0;box-shadow:none;zoom:1 !important}}';
     var meta = { law: l.title || '', short: lawShort(l) || l.title || '', who: who, stamp: stamp, logo: LOGO, qr: qr, terms: LW29_TERMS };
     var html = '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เขียนกฎหมาย — ' + esc(l.title || '') + '</title><style>' + css + '</style></head><body><div id="book"></div><script>window.LWD=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';window.LWM=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';var lwgo=' + lw29Paginate.toString() + ';var lwd=0,lwrun=function(){if(lwd)return;lwd=1;try{lwgo();}catch(x){try{parent.postMessage({pv22:"error",msg:String(x&&x.message||x)},"*");}catch(y){}}};var lwf=document.fonts,lwt=setTimeout(lwrun,3500);if(lwf&&lwf.load){Promise.all([lwf.load("12pt \\"TH Sarabun New\\""),lwf.load("bold 12pt \\"TH Sarabun New\\"")]).then(function(){return lwf.ready;}).then(function(){clearTimeout(lwt);lwrun();}).catch(function(){});}<\/script></body></html>';

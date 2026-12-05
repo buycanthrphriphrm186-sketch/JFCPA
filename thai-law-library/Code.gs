@@ -8705,7 +8705,7 @@ v29Voice_ = function (lawId, secId, lang, opt) {
 apiTts29_ = function (p) {
   var law = String(p.law || ''), id = String(p.id || ''), lang = p.lang === 'en' ? 'en' : 'th';
   if (!law || !id) return fail_('INVALID', 'ไม่ได้ระบุมาตรา');
-  var r = v29Voice_(law, id, lang, { budgetMs: 80000, primaryOnly: true });
+  var r = v29Voice_(law, id, lang, { budgetMs: 80000 });
   if (r.err) return fail_(r.code || 'TTS_FAIL', r.err);
   var bytes = r.blob ? r.blob.getBytes() : r.file.getBlob().getBytes();
   return { b64: Utilities.base64Encode(bytes), mime: r.mime || 'audio/mpeg', lines: r.show || r.lines, marks: r.marks, dur: r.dur, cached: r.cached, lang: lang, engine: r.prov || '', pace: r.pace || 1 };
@@ -9441,4 +9441,4 @@ ex30Tick = (function (base) {
   };
 })(ex30Tick);
 
-CONFIG.BUILD = '20261205191244';
+CONFIG.BUILD = '20261205192511';
