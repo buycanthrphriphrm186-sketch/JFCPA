@@ -134,6 +134,8 @@ function thaiCatBody(el) {
   function compute() {
     var q = String(st.q || '').trim(), nqs = q ? expandQuery(q).map(norm).filter(Boolean) : [];
     list = base.filter(function (l) { if (st.stat === 'in' && lawRep(l)) return false; if (st.stat === 'rep' && !lawRep(l)) return false; if (!nqs.length) return true; var hay = norm(l.title + ' ' + (l.short || '')); return nqs.some(function (e) { return hay.indexOf(e) > -1; }); });
+    /* v32: ไม่พบด้วยการเทียบข้อความตรงตัว → ใช้ตัวค้นหาอัจฉริยะ (เลขไทย/อารบิก ชื่อย่อ เว้นวรรค ลำดับคำ) */
+    if (q && !list.length && typeof v29FindLaws === 'function') list = v29FindLaws(base.filter(function (l) { return !(st.stat === 'in' && lawRep(l)) && !(st.stat === 'rep' && !lawRep(l)); }), q);
     list.sort(function (a, b) { return (lawRep(a) - lawRep(b)) || String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title, 'th'); });
   }
   function draw(reset) {

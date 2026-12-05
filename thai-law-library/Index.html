@@ -6675,6 +6675,8 @@ function thaiCatBody(el) {
   function compute() {
     var q = String(st.q || '').trim(), nqs = q ? expandQuery(q).map(norm).filter(Boolean) : [];
     list = base.filter(function (l) { if (st.stat === 'in' && lawRep(l)) return false; if (st.stat === 'rep' && !lawRep(l)) return false; if (!nqs.length) return true; var hay = norm(l.title + ' ' + (l.short || '')); return nqs.some(function (e) { return hay.indexOf(e) > -1; }); });
+    /* v32: ไม่พบด้วยการเทียบข้อความตรงตัว → ใช้ตัวค้นหาอัจฉริยะ (เลขไทย/อารบิก ชื่อย่อ เว้นวรรค ลำดับคำ) */
+    if (q && !list.length && typeof v29FindLaws === 'function') list = v29FindLaws(base.filter(function (l) { return !(st.stat === 'in' && lawRep(l)) && !(st.stat === 'rep' && !lawRep(l)); }), q);
     list.sort(function (a, b) { return (lawRep(a) - lawRep(b)) || String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title, 'th'); });
   }
   function draw(reset) {
@@ -11716,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261205175723', want: '', timer: 0 };
+var V25 = { build: '20261205191244', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -13945,7 +13947,7 @@ searchAll = (function (base) {
     '.p28-card .btn,.p27-card .btn,.p11-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;text-align:center;overflow-wrap:anywhere}' +
     '.p28-card,.p27-card,.p28-st>div,.mem26-tw{min-width:0;overflow-wrap:anywhere}' +
     'html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
-    '.lw29 .p11-actions{flex-direction:row-reverse}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
+    '.lw29 .p11-actions{flex-direction:row}.lw29 .p11-actions [data-c]{order:0;margin-right:auto}.lw29 .p11-actions [data-ok]{order:1;margin-left:auto}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
     '.lw29-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}' +
     '.lw29-cat{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;min-width:0}' +
     '.lw29-cat b{display:block;font-size:1.02rem}.lw29-cat .mi{flex:0 0 auto}' +
@@ -14130,10 +14132,10 @@ var LW29_TERMS = [
   'การกด “ยืนยัน” ถือว่าท่านได้อ่าน เข้าใจ และตกลงปฏิบัติตามข้อกำหนดนี้ทุกประการ หากไม่ยอมรับ กรุณากด “ยกเลิก”'
 ];
 function lw29Terms() {
-  try { if (sessionStorage.getItem('tll.lw29.ok') === '1') return Promise.resolve(true); } catch (e) {}
+  if (LW29.okView) return Promise.resolve(true);   /* v32: แสดงทุกครั้งที่เข้าหน้า “เขียนกฎหมาย” (ไม่จำค่าถาวร) */
   return popup11({ cls: 'lw29', icon: 'shield', title: 'ข้อกำหนดการใช้เอกสาร “เขียนกฎหมาย”', sub: 'โปรดอ่านให้ครบถ้วนก่อนใช้งาน', ok: 'ยืนยัน', cancel: 'ยกเลิก',
     html: '<ol>' + LW29_TERMS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' }).then(function (ok) {
-    if (ok) { try { sessionStorage.setItem('tll.lw29.ok', '1'); } catch (e) {} }
+    LW29.okView = !!ok;
     return ok;
   });
 }
@@ -14155,7 +14157,7 @@ VIEWS.lawwrite = function (el) {
   var st = LW29.st;
   el.innerHTML = '<div class="view-head"><div><h1>เขียนกฎหมาย</h1><p class="sub">คัดตัวบทด้วยลายมือ สำหรับประมวลกฎหมาย รัฐธรรมนูญ และพระราชบัญญัติทุกฉบับ · พิมพ์เป็นสมุดคู่หน้า A4 แนวนอน</p></div></div><div id="lw29"></div>';
   var box = $('#lw29', el);
-  lw29Terms().then(function (ok) { if (!ok) { nav('home'); return; } lw29Render(box); });
+  lw29Terms().then(function (ok) { if (!ok) { nav(S.ui.lwFrom && S.ui.lwFrom !== 'lawwrite' && VIEWS[S.ui.lwFrom] ? S.ui.lwFrom : 'content'); window.scrollTo(0, 0); return; } lw29Render(box); });
 };
 function lw29Render(box) {
   var st = LW29.st;
@@ -14238,10 +14240,10 @@ function lw29Print(l, secs) {
       '*{box-sizing:border-box;font-family:"TH Sarabun New","TH SarabunPSK",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '.sp{width:297mm;height:209mm;padding:10mm 14mm 9mm;display:flex;flex-direction:column;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#000}' +
       '.sp:last-child{page-break-after:auto;break-after:auto}' +
-      '.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:0 0 3pt;font-size:13pt;line-height:1.25}' +
-      '.rh .br{display:flex;align-items:center;gap:6pt;font-weight:bold;white-space:nowrap}.rh .br img{width:9mm;height:9mm;border-radius:50%}.rh .br small{display:block;font-size:10pt;font-weight:normal;letter-spacing:1pt}' +
-      '.rh .lt{text-align:center;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rh .qr{width:11mm;height:11mm;display:block}' +
-      '.rf{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-top:.75pt solid #000;padding:3pt 0 0;font-size:11.5pt;line-height:1.3}.rf .pg{font-weight:bold;font-size:13pt;white-space:nowrap}' +
+      '.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:2pt 0 4pt;font-size:13pt;line-height:1.8}' +
+      '.rh .br{display:flex;align-items:center;gap:6pt;font-weight:bold;white-space:nowrap}.rh .br img{width:9mm;height:9mm;border-radius:50%}.rh .br small{display:block;font-size:10pt;font-weight:normal;letter-spacing:1pt;line-height:1.5}' +
+      '.rh .lt{text-align:center;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.8;padding:3pt 0 2pt}.rh .qr{width:11mm;height:11mm;display:block}' +
+      '.rf{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-top:.75pt solid #000;padding:5pt 0 1pt;font-size:10pt;line-height:1.8}.rf .pg{font-weight:normal;font-size:8.5pt;line-height:1.8;white-space:nowrap;flex:0 0 auto}.rf>*:first-child{min-width:0}' +
       '.body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:6pt 0}' +
       '.half{min-height:0;overflow:hidden;padding:0 9mm 0 0}.half+.half{padding:0 0 0 9mm;border-left:.6pt solid #999}' +
       '.lines{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4mm}.lines i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +
@@ -14988,6 +14990,47 @@ api = (function (base) {
   }
   var pend = 0;
   new MutationObserver(function () { if (pend) return; pend = 1; requestAnimationFrame(function () { pend = 0; try { v18Inject(); notices(); } catch (e) {} }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* ==========================================================================
+   v32b — ป้ายพลิกตามหลักฟิสิกส์ (พลิกรอบแกนตั้ง rotateY)
+   ด้านหน้า: ซ้าย = จับเวลา/บันทึก · ขวา = พลิก
+   ด้านหลัง: ซ้าย = พลิก · ขวา = (คัดลอก/ดาวน์โหลดเดิม) บันทึก/จับเวลา
+   ด้านที่ซ่อนอยู่กดไม่ได้ · พื้นที่สัมผัส 44×44 · touch-action: manipulation
+   ========================================================================== */
+(function () {
+  var css = document.createElement('style'); css.id = 'v32bcss';
+  css.textContent = [
+    '.focus .flip-in{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}',
+    '.focus .flip .face{-webkit-backface-visibility:hidden;backface-visibility:hidden}',
+    '.focus .flip:not(.flipped) .face.back,.focus .flip.flipped .face.front{pointer-events:none}',
+    '.focus .flip:not(.flipped) .face.front,.focus .flip.flipped .face.back{pointer-events:auto}',
+    '.focus .face .bar{display:flex !important;flex-wrap:nowrap !important;justify-content:space-between;align-items:center;gap:6px}',
+    '.focus .face .bar .cbtn{min-width:44px;min-height:44px;height:44px;touch-action:manipulation}',
+    '.focus .face.front .bar .cbtn.flipb{order:9;margin-left:auto;margin-right:0}',
+    '.focus .face.back .bar .cbtn.flipb{order:-1;margin-left:0;margin-right:auto}',
+    '.focus .face.back .bar .cbtn:not(.flipb){width:44px;padding:0;justify-content:center}',
+    '.focus .face.back .bar [data-act="fav"] span{display:none}',
+    '@media (max-width:359px){.focus .face .bar{gap:3px}.focus .face.back .bar .cbtn.flipb span{display:none}.focus .face.back .bar .cbtn.flipb{width:44px;padding:0;justify-content:center}.focus .face .bar .cbtn{height:44px;min-height:44px}}'
+  ].join('\n');
+  document.head.appendChild(css);
+  /* ด้านหลัง: เพิ่มปุ่ม “บันทึก” ข้างปุ่ม “จับเวลา” (ใช้ตัวจัดการเดิม data-act="fav") */
+  function backFav() {
+    $$('.focus .face.back .bar').forEach(function (bar) {
+      if (bar.querySelector('[data-act="fav"]')) return;
+      var f = bar.closest('.flip'), id = f && f.getAttribute('data-id'), on_ = !!(S.ud && S.ud.favorites && S.ud.favorites[id]);
+      var t = bar.querySelector('[data-f="timer"]'), html = '<button class="cbtn fav ' + (on_ ? 'on' : '') + '" data-act="fav" data-label="บันทึก" aria-label="บันทึกรายการโปรด">' + ic(on_ ? 'bookmarkOn' : 'bookmark') + '<span>บันทึก</span></button>';
+      if (t) t.insertAdjacentHTML('beforebegin', html); else bar.insertAdjacentHTML('beforeend', html);
+    });
+  }
+  new MutationObserver(function () { try { backFav(); } catch (e) {} }).observe(document.documentElement, { childList: true, subtree: true });
+
+  /* เขียนกฎหมาย: ป๊อปอัปข้อกำหนดทุกครั้งที่เข้า · กด “ยกเลิก” กลับหน้าก่อนหน้า */
+  var baseNav = nav;
+  nav = function (view) {
+    try { if (view === 'lawwrite' && S.ui.view !== 'lawwrite') { S.ui.lwFrom = S.ui.view; LW29.okView = false; } else if (view !== 'lawwrite') LW29.okView = false; } catch (e) {}
+    return baseNav.apply(this, arguments);
+  };
 })();
 </script>
 <script>

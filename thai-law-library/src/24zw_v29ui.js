@@ -22,7 +22,7 @@
     '.p28-card .btn,.p27-card .btn,.p11-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;text-align:center;overflow-wrap:anywhere}' +
     '.p28-card,.p27-card,.p28-st>div,.mem26-tw{min-width:0;overflow-wrap:anywhere}' +
     'html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
-    '.lw29 .p11-actions{flex-direction:row-reverse}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
+    '.lw29 .p11-actions{flex-direction:row}.lw29 .p11-actions [data-c]{order:0;margin-right:auto}.lw29 .p11-actions [data-ok]{order:1;margin-left:auto}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
     '.lw29-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}' +
     '.lw29-cat{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;min-width:0}' +
     '.lw29-cat b{display:block;font-size:1.02rem}.lw29-cat .mi{flex:0 0 auto}' +
@@ -207,10 +207,10 @@ var LW29_TERMS = [
   'การกด “ยืนยัน” ถือว่าท่านได้อ่าน เข้าใจ และตกลงปฏิบัติตามข้อกำหนดนี้ทุกประการ หากไม่ยอมรับ กรุณากด “ยกเลิก”'
 ];
 function lw29Terms() {
-  try { if (sessionStorage.getItem('tll.lw29.ok') === '1') return Promise.resolve(true); } catch (e) {}
+  if (LW29.okView) return Promise.resolve(true);   /* v32: แสดงทุกครั้งที่เข้าหน้า “เขียนกฎหมาย” (ไม่จำค่าถาวร) */
   return popup11({ cls: 'lw29', icon: 'shield', title: 'ข้อกำหนดการใช้เอกสาร “เขียนกฎหมาย”', sub: 'โปรดอ่านให้ครบถ้วนก่อนใช้งาน', ok: 'ยืนยัน', cancel: 'ยกเลิก',
     html: '<ol>' + LW29_TERMS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' }).then(function (ok) {
-    if (ok) { try { sessionStorage.setItem('tll.lw29.ok', '1'); } catch (e) {} }
+    LW29.okView = !!ok;
     return ok;
   });
 }
@@ -232,7 +232,7 @@ VIEWS.lawwrite = function (el) {
   var st = LW29.st;
   el.innerHTML = '<div class="view-head"><div><h1>เขียนกฎหมาย</h1><p class="sub">คัดตัวบทด้วยลายมือ สำหรับประมวลกฎหมาย รัฐธรรมนูญ และพระราชบัญญัติทุกฉบับ · พิมพ์เป็นสมุดคู่หน้า A4 แนวนอน</p></div></div><div id="lw29"></div>';
   var box = $('#lw29', el);
-  lw29Terms().then(function (ok) { if (!ok) { nav('home'); return; } lw29Render(box); });
+  lw29Terms().then(function (ok) { if (!ok) { nav(S.ui.lwFrom && S.ui.lwFrom !== 'lawwrite' && VIEWS[S.ui.lwFrom] ? S.ui.lwFrom : 'content'); window.scrollTo(0, 0); return; } lw29Render(box); });
 };
 function lw29Render(box) {
   var st = LW29.st;
@@ -315,10 +315,10 @@ function lw29Print(l, secs) {
       '*{box-sizing:border-box;font-family:"TH Sarabun New","TH SarabunPSK",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '.sp{width:297mm;height:209mm;padding:10mm 14mm 9mm;display:flex;flex-direction:column;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#000}' +
       '.sp:last-child{page-break-after:auto;break-after:auto}' +
-      '.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:0 0 3pt;font-size:13pt;line-height:1.25}' +
-      '.rh .br{display:flex;align-items:center;gap:6pt;font-weight:bold;white-space:nowrap}.rh .br img{width:9mm;height:9mm;border-radius:50%}.rh .br small{display:block;font-size:10pt;font-weight:normal;letter-spacing:1pt}' +
-      '.rh .lt{text-align:center;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rh .qr{width:11mm;height:11mm;display:block}' +
-      '.rf{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-top:.75pt solid #000;padding:3pt 0 0;font-size:11.5pt;line-height:1.3}.rf .pg{font-weight:bold;font-size:13pt;white-space:nowrap}' +
+      '.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10pt;border-bottom:.75pt solid #000;padding:2pt 0 4pt;font-size:13pt;line-height:1.8}' +
+      '.rh .br{display:flex;align-items:center;gap:6pt;font-weight:bold;white-space:nowrap}.rh .br img{width:9mm;height:9mm;border-radius:50%}.rh .br small{display:block;font-size:10pt;font-weight:normal;letter-spacing:1pt;line-height:1.5}' +
+      '.rh .lt{text-align:center;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.8;padding:3pt 0 2pt}.rh .qr{width:11mm;height:11mm;display:block}' +
+      '.rf{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-top:.75pt solid #000;padding:5pt 0 1pt;font-size:10pt;line-height:1.8}.rf .pg{font-weight:normal;font-size:8.5pt;line-height:1.8;white-space:nowrap;flex:0 0 auto}.rf>*:first-child{min-width:0}' +
       '.body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:6pt 0}' +
       '.half{min-height:0;overflow:hidden;padding:0 9mm 0 0}.half+.half{padding:0 0 0 9mm;border-left:.6pt solid #999}' +
       '.lines{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4mm}.lines i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +

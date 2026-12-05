@@ -59,7 +59,7 @@ function v29Norm_(t) {
 var V29_ORD = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า', 'สิบ', 'สิบเอ็ด', 'สิบสอง', 'สิบสาม', 'สิบสี่', 'สิบห้า'];
 /** ประกอบข้อความอ่าน (บรรทัดแรก = ชื่อกฎหมาย ชื่อมาตรา เลขมาตรา · บรรทัดต่อไป = วรรค/อนุมาตรา) */
 function v29Lines_(lawTitle, s, title) {
-  var raw = String(s.text || '').replace(/(\S)[ \t\u00a0]+\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)[ \t\u00a0]+/g, function (m, prev, k) { return /[0-9๐-๙]/.test(prev) ? m : prev + '\n(' + k + ') '; });
+  var raw = String(s.text || '').replace(/(\S)[ \t\u00a0]+\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)[ \t\u00a0]+/g, function (m, prev, k, off, all) { return /[0-9๐-๙]/.test(prev) && /(มาตรา|วรรค|ข้อ|อนุมาตรา)\s*[0-9๐-๙\/]+$/.test(all.slice(Math.max(0, off - 40), off + 1)) ? m : prev + '\n(' + k + ') '; });
   var lines = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(String);
   var nPara = lines.filter(function (x) { return !/^\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)/.test(x); }).length;
   var out = [[String(lawTitle || '').trim(), String(title || '').trim(), 'มาตรา ' + v29Dig_(s.no)].filter(String).join(' ')], p = 0, cur = null;

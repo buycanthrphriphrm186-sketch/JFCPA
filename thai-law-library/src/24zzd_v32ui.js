@@ -160,4 +160,45 @@
   var pend = 0;
   new MutationObserver(function () { if (pend) return; pend = 1; requestAnimationFrame(function () { pend = 0; try { v18Inject(); notices(); } catch (e) {} }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* ==========================================================================
+   v32b — ป้ายพลิกตามหลักฟิสิกส์ (พลิกรอบแกนตั้ง rotateY)
+   ด้านหน้า: ซ้าย = จับเวลา/บันทึก · ขวา = พลิก
+   ด้านหลัง: ซ้าย = พลิก · ขวา = (คัดลอก/ดาวน์โหลดเดิม) บันทึก/จับเวลา
+   ด้านที่ซ่อนอยู่กดไม่ได้ · พื้นที่สัมผัส 44×44 · touch-action: manipulation
+   ========================================================================== */
+(function () {
+  var css = document.createElement('style'); css.id = 'v32bcss';
+  css.textContent = [
+    '.focus .flip-in{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}',
+    '.focus .flip .face{-webkit-backface-visibility:hidden;backface-visibility:hidden}',
+    '.focus .flip:not(.flipped) .face.back,.focus .flip.flipped .face.front{pointer-events:none}',
+    '.focus .flip:not(.flipped) .face.front,.focus .flip.flipped .face.back{pointer-events:auto}',
+    '.focus .face .bar{display:flex !important;flex-wrap:nowrap !important;justify-content:space-between;align-items:center;gap:6px}',
+    '.focus .face .bar .cbtn{min-width:44px;min-height:44px;height:44px;touch-action:manipulation}',
+    '.focus .face.front .bar .cbtn.flipb{order:9;margin-left:auto;margin-right:0}',
+    '.focus .face.back .bar .cbtn.flipb{order:-1;margin-left:0;margin-right:auto}',
+    '.focus .face.back .bar .cbtn:not(.flipb){width:44px;padding:0;justify-content:center}',
+    '.focus .face.back .bar [data-act="fav"] span{display:none}',
+    '@media (max-width:359px){.focus .face .bar{gap:3px}.focus .face.back .bar .cbtn.flipb span{display:none}.focus .face.back .bar .cbtn.flipb{width:44px;padding:0;justify-content:center}.focus .face .bar .cbtn{height:44px;min-height:44px}}'
+  ].join('\n');
+  document.head.appendChild(css);
+  /* ด้านหลัง: เพิ่มปุ่ม “บันทึก” ข้างปุ่ม “จับเวลา” (ใช้ตัวจัดการเดิม data-act="fav") */
+  function backFav() {
+    $$('.focus .face.back .bar').forEach(function (bar) {
+      if (bar.querySelector('[data-act="fav"]')) return;
+      var f = bar.closest('.flip'), id = f && f.getAttribute('data-id'), on_ = !!(S.ud && S.ud.favorites && S.ud.favorites[id]);
+      var t = bar.querySelector('[data-f="timer"]'), html = '<button class="cbtn fav ' + (on_ ? 'on' : '') + '" data-act="fav" data-label="บันทึก" aria-label="บันทึกรายการโปรด">' + ic(on_ ? 'bookmarkOn' : 'bookmark') + '<span>บันทึก</span></button>';
+      if (t) t.insertAdjacentHTML('beforebegin', html); else bar.insertAdjacentHTML('beforeend', html);
+    });
+  }
+  new MutationObserver(function () { try { backFav(); } catch (e) {} }).observe(document.documentElement, { childList: true, subtree: true });
+
+  /* เขียนกฎหมาย: ป๊อปอัปข้อกำหนดทุกครั้งที่เข้า · กด “ยกเลิก” กลับหน้าก่อนหน้า */
+  var baseNav = nav;
+  nav = function (view) {
+    try { if (view === 'lawwrite' && S.ui.view !== 'lawwrite') { S.ui.lwFrom = S.ui.view; LW29.okView = false; } else if (view !== 'lawwrite') LW29.okView = false; } catch (e) {}
+    return baseNav.apply(this, arguments);
+  };
+})();
 </script>
