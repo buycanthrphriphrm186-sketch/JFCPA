@@ -322,14 +322,17 @@ function lw29Print(l, secs) {
       '.body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:6pt 0}' +
       '.half{min-height:0;overflow:hidden;padding:0 9mm 0 0}.half+.half{padding:0 0 0 9mm;border-left:.6pt solid #999}' +
       '.lines{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4mm}.lines i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +
-      '.band{background:#e6e6e6;border-radius:2mm;padding:1.5pt 8pt;margin:0 0 5pt;font-size:16pt;font-weight:bold;line-height:1.35}.band span{font-weight:normal}' +
-      '.hd{font-size:13pt;color:#333;margin:0 0 3pt}.p{font-size:16pt;line-height:1.5;margin:0 0 4pt;text-indent:2.2em;text-align:justify;text-align-last:left}' +
-      '.p.it{text-indent:0;padding-left:2.2em}.dk{border-top:.6pt solid #000;margin:6pt 0 0;padding-top:3pt}.dk h4{margin:0 0 2pt;font-size:14pt}.dk p{font-size:13.5pt;line-height:1.38;margin:0 0 4pt;text-align:justify;text-align-last:left}.dk b{font-size:13.5pt}' +
+      'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}span.z{font-size:0 !important}' +
+      '.band{background:#e6e6e6;border-radius:2mm;padding:3pt 8pt;margin:0 0 6pt;font-size:13.5pt;font-weight:bold;line-height:1.8;break-inside:avoid}.band span{font-weight:normal}' +
+      '.hd{font-size:11pt;line-height:1.8;color:#333;margin:0 0 3pt}.p{font-size:12pt;line-height:1.8;padding:1pt 0;margin:0 0 3pt;text-indent:2.2em;text-align:justify;text-justify:inter-character;text-align-last:left;break-inside:avoid}' +
+      '.p.it{text-indent:-1.6em;padding-left:3.8em}.dk{border-top:.6pt solid #000;margin:6pt 0 0;padding-top:3pt}.dk h4{margin:0 0 2pt;font-size:12pt;line-height:1.8}.dk p{font-size:11pt;line-height:1.8;margin:0 0 3pt;text-align:justify;text-justify:inter-character;text-align-last:left}.dk b{font-size:11pt}' +
+      '.ct{font-size:12pt;font-weight:bold;line-height:1.8;margin:6pt 0 0;padding:0 0 1pt}.fill{display:flex;flex-direction:column}.fill i,.note i{display:block;height:9mm;border-bottom:1pt dotted #555;flex:0 0 auto}' +
+      '.body.full{display:block;padding:6pt 0}.note{height:100%;overflow:hidden;display:flex;flex-direction:column}.note .ct{margin:0 0 2mm}' +
       '.cv{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}.cv img.lg{width:34mm;height:34mm;border-radius:50%}.cv .n1{font-size:26pt;font-weight:bold;margin:6pt 0 0}.cv .n2{font-size:15pt;letter-spacing:3pt}.cv .t{font-size:20pt;font-weight:bold;margin:12pt 0 2pt}.cv .s{font-size:14pt}.cv img.q{width:24mm;height:24mm;margin-top:10pt}' +
-      '.tm h3{font-size:16pt;text-align:center;margin:0 0 4pt}.tm ol{margin:0;padding-left:1.3em}.tm li{font-size:12pt;line-height:1.3;margin:0 0 3pt;text-align:justify;text-align-last:left}' +
+      '.tm h3{font-size:13.5pt;text-align:center;margin:0 0 4pt;line-height:1.8}.tm ol{margin:0;padding-left:1.3em}.tm li{font-size:11pt;line-height:1.6;margin:0 0 3pt;text-align:justify;text-justify:inter-character;text-align-last:left}' +
       '@media screen{html{background:#5b6472}body{padding:12px 0 40px}.sp{margin:4px auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.35);zoom:var(--z,1)}}@media print{html,body{background:#fff}.sp{margin:0;box-shadow:none;zoom:1 !important}}';
     var meta = { law: l.title || '', short: lawShort(l) || l.title || '', who: who, stamp: stamp, logo: LOGO, qr: qr, terms: LW29_TERMS };
-    var html = '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เขียนกฎหมาย — ' + esc(l.title || '') + '</title><style>' + css + '</style></head><body><div id="book"></div><script>window.LWD=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';window.LWM=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';var lwgo=' + lw29Paginate.toString() + ';var lwd=0,lwrun=function(){if(lwd)return;lwd=1;try{lwgo();}catch(x){try{parent.postMessage({pv22:"error",msg:String(x&&x.message||x)},"*");}catch(y){}}};var lwf=document.fonts,lwt=setTimeout(lwrun,3500);if(lwf&&lwf.load){Promise.all([lwf.load("16pt \\"TH Sarabun New\\""),lwf.load("bold 16pt \\"TH Sarabun New\\"")]).then(function(){return lwf.ready;}).then(function(){clearTimeout(lwt);lwrun();}).catch(function(){});}<\/script></body></html>';
+    var html = '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เขียนกฎหมาย — ' + esc(l.title || '') + '</title><style>' + css + '</style></head><body><div id="book"></div><script>window.LWD=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';window.LWM=' + JSON.stringify(meta).replace(/</g, '\\u003c') + ';var lwgo=' + lw29Paginate.toString() + ';var lwd=0,lwrun=function(){if(lwd)return;lwd=1;try{lwgo();}catch(x){try{parent.postMessage({pv22:"error",msg:String(x&&x.message||x)},"*");}catch(y){}}};var lwf=document.fonts,lwt=setTimeout(lwrun,3500);if(lwf&&lwf.load){Promise.all([lwf.load("12pt \\"TH Sarabun New\\""),lwf.load("bold 12pt \\"TH Sarabun New\\"")]).then(function(){return lwf.ready;}).then(function(){clearTimeout(lwt);lwrun();}).catch(function(){});}<\/script></body></html>';
     var fr = el.querySelector('iframe'), d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   }).catch(function () { var s = el.querySelector('.pv22-st'); if (s) s.textContent = 'จัดเตรียมเอกสารไม่สำเร็จ กรุณาลองใหม่'; });
 }
@@ -338,15 +341,18 @@ function lw29Paginate() {
   var D = document, M = window.LWM, data = window.LWD, book = D.getElementById('book'), pages = [];
   function e(t, c, h) { var x = D.createElement(t); if (c) x.className = c; if (h != null) x.innerHTML = h; return x; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function newPage() {
+  var SEG = null; try { SEG = new Intl.Segmenter('th', { granularity: 'word' }); } catch (x) {}
+  function tok(t) { if (!SEG) return String(t).split(/(\s+)/); var o = []; for (var it = SEG.segment(String(t))[Symbol.iterator](), r = it.next(); !r.done; r = it.next()) o.push(r.value.segment); return o; }
+  function newPage(full) {
     var n = pages.length + 1, odd = n % 2 === 1, p = e('div', 'sp');
     p.appendChild(e('div', 'rh', '<span class="br"><img src="' + M.logo + '" alt=""><span>คลังกฎหมาย<small>THAI LAW LIBRARY</small></span></span><span class="lt">เขียนกฎหมาย · ' + esc(M.law) + '</span>' + (M.qr ? '<img class="qr" src="' + M.qr + '" alt="QR">' : '<span></span>')));
-    var b = e('div', 'body'), c = e('div', 'half txt'), w = e('div', 'half lines');
-    if (odd) { b.appendChild(c); b.appendChild(w); } else { b.appendChild(w); b.appendChild(c); }
+    var b = e('div', full ? 'body full' : 'body'), c = e('div', full ? 'note' : 'half txt'), w = full ? null : e('div', 'half lines');
+    if (full) b.appendChild(c); else if (odd) { b.appendChild(c); b.appendChild(w); } else { b.appendChild(w); b.appendChild(c); }
     p.appendChild(b);
     var pg = '<span class="pg">หน้า ' + n + '</span>', mid = '<span>ห้ามทำซ้ำ ดัดแปลง หรือจำหน่ายเชิงพาณิชย์โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร · พิมพ์โดย ' + esc(M.who) + ' · ' + esc(M.stamp) + '</span>';
     p.appendChild(e('div', 'rf', odd ? mid + pg : pg + mid));   // เลขหน้าอยู่มุมด้านนอกของสมุด
     book.appendChild(p); pages.push(p);
+    if (full) return c;
     var h = w.clientHeight, k = Math.max(1, Math.floor((h - 16) / (9 * 96 / 25.4)));
     for (var i = 0; i < k; i++) w.appendChild(D.createElement('i'));
     return c;
@@ -360,9 +366,9 @@ function lw29Paginate() {
     cur.removeChild(node);
     if (!splittable) { if (cur.childNodes.length) { cur = newPage(); } cur.appendChild(node); return; }
     /* ย่อหน้ายาวเกินครึ่งหน้า: ตัดที่ช่องว่าง */
-    var words = node.textContent.split(/(\s+)/), cls = node.className, lo = 1, hi = words.length, best = 1;
+    var words = tok(node.textContent), cls = node.className, lo = 1, hi = words.length, best = 1;
     while (lo <= hi) { var mid = (lo + hi) >> 1; node.textContent = words.slice(0, mid).join(''); cur.appendChild(node); var ok = fits(cur); cur.removeChild(node); if (ok) { best = mid; lo = mid + 1; } else hi = mid - 1; }
-    if (best < 3 && cur.childNodes.length) { cur = newPage(); return place(node, true); }   // เหลือที่ว่างน้อยเกินไป → ขึ้นหน้าใหม่ทั้งย่อหน้า
+    if (best < 4 && cur.childNodes.length) { cur = newPage(); return place(node, true); }   // เหลือที่ว่างน้อยเกินไป → ขึ้นหน้าใหม่ทั้งย่อหน้า
     node.textContent = words.slice(0, best).join(''); cur.appendChild(node);
     var rest = e('p', cls.replace(/\bp\b/, 'p it')); rest.textContent = words.slice(best).join('').replace(/^\s+/, '');
     cur = newPage(); place(rest, true);
@@ -381,6 +387,24 @@ function lw29Paginate() {
       s.br.forEach(function (b, i) { var p = e('p', ''); p.innerHTML = '<b>' + (i + 1) + ') ' + esc(b.l) + '</b> — ' + esc(b.t); place(p, false); });
       if (s.br.length > 1) { var n = e('p', ''); n.innerHTML = '<i>ข้อแตกต่าง: แต่ละฉบับวินิจฉัยตามข้อเท็จจริงเฉพาะคดีที่ต่างกันตามที่ย่อไว้ข้างต้น โปรดอ่านฉบับเต็มประกอบ</i>'; place(n, false); }
     }
+    /* พื้นที่ว่างที่เหลือในครึ่งหน้า → เส้นจุดไข่ปลา + "ต่อมาตรา X..." */
+    var lab = 'ต่อมาตรา ' + s.no + '...';
+    if (cur) {
+      var ct = e('div', 'ct', esc(lab)); cur.appendChild(ct);
+      if (!fits(cur)) cur.removeChild(ct);
+      else { for (var g = 0; g < 60; g++) { var li = D.createElement('i'); li.style.cssText = 'display:block;height:9mm;border-bottom:1pt dotted #555'; cur.appendChild(li); if (!fits(cur)) { cur.removeChild(li); break; } } }
+    }
+    /* หน้าจดบันทึกเส้นจุดไข่ปลา 5 หน้าต่อเนื่องสำหรับแต่ละมาตรา */
+    for (var q = 0; q < 5; q++) {
+      var nt = newPage(true); nt.appendChild(e('div', 'ct', esc(lab)));
+      for (var r = 0; r < 60; r++) { var di = D.createElement('i'); nt.appendChild(di); if (nt.scrollHeight > nt.clientHeight + 1) { nt.removeChild(di); break; } }
+    }
+    cur = null;
+  });
+  /* จัดชิดขอบแบบไทย (Thai Distributed): แทรกช่องว่างขนาดศูนย์ระหว่างคำ ให้เบราว์เซอร์กระจายช่องไฟได้ */
+  if (SEG) Array.prototype.forEach.call(D.querySelectorAll('.txt .p, .txt .dk p'), function (p) {
+    if (p.querySelector('b,i')) return;
+    p.innerHTML = tok(p.textContent).map(esc).join('<span class="z"> </span>');
   });
   function fit() { var z = Math.min(1, (D.documentElement.clientWidth - 16) / 1122.5); D.documentElement.style.setProperty('--z', z.toFixed(3)); }
   fit(); addEventListener('resize', fit);
