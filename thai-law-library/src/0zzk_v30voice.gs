@@ -102,7 +102,7 @@ function v30Botnoi_(text, lang) {
   var key = v30Key_('botnoi'), spk = v30Prop_('BOTNOI_SPEAKER') || V30.botnoiSpeaker;
   for (var t = 0; t < 3; t++) {
     var r = v30Http_({ url: 'https://api-voice.botnoi.ai/openapi/v1/generate_audio_v2', headers: { 'Botnoi-Token': key },
-      body: { text: lang === 'th' ? v30ForBotnoi_(text) : text, speaker: spk, volume: 1, speed: 1, type_media: 'mp3', save_file: 'True', language: lang } });
+      body: { text: lang === 'th' ? v30ForBotnoi_(text) : text, speaker: spk, volume: 1, speed: v32Pace_(), type_media: 'mp3', save_file: 'True', language: lang } });
     var code = r.getResponseCode();
     if (code === 429 || code === 503) { var ra = Number((r.getHeaders() || {})['Retry-After'] || 3); Utilities.sleep(Math.min(10000, Math.max(1500, ra * 1000))); continue; }
     if (code !== 200) return { code: code, msg: String(r.getContentText()).slice(0, 200) };
@@ -117,7 +117,7 @@ function v30Botnoi_(text, lang) {
 function v30Eleven_(text, lang) {
   var voice = v30Prop_('ELEVEN_VOICE_MALE') || TTS18.male;
   var r = v30Http_({ url: 'https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_128', headers: { 'xi-api-key': v30Key_('eleven'), Accept: 'audio/mpeg' },
-    body: { text: text, model_id: v30Prop_('ELEVEN_MODEL_V30') || V30.elevenModel, seed: 20251125, voice_settings: { stability: 0.75, similarity_boost: 0.85, style: 0, use_speaker_boost: true } } });
+    body: { text: text, model_id: v30Prop_('ELEVEN_MODEL_V30') || V30.elevenModel, seed: 20251125, voice_settings: { stability: 0.75, similarity_boost: 0.85, style: 0, use_speaker_boost: true, speed: v32Pace_() } } });
   var code = r.getResponseCode();
   return code === 200 ? { bytes: r.getBlob().getBytes() } : { code: code, msg: String(r.getContentText()).slice(0, 200) };
 }
@@ -193,7 +193,7 @@ v29Voice_ = function (lawId, secId, lang, opt) {
   else { lines = v30English_(L, s, title); if (!lines) return { code: 'TTS_FAIL', err: 'แปลมาตรานี้เป็นภาษาอังกฤษไม่สำเร็จ ระบบจะลองใหม่ให้อัตโนมัติ' }; lines = v29MergeLines_(lines); show = lines; }
   var folder = v29AudioFolder_(), main = v30Name_(lang, lines, false), fbName = v30Name_(lang, lines, true);
   var f = v29Find_(folder, main) || (opt.primaryOnly ? null : v29Find_(folder, fbName));
-  if (f) { var meta = json_(f.getDescription(), {}) || {}; return { file: f, mime: meta.mime || f.getMimeType(), lines: lines, show: show, marks: meta.marks || [], dur: meta.dur || 0, cached: true, prov: meta.prov || '', law: L, sec: s }; }
+  if (f) { var meta = json_(f.getDescription(), {}) || {}; return { file: f, mime: meta.mime || f.getMimeType(), lines: lines, show: show, marks: meta.marks || [], dur: meta.dur || 0, cached: true, prov: meta.prov || '', pace: Number(meta.pace) || 1, law: L, sec: s }; }
   if (opt.onlyCached) return { code: 'NOT_CACHED', lines: lines, show: show };
   var chain = v30Chain_(lang), primary = chain[0], until = Date.now() + (opt.budgetMs || 80000), last = null;
   if (!chain.length) return { code: 'TTS_OFF', err: 'ระบบเสียงอ่านยังไม่พร้อม (ผู้ดูแลระบบยังไม่ได้ตั้งค่าคีย์ระบบเสียง)' };
@@ -204,8 +204,8 @@ v29Voice_ = function (lawId, secId, lang, opt) {
     var g = v30SynthWith_(prov, lang === 'th' ? lines.map(function (x) { return x; }) : lines, lang, until);
     if (!g.bytes) { last = g; if (g.code !== 408) v30Down_(prov, v30Err_(g.code)); try { logError_('tts30.' + prov, new Error(g.code + ' ' + g.msg), lawId + '/' + secId); } catch (e) {} if (g.code === 408) break; continue; }
     var name = prov === primary ? main : fbName, blob = Utilities.newBlob(g.bytes, g.mime, name), nf = null;
-    try { nf = folder.createFile(blob); nf.setDescription(JSON.stringify({ marks: g.marks, dur: g.dur, law: lawId, sec: secId, lang: lang, prov: prov, mime: g.mime })); } catch (e) {}
-    return { blob: blob, file: nf, mime: g.mime, lines: lines, show: show, marks: g.marks, dur: g.dur, cached: false, prov: prov, law: L, sec: s };
+    try { nf = folder.createFile(blob); nf.setDescription(JSON.stringify({ marks: g.marks, dur: g.dur, law: lawId, sec: secId, lang: lang, prov: prov, mime: g.mime, pace: v32ProvPace_(prov) })); } catch (e) {}
+    return { blob: blob, file: nf, mime: g.mime, lines: lines, show: show, marks: g.marks, dur: g.dur, cached: false, prov: prov, pace: v32ProvPace_(prov), law: L, sec: s };
   }
   var quota = last && (last.code === 429 || last.code === 503 || last.code === 408);
   return { code: quota ? 'TTS_QUOTA' : 'TTS_FAIL', err: quota ? 'มาตรานี้ยังไม่ได้อัดเสียงไว้ และบริการเสียงไม่ว่างในขณะนี้ ระบบจะลองใหม่ให้อัตโนมัติ' : 'สร้างเสียงมาตรานี้ไม่สำเร็จ ระบบจะลองใหม่ให้อัตโนมัติ' };
@@ -216,7 +216,7 @@ apiTts29_ = function (p) {
   var r = v29Voice_(law, id, lang, { budgetMs: 80000 });
   if (r.err) return fail_(r.code || 'TTS_FAIL', r.err);
   var bytes = r.blob ? r.blob.getBytes() : r.file.getBlob().getBytes();
-  return { b64: Utilities.base64Encode(bytes), mime: r.mime || 'audio/mpeg', lines: r.show || r.lines, marks: r.marks, dur: r.dur, cached: r.cached, lang: lang, engine: r.prov || '' };
+  return { b64: Utilities.base64Encode(bytes), mime: r.mime || 'audio/mpeg', lines: r.show || r.lines, marks: r.marks, dur: r.dur, cached: r.cached, lang: lang, engine: r.prov || '', pace: r.pace || 1 };
 };
 ROUTES.tts29 = { fn: apiTts29_, auth: true, limit: 600 };
 

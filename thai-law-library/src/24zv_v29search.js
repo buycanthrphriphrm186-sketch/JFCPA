@@ -165,7 +165,7 @@ searchAll = (function (base) {
       el.addEventListener('click', function (e) {
         var p = e.target.closest('[data-v29play]'); if (p) { e.stopPropagation(); playNo(p.getAttribute('data-v29play'), p.getAttribute('data-no')); return; }
         var c = e.target.closest('#v29QC'); if (c) { e.stopPropagation(); (S.ui.voice || {}).q = ''; store.set('ui', S.ui); refreshCurrent(); }
-        var lw = e.target.closest('.v29-lr [data-v18law]'); if (lw && (S.ui.voice || {}).lvl !== 'root') return;
+        var lw = e.target.closest('.v29-lr [data-v18law]'); var lv29 = (S.ui.voice || {}).lvl; if (lw && lv29 !== 'root' && lv29 !== 'acts') return;   /* v32: ผลค้นหาในหมวด พ.ร.บ. กดเปิดได้ */
         if (lw) { e.stopPropagation(); var from = (S.ui.voice || {}).lvl; S.ui.voice = { lvl: 'law', law: lw.getAttribute('data-v18law'), q: '', from: from }; store.set('ui', S.ui); refreshCurrent(); window.scrollTo({ top: 0, behavior: 'instant' }); }
       }, true);
     }
