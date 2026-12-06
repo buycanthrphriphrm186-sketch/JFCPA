@@ -9602,4 +9602,22 @@ apiHttp_ = (function (base) {
   };
 })(apiHttp_);
 
-CONFIG.BUILD = '20261206022714';
+/* สั่งเริ่มรอบอัดเสียงทันที (ไม่ต้องรอตัวตั้งเวลา) — ต้องมีรหัสลับที่ผู้ดูแลตั้งเองใน Script Properties: V33_RUN_KEY (อย่างน้อย 16 ตัวอักษร)
+   ใช้: <URL เว็บแอป>?api=voice33run&key=<รหัสลับ> · ทำงานครั้งละไม่เกิน ~4.5 นาที ไม่เกินโควตา 700 มาตรา/วัน */
+apiHttp_ = (function (base) {
+  return function (p) {
+    if (String(p.api || '') !== 'voice33run') return base(p);
+    var want = PropertiesService.getScriptProperties().getProperty('V33_RUN_KEY') || '';
+    if (want.length < 16) return jsonOut_({ ok: false, msg: 'ยังไม่ได้ตั้ง V33_RUN_KEY (อย่างน้อย 16 ตัวอักษร) ใน Script Properties' });
+    if (String(p.key || '') !== want) return jsonOut_({ ok: false, msg: 'รหัสไม่ถูกต้อง' });
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(1000)) return jsonOut_({ ok: false, msg: 'มีรอบอัดเสียงกำลังทำงานอยู่ กรุณารอสักครู่แล้วลองใหม่' });
+    var t0 = Date.now();
+    try { v33PrioWork_(t0 + 270000); } catch (e) { try { logError_('v33.run', e, ''); } catch (x) {} }
+    finally { lock.releaseLock(); }
+    var o = apiVoice33_(); o.ok = true; o.ranMs = Date.now() - t0;
+    return jsonOut_(o);
+  };
+})(apiHttp_);
+
+CONFIG.BUILD = '20261206022853';
