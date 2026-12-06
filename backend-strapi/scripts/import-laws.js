@@ -36,7 +36,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
       await pool(s, 8, async (x, k) => {
         const sid = l.id + '-' + x[0];
         if (await find('law-sections', 'sectionId', sid)) return;
-        await api('POST', 'law-sections', { sectionId: sid, no: String(x[0]), name: x[1] || '', text: x[2] || '', order: k, law: law.documentId });
+        try { await api('POST', 'law-sections', { sectionId: sid, no: String(x[0]), name: x[1] || '', text: x[2] || '', order: k, law: law.documentId }); } catch (e) { if (!/must be unique/.test(e.message)) throw e; return; }
         nSec++;
       });
       nLaw++; if (nLaw % 25 === 0) console.log(`laws ${nLaw}/${laws.length} · sections +${nSec}`);
