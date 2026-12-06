@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "judgments",
+  "info": {
+    "singularName": "judgment",
+    "pluralName": "judgments",
+    "displayName": "คำพิพากษาศาลฎีกา",
+    "description": "คำพิพากษาศาลฎีกา"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "caseNo": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "year": {
+      "type": "string"
+    },
+    "title": {
+      "type": "text"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "richtext"
+    },
+    "fullText": {
+      "type": "richtext"
+    },
+    "sourceUrl": {
+      "type": "string"
+    }
+  }
+}

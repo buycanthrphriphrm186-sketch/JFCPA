@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "voice_files",
+  "info": {
+    "singularName": "voice-file",
+    "pluralName": "voice-files",
+    "displayName": "ไฟล์เสียงมาตรา",
+    "description": "ไฟล์เสียงอ่านกฎหมายที่อัดล่วงหน้า (เชื่อมกับ audio/manifest.json)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "lawId": {
+      "type": "string",
+      "required": true
+    },
+    "no": {
+      "type": "string",
+      "required": true
+    },
+    "lang": {
+      "type": "enumeration",
+      "enum": [
+        "th",
+        "en"
+      ],
+      "default": "th"
+    },
+    "url": {
+      "type": "string",
+      "required": true
+    },
+    "duration": {
+      "type": "decimal"
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "marks": {
+      "type": "json"
+    },
+    "lines": {
+      "type": "json"
+    }
+  }
+}

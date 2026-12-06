@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "laws",
+  "info": {
+    "singularName": "law",
+    "pluralName": "laws",
+    "displayName": "กฎหมาย",
+    "description": "กฎหมายแต่ละฉบับ (ประมวลกฎหมาย รัฐธรรมนูญ พระราชบัญญัติ ฯลฯ)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "lawId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "short": {
+      "type": "string"
+    },
+    "year": {
+      "type": "string"
+    },
+    "status": {
+      "type": "text"
+    },
+    "source": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "sectionCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "inversedBy": "laws"
+    },
+    "sections": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::law-section.law-section",
+      "mappedBy": "law"
+    }
+  }
+}

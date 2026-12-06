@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "categories",
+  "info": {
+    "singularName": "category",
+    "pluralName": "categories",
+    "displayName": "หมวดกฎหมาย",
+    "description": "หมวดหมู่กฎหมาย เช่น ประมวลกฎหมาย รัฐธรรมนูญ พระราชบัญญัติ"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "laws": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::law.law",
+      "mappedBy": "category"
+    }
+  }
+}

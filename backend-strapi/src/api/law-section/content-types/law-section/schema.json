@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "law_sections",
+  "info": {
+    "singularName": "law-section",
+    "pluralName": "law-sections",
+    "displayName": "มาตรา",
+    "description": "ตัวบทรายมาตรา"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "sectionId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "no": {
+      "type": "string",
+      "required": true
+    },
+    "name": {
+      "type": "text"
+    },
+    "text": {
+      "type": "richtext"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "law": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::law.law",
+      "inversedBy": "sections"
+    }
+  }
+}
