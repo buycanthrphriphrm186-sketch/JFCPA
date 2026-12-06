@@ -9452,6 +9452,19 @@ ex30Tick = (function (base) {
    ========================================================================== */
 var V33P = { laws: ['K03', 'K04'], phases: [['K03', 'th'], ['K04', 'th'], ['K03', 'en'], ['K04', 'en']], minBytes: 1024, maxTry: 3 };
 
+/* รายการมาตราให้ตรงกับที่หน้าเว็บแสดง (ฐานข้อมูล GitHub) ถ้ามีมากกว่าชีต Sections */
+var V33_SECS = {};
+function v33Secs_(law) {
+  if (V33_SECS[law]) return V33_SECS[law];
+  var a = []; try { a = sectionsOfLaw_(law) || []; } catch (e) {}
+  var b = []; try { var r = explainLawRepo19_(law); b = (r && r.secs) || []; } catch (e) {}
+  return (V33_SECS[law] = b.length > a.length ? b : a);
+}
+function v33Voice_(law, secId, lang, opt) {
+  var secs = v33Secs_(law);
+  return v32WithSecs_(law, secs === V33_SECS[law] && secs.length ? secs : null, function () { return v29Voice_(law, secId, lang, opt); });
+}
+
 function v33PrioState_(v) {
   var P = PropertiesService.getScriptProperties();
   if (v === undefined) return json_(P.getProperty('V33_PRIO'), {}) || {};
@@ -9483,7 +9496,7 @@ function v33Fail_(st, msg) {
 }
 /** มีไฟล์เสียงของมาตรานี้ (ผู้ให้บริการหลัก) และไม่ว่างหรือไม่ */
 function v33HasAudio_(lawId, secId, lang) {
-  var r = v29Voice_(lawId, secId, lang, { onlyCached: true, primaryOnly: true });
+  var r = v33Voice_(lawId, secId, lang, { onlyCached: true, primaryOnly: true });
   if (!r || !r.file) return false;
   try { return r.file.getSize() >= V33P.minBytes; } catch (e) { return false; }
 }
@@ -9502,10 +9515,10 @@ function v33PrioWork_(until) {
       var law = V33P.phases[st.ph][0], lang = V33P.phases[st.ph][1], prov = v30Primary_(lang);
       if (!prov) { v33Fail_(st, 'ยังไม่ได้ตั้งค่าคีย์ระบบเสียง' + (lang === 'en' ? 'ภาษาอังกฤษ' : 'ภาษาไทย')); break; }
       if (v30IsDown_(prov)) { v33Fail_(st, prov + ' ไม่พร้อมชั่วคราว (โควตา/เครดิต)'); break; }
-      var secs = sectionsOfLaw_(law);
+      var secs = v33Secs_(law);
       if (!secs.length) { v33Fail_(st, 'ไม่พบมาตราของ ' + v33LawName_(law) + ' ในฐานข้อมูล'); break; }
       if (st.si >= secs.length) { st.ph++; st.si = 0; continue; }
-      var s = secs[st.si], r = v29Voice_(law, s.id, lang, { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
+      var s = secs[st.si], r = v33Voice_(law, s.id, lang, { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
       /* ไม่ข้ามมาตรา: นับเป็น "อัดสำเร็จ" ก็ต่อเมื่อมีไฟล์ใน Drive จริงเท่านั้น */
       if (r.err || !r.file) {
         var k = law + '|' + lang + '|' + s.id; st.tries[k] = (st.tries[k] || 0) + 1;
@@ -9518,19 +9531,19 @@ function v33PrioWork_(until) {
     if (st.ph >= V33P.phases.length) {
       st.vf = st.vf || { ph: 0, si: 0, miss: [] };
       while (st.vf.ph < V33P.phases.length && Date.now() < until - 10000) {
-        var vl = V33P.phases[st.vf.ph][0], vg = V33P.phases[st.vf.ph][1], vs = sectionsOfLaw_(vl);
+        var vl = V33P.phases[st.vf.ph][0], vg = V33P.phases[st.vf.ph][1], vs = v33Secs_(vl);
         if (st.vf.si >= vs.length) { st.vf.ph++; st.vf.si = 0; continue; }
         var sec = vs[st.vf.si];
         if (!v33HasAudio_(vl, sec.id, vg)) {
           if (st.today >= cap) { st.note = 'ครบโควตาวันนี้ ' + cap + ' มาตรา จะตรวจ/อัดต่อพรุ่งนี้'; break; }
-          var rr = v29Voice_(vl, sec.id, vg, { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
+          var rr = v33Voice_(vl, sec.id, vg, { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
           if (rr.err || !v33HasAudio_(vl, sec.id, vg)) { v33Fail_(st, 'ตรวจไฟล์: ' + v33LawName_(vl) + ' มาตรา ' + sec.no + ' (' + vg + ') ' + (rr.err || 'ไฟล์ว่าง')); break; }
           st.today++; st.made = (st.made || 0) + 1; st.fixed = (st.fixed || 0) + 1;
         }
         st.vf.si++;
       }
       if (st.vf.ph >= V33P.phases.length) {
-        var lines = V33P.laws.map(function (id) { var n = sectionsOfLaw_(id).length; return v33LawName_(id) + ': ภาษาไทย ' + n + '/' + n + ' · ภาษาอังกฤษ ' + n + '/' + n + ' มาตรา (100%)'; });
+        var lines = V33P.laws.map(function (id) { var n = v33Secs_(id).length; return v33LawName_(id) + ': ภาษาไทย ' + n + '/' + n + ' · ภาษาอังกฤษ ' + n + '/' + n + ' มาตรา (100%)'; });
         lines.push('ตรวจแล้วทุกไฟล์มีเสียงจริงและไม่ว่าง (อัดเพิ่มในขั้นตรวจ ' + (st.fixed || 0) + ' ไฟล์)');
         lines.push('งานอัดเสียงฉบับอื่นจะทำต่อจากจุดเดิมโดยอัตโนมัติ');
         st.done = true; st.doneAt = new Date().toISOString(); st.err = ''; st.note = '';
@@ -9566,7 +9579,7 @@ v29Tick = (function (base) {
 /** สถานะสำหรับผู้ดูแล: ?api=voice33 (ไม่เปิดเผยคีย์) */
 function apiVoice33_() {
   var st = v33PrioState_(), rows = V33P.phases.map(function (p, i) {
-    var n = sectionsOfLaw_(p[0]).length, d = st.done || i < (st.ph || 0) ? n : i === (st.ph || 0) ? Math.min(n, st.si || 0) : 0;
+    var n = v33Secs_(p[0]).length, d = st.done || i < (st.ph || 0) ? n : i === (st.ph || 0) ? Math.min(n, st.si || 0) : 0;
     return { law: p[0], title: v33LawName_(p[0]), lang: p[1], total: n, recorded: d, pct: n ? Math.round(d / n * 1000) / 10 : 0 };
   });
   return { done: !!st.done, doneAt: st.doneAt || '', verifying: (st.ph || 0) >= V33P.phases.length && !st.done, today: st.today || 0, dailyCap: Number(PropertiesService.getScriptProperties().getProperty('V33_PRIO_DAILY') || 700),
@@ -9580,10 +9593,13 @@ apiHttp_ = (function (base) {
     if (String(p.api || '') !== 'voice33') return base(p);
     var o = apiVoice33_(), down = {};
     ['botnoi', 'eleven', 'openai', 'gemini'].forEach(function (k) { down[k] = v30IsDown_(k); });
+    try { v29EnsureTrigger_(); } catch (e) {}
+    try { o.triggers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }); } catch (e) { o.triggers = 'อ่านไม่ได้: ' + String(e && e.message || e).slice(0, 120); }
+    var v29 = v29State_(); o.lastTick = v29.at || ''; o.lastTickFatal = v29.fatal || '';
     o.ok = true; o.primary = { th: v30Primary_('th'), en: v30Primary_('en') }; o.providerPaused = down;
     o.summary = o.rows.map(function (r) { return r.title + ' (' + (r.lang === 'en' ? 'อังกฤษ' : 'ไทย') + '): อัดสำเร็จจริง ' + r.recorded + ' / ' + r.total + ' มาตรา (เหลือ ' + (r.total - r.recorded) + ')'; });
     return jsonOut_(o);
   };
 })(apiHttp_);
 
-CONFIG.BUILD = '20261206022501';
+CONFIG.BUILD = '20261206022714';
