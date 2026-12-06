@@ -20,6 +20,8 @@ async function api(method, p, body) {
   }
   throw new Error('retries exhausted ' + p);
 }
+// ช่อง sourceUrl ใน Strapi ยาวได้ 255 ตัว: ถ้ายาวเกิน ถอดรหัส %xx กลับเป็นอักษรไทย (สั้นกว่าและยังเปิดได้) แล้วตัดเฉพาะกรณีที่ยังเกิน
+const shortUrl = u => { u = u || ''; if (u.length > 255) { try { u = decodeURI(u); } catch (e) {} } return u.slice(0, 255); };
 const find = async (coll, field, val) => (await api('GET', `${coll}?filters[${field}][$eq]=${encodeURIComponent(val)}&pagination[pageSize]=1`)).data[0];
 async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } })); }
 (async () => {
@@ -32,7 +34,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
     const data = gz('s' + String(shard).padStart(3, '0') + '.json.gz'), secs = {}; data.forEach(e => { secs[e.id] = e.s; });
     for (const l of byShard[shard]) {
       const s = secs[l.id] || [];
-      const law = (await find('laws', 'lawId', l.id)) || (await api('POST', 'laws', { lawId: l.id, title: l.title, short: l.short || '', year: String(l.year || ''), status: l.status || '', source: l.source || '', sourceUrl: l.url || '', license: l.license || '', sectionCount: s.length, category: cats[l.cat].documentId })).data;
+      const law = (await find('laws', 'lawId', l.id)) || (await api('POST', 'laws', { lawId: l.id, title: l.title, short: l.short || '', year: String(l.year || ''), status: l.status || '', source: l.source || '', sourceUrl: shortUrl(l.url), license: l.license || '', sectionCount: s.length, category: cats[l.cat].documentId })).data;
       const have = (await api('GET', `law-sections?filters[law][lawId][$eq]=${encodeURIComponent(l.id)}&pagination[pageSize]=1`)).meta.pagination.total;
       if (have >= new Set(s.map(x => String(x[0]))).size) { nLaw++; if (nLaw % 25 === 0) console.log(`laws ${nLaw}/${laws.length} · sections +${nSec}`); continue; } // ครบแล้ว ข้ามทั้งฉบับ
       await pool(s, 8, async (x, k) => {
