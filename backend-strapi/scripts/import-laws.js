@@ -10,8 +10,10 @@ const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.arg
 const ONLY = arg('--laws') ? new Set(arg('--laws').split(',')) : null, LIMIT = Number(arg('--limit-laws') || 0);
 const gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DB, f))).toString('utf8'));
 async function api(method, p, body) {
-  for (let t = 0; t < 5; t++) {
-    const r = await fetch(URL0 + '/api/' + p, { method, headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify({ data: body }) : undefined });
+  for (let t = 0; t < 8; t++) {
+    let r;
+    try { r = await fetch(URL0 + '/api/' + p, { method, headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify({ data: body }) : undefined }); }
+    catch (e) { await new Promise(s => setTimeout(s, 2000 * (t + 1))); continue; } // เครือข่ายหลุดชั่วคราว → ลองใหม่
     if (r.ok) return r.json();
     if (r.status < 500 && r.status !== 429) throw new Error(method + ' ' + p + ' → ' + r.status + ' ' + (await r.text()).slice(0, 300));
     await new Promise(s => setTimeout(s, 1000 * (t + 1)));
