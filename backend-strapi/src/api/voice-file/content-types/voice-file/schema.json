@@ -5,7 +5,7 @@
     "singularName": "voice-file",
     "pluralName": "voice-files",
     "displayName": "ไฟล์เสียงมาตรา",
-    "description": "ไฟล์เสียงอ่านกฎหมายที่อัดล่วงหน้า (เชื่อมกับ audio/manifest.json)"
+    "description": "ไฟล์เสียงอ่านกฎหมายภาษาไทยที่อัดล่วงหน้า (ภาษาไทยเท่านั้น)"
   },
   "options": {
     "draftAndPublish": false
@@ -28,8 +28,7 @@
     "lang": {
       "type": "enumeration",
       "enum": [
-        "th",
-        "en"
+        "th"
       ],
       "default": "th"
     },

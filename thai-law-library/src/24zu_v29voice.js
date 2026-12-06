@@ -2,12 +2,12 @@
 /* ==========================================================================
    v29 — เสียงกฎหมาย (เสียงที่อัดเก็บไว้ทีละมาตรา)
    - ขอเสียง “ทั้งมาตรา” ครั้งเดียว (tts29) → มาตราที่อัดไว้แล้วเล่นได้ทันที
-   - ปุ่ม “เสียงภาษาไทย” / “เสียงภาษาอังกฤษ” แยกกัน (จำค่าที่เลือก)
+   - เสียงภาษาไทยเท่านั้น (v36: ยกเลิกเสียงภาษาอังกฤษและปุ่มเลือกภาษาเสียง)
    - ป๊อปอัพแสดงข้อความของมาตราที่กำลังอ่าน · ส่วนที่อ่านแล้วเป็นสีเขียวอ่อน · ปุ่ม × มุมบนขวา
    - ปุ่มย้อนกลับ/ถัดไปกดได้เสมอ (กดเสียงมาตราเดียว → คิวเป็นทั้งฉบับ เริ่มที่มาตรานั้น)
    - เตรียมเสียงมาตราถัดไปล่วงหน้า 2 มาตรา · ถ้ายังไม่ได้อัดและบริการเสียงไม่ว่าง ลองใหม่ให้อัตโนมัติ
    ========================================================================== */
-var V29C = { lang: (function () { try { return localStorage.getItem('tll.v29.lang') === 'en' ? 'en' : 'th'; } catch (e) { return 'th'; } })(), cache: {}, order: [], loading: {}, meta: null, retry: 0 };
+var V29C = { lang: 'th', cache: {}, order: [], loading: {}, meta: null, retry: 0 };
 (function () {
   var st = document.createElement('style');
   st.textContent = [
@@ -103,25 +103,17 @@ v18Play = (function (base) {
   };
 })(v18Play);
 
-function v29SetLang(l) {
-  l = l === 'en' ? 'en' : 'th'; if (l === V29C.lang) return;
-  V29C.lang = l; try { localStorage.setItem('tll.v29.lang', l); } catch (e) {}
-  $$('[data-v29lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v29lang') === l); });
-  if (V18.bar && V18.queue.length) v18PlayAt(V18.idx);
-}
+function v29SetLang() { V29C.lang = 'th'; } /* v36: เสียงภาษาไทยเท่านั้น */
 v18Bar = function () {
   if (V18.bar && V18.bar.isConnected) return V18.bar;
   V18.bar = h('<div class="v18-bar v29" role="dialog" aria-label="เสียงอ่านกฎหมาย">' +
     '<div class="v29-h"><div class="grow"><b id="v18T"></b><span id="v29Sub" class="small muted"></span></div><button class="v29-x" data-v18c="stop" aria-label="ปิด">' + ic('x') + '</button></div>' +
-    '<div class="v29-lang" role="group" aria-label="ภาษาเสียงอ่าน"><button data-v29lang="th">เสียงภาษาไทย</button><button data-v29lang="en">เสียงภาษาอังกฤษ</button></div>' +
     '<div class="v29-txt" id="v29Txt" aria-live="off"></div>' +
     '<div class="v18-c"><button class="icon-btn" data-v18c="prev" aria-label="มาตราก่อนหน้า">' + ic('skipB') + '</button><button class="icon-btn v18-pp" data-v18c="pp" aria-label="หยุดชั่วคราว">' + ic('pause') + '</button><button class="icon-btn" data-v18c="next" aria-label="มาตราถัดไป">' + ic('skipF') + '</button>' +
     '<div class="v25-rate" role="group" aria-label="ความเร็วเสียงอ่าน"><button class="icon-btn" data-v25r="-1" aria-label="อ่านช้าลง">−</button><b aria-live="polite"></b><button class="icon-btn" data-v25r="1" aria-label="อ่านเร็วขึ้น">+</button></div></div>' +
     '<div class="v29-st" id="v18S"></div></div>');
   document.body.appendChild(V18.bar);
-  $$('[data-v29lang]', V18.bar).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v29lang') === V29C.lang); });
   V18.bar.addEventListener('click', function (e) {
-    var L = e.target.closest('[data-v29lang]'); if (L) { e.stopPropagation(); v29SetLang(L.getAttribute('data-v29lang')); return; }
     var r = e.target.closest('[data-v25r]');
     if (r) { e.stopPropagation(); var steps = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2], cur = steps.indexOf(V25V.rate); if (cur < 0) cur = 3; v25SetRate(steps[Math.max(0, Math.min(steps.length - 1, cur + Number(r.getAttribute('data-v25r'))))]); return; }
     var b = e.target.closest('[data-v18c]'); if (!b) return;
@@ -138,7 +130,7 @@ v18Paint = function (status) {
   var b = v18Bar(), s = SECS[V18.queue[V18.idx]] || {}, l = LAWS[s.law] || {};
   $('#v18T', b).textContent = lawShort(l) + (s.no ? ' · มาตรา ' + s.no : '');
   var sub = $('#v29Sub', b); if (sub) sub.textContent = (s.name && !/^มาตรา/.test(s.name) ? s.name + ' · ' : '') + (V18.queue.length > 1 ? 'มาตราที่ ' + (V18.idx + 1) + ' จาก ' + fmtN(V18.queue.length) : '') ;
-  $('#v18S', b).textContent = status || (V29C.lang === 'en' ? 'เสียงภาษาอังกฤษ · เสียงผู้ชาย' : 'เสียงภาษาไทย · เสียงผู้ชาย') + (V29C.meta && V29C.meta.cached ? ' · เสียงที่อัดไว้' : '');
+  $('#v18S', b).textContent = status || 'เสียงภาษาไทย · เสียงผู้ชาย' + (V29C.meta && V29C.meta.cached ? ' · เสียงที่อัดไว้' : '');
   $('.v18-pp', b).innerHTML = ic(V18.playing ? 'pause' : 'play'); $('.v18-pp', b).setAttribute('aria-label', V18.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ');
   var pv = $('[data-v18c="prev"]', b), nx = $('[data-v18c="next"]', b);
   if (pv) pv.disabled = V18.idx <= 0; if (nx) nx.disabled = V18.idx >= V18.queue.length - 1;
