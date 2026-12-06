@@ -3,7 +3,7 @@
 <head>
 <script>(function(){try{var b=document.createElement("base");b.target="_top";(document.head||document.documentElement).appendChild(b);}catch(e){}})();</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>THAI LAW LIBRARY | คลังกฎหมาย</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11718,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261206033749', want: '', timer: 0 };
+var V25 = { build: '20261206043940', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -13946,7 +13946,7 @@ searchAll = (function (base) {
     '.p28-per button{white-space:normal;line-height:1.35;text-align:center;max-width:100%}' +
     '.p28-card .btn,.p27-card .btn,.p11-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;text-align:center;overflow-wrap:anywhere}' +
     '.p28-card,.p27-card,.p28-st>div,.mem26-tw{min-width:0;overflow-wrap:anywhere}' +
-    'html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
+    'html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
     '.lw29 .p11-actions{flex-direction:row}.lw29 .p11-actions [data-c]{order:0;margin-right:auto}.lw29 .p11-actions [data-ok]{order:1;margin-left:auto}.lw29 .p11-body{max-height:min(56vh,520px);overflow:auto}.lw29 .p11-body ol{padding-left:1.3em;margin:0}.lw29 .p11-body li{margin:0 0 9px;text-align:justify;text-align-last:left}' +
     '.lw29-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}' +
     '.lw29-cat{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;min-width:0}' +
@@ -15098,6 +15098,46 @@ v18Audio = (function (base) {
   };
 })(v18Audio);
 try { setTimeout(v34Manifest, 1500); } catch (e) {}
+</script>
+<script>
+/* v35: ล็อกการซูม 100% ทุกสถานการณ์ (พักเครื่อง สลับแท็บ โหลดหน้า แตะช่องกรอก หมุนจอ) · ไม่กระทบการพิมพ์ */
+(function () {
+  if (window.__v35zoom) return; window.__v35zoom = 1;
+  var VP = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  var d = document;
+  function meta() {
+    var ms = d.querySelectorAll('meta[name="viewport"]'), m = ms[0];
+    for (var i = 1; i < ms.length; i++) ms[i].parentNode.removeChild(ms[i]);
+    if (!m) { m = d.createElement('meta'); m.name = 'viewport'; (d.head || d.documentElement).appendChild(m); }
+    return m;
+  }
+  function lock(force) {
+    var m = meta(), vv = window.visualViewport, off = vv && Math.abs((vv.scale || 1) - 1) > 0.001;
+    if (off || force) {
+      m.setAttribute('content', VP.replace('initial-scale=1.0', 'initial-scale=0.9999'));
+      setTimeout(function () { meta().setAttribute('content', VP); }, 30);
+    } else if (m.getAttribute('content') !== VP) m.setAttribute('content', VP);
+  }
+  var st = d.createElement('style');
+  st.textContent = '@media screen{html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important;touch-action:pan-x pan-y;max-width:100vw;overflow-x:clip}' +
+    'input,textarea,select,[contenteditable="true"],[contenteditable=""]{font-size:16px !important}}';
+  (d.head || d.documentElement).appendChild(st);
+  lock();
+  var stop = function (e) { if (e.cancelable) e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { d.addEventListener(ev, stop, { passive: false }); });
+  d.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) stop(e); }, { passive: false });
+  d.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length > 1) stop(e); }, { passive: false });
+  window.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey) stop(e); }, { passive: false });
+  d.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && /^(=|\+|-|_|0)$/.test(e.key)) stop(e); });
+  d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') { lock(true); setTimeout(lock, 250); } });
+  window.addEventListener('pageshow', function () { lock(true); });
+  window.addEventListener('focus', function () { lock(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { lock(true); }, 120); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(lock, 80); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(lock, 80); });
+  d.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) setTimeout(lock, 60); }, true);
+  if (d.readyState !== 'complete') window.addEventListener('load', function () { lock(); });
+})();
 </script>
 <script>
 /* ==========================================================================
