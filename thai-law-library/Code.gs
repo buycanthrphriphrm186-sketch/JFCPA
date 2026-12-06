@@ -9506,10 +9506,10 @@ function v33PrioWork_(until) {
       if (!secs.length) { v33Fail_(st, 'ไม่พบมาตราของ ' + v33LawName_(law) + ' ในฐานข้อมูล'); break; }
       if (st.si >= secs.length) { st.ph++; st.si = 0; continue; }
       var s = secs[st.si], r = v29Voice_(law, s.id, lang, { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
-      if (r.err) {
+      /* ไม่ข้ามมาตรา: นับเป็น "อัดสำเร็จ" ก็ต่อเมื่อมีไฟล์ใน Drive จริงเท่านั้น */
+      if (r.err || !r.file) {
         var k = law + '|' + lang + '|' + s.id; st.tries[k] = (st.tries[k] || 0) + 1;
-        if (st.tries[k] >= V33P.maxTry && r.code !== 'TTS_QUOTA') { st.si++; }   /* ข้ามไว้ก่อน — ขั้นตรวจไฟล์จะอัดซ้ำให้ */
-        v33Fail_(st, (r.code || 'TTS_FAIL') + ' มาตรา ' + s.no + ': ' + r.err); break;
+        v33Fail_(st, (r.code || 'SAVE_FAIL') + ' มาตรา ' + s.no + ' (ครั้งที่ ' + st.tries[k] + '): ' + (r.err || 'บันทึกไฟล์ลง Drive ไม่สำเร็จ') + ' · รายละเอียดผู้ให้บริการดูได้ที่ชีต ErrorLog (tts30.' + prov + ')'); break;
       }
       if (!r.cached) { st.today++; st.made = (st.made || 0) + 1; }
       st.si++; st.err = '';
@@ -9574,4 +9574,16 @@ function apiVoice33_() {
 }
 ROUTES.voice33 = { fn: apiVoice33_, admin: true, limit: 60 };
 
-CONFIG.BUILD = '20261205193915';
+/* หลักฐานความคืบหน้าแบบสาธารณะ (ตัวเลขเท่านั้น ไม่มีคีย์/ข้อมูลส่วนตัว): ?api=voice33 */
+apiHttp_ = (function (base) {
+  return function (p) {
+    if (String(p.api || '') !== 'voice33') return base(p);
+    var o = apiVoice33_(), down = {};
+    ['botnoi', 'eleven', 'openai', 'gemini'].forEach(function (k) { down[k] = v30IsDown_(k); });
+    o.ok = true; o.primary = { th: v30Primary_('th'), en: v30Primary_('en') }; o.providerPaused = down;
+    o.summary = o.rows.map(function (r) { return r.title + ' (' + (r.lang === 'en' ? 'อังกฤษ' : 'ไทย') + '): อัดสำเร็จจริง ' + r.recorded + ' / ' + r.total + ' มาตรา (เหลือ ' + (r.total - r.recorded) + ')'; });
+    return jsonOut_(o);
+  };
+})(apiHttp_);
+
+CONFIG.BUILD = '20261206022501';
