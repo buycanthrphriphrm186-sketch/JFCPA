@@ -21,7 +21,7 @@ npm run develop        # http://localhost:1337/admin
 ```
 
 ## Deploy บน Railway
-1. New Project → Deploy from GitHub repo → เลือก repo นี้ · ตั้ง Root Directory = `backend-strapi` (ใช้ `Dockerfile` อัตโนมัติ)
+1. New Project → Deploy from GitHub repo → เลือก `buycanthrphriphrm186-sketch/JFCPA` branch `main` · Settings → Source → Root Directory = `backend-strapi` (อ่าน `railway.json` + `Dockerfile` อัตโนมัติ · build ใหม่เฉพาะเมื่อไฟล์ใน backend-strapi เปลี่ยน)
 2. Add → Database → PostgreSQL แล้วตั้งตัวแปร `DATABASE_URL=${{Postgres.DATABASE_URL}}`
 3. ใส่ตัวแปรตาม `.env.example` (APP_KEYS, API_TOKEN_SALT, ADMIN_JWT_SECRET, TRANSFER_TOKEN_SALT, JWT_SECRET, ENCRYPTION_KEY) ด้วยค่าที่สุ่มใหม่
 4. Settings → Networking → Generate Domain แล้วเข้า `/admin` เพื่อสร้างบัญชีผู้ดูแล
