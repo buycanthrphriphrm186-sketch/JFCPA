@@ -129,7 +129,7 @@ v25SetRate = function (r) {
         else if (t.id === 'v27More') { st.lim = lim + 150; refreshCurrent(); }
       };
       var inp = el.querySelector('#v27Q'), tm = null;
-      if (inp) inp.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { st.q = inp.value; store.set('ui', S.ui); refreshCurrent(); var x = document.getElementById('v27Q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); };
+      if (inp) inp.oninput = function () { var self = this; clearTimeout(tm); tm = setTimeout(function () { st.q = self.value;   /* v36: อ่านค่าจากช่องที่ผู้ใช้พิมพ์จริง (v23 คงช่องเดิมไว้และย้ายเฉพาะตัวจัดการ) */ store.set('ui', S.ui); refreshCurrent(); var x = document.getElementById('v27Q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); };
       return;
     }
     var r = baseView.apply(this, arguments);
