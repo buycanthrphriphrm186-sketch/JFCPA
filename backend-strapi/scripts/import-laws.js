@@ -33,6 +33,8 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
     for (const l of byShard[shard]) {
       const s = secs[l.id] || [];
       const law = (await find('laws', 'lawId', l.id)) || (await api('POST', 'laws', { lawId: l.id, title: l.title, short: l.short || '', year: String(l.year || ''), status: l.status || '', source: l.source || '', sourceUrl: l.url || '', license: l.license || '', sectionCount: s.length, category: cats[l.cat].documentId })).data;
+      const have = (await api('GET', `law-sections?filters[law][lawId][$eq]=${encodeURIComponent(l.id)}&pagination[pageSize]=1`)).meta.pagination.total;
+      if (have >= new Set(s.map(x => String(x[0]))).size) { nLaw++; if (nLaw % 25 === 0) console.log(`laws ${nLaw}/${laws.length} · sections +${nSec}`); continue; } // ครบแล้ว ข้ามทั้งฉบับ
       await pool(s, 8, async (x, k) => {
         const sid = l.id + '-' + x[0];
         if (await find('law-sections', 'sectionId', sid)) return;
