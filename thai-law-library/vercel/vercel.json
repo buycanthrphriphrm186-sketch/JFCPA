@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/((?!auth).*)",
+      "source": "/((?!auth|court-sim).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -60,6 +60,35 @@
       ]
     },
     {
+      "source": "/court-sim(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-myeV5FZmEcl104oRX4Na7FIWyA74s+GeND2J6d1eRnk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; media-src 'self' blob: data: https://cdn.jsdelivr.net https://raw.githubusercontent.com; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), payment=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
       "source": "/(.*).png",
       "headers": [
         {
@@ -92,6 +121,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=60"
+        }
+      ]
+    },
+    {
+      "source": "/court-sim/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
         }
       ]
     }

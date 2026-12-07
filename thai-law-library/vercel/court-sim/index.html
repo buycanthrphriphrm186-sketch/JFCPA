@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ศาลจำลอง – THAI COURT SIMULATOR</title>
+<meta name="description" content="เกมจำลองการพิจารณาคดีเพื่อการศึกษา จากคำพิพากษาศาลฎีกาจริง · THAI LAW LIBRARY">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/court-sim/css/game.css">
+<script type="importmap">{"imports":{"three":"/court-sim/vendor/three.module.min.js","three/addons/":"/court-sim/vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- ตัวโหลด -->
+<div id="loader" class="layer">
+  <img src="/logo.png" alt="" class="lg">
+  <h1>ศาลจำลอง</h1><p class="en">THAI COURT SIMULATOR</p>
+  <div class="bar"><i id="ldBar"></i></div><p id="ldTxt">กำลังเตรียมระบบ…</p>
+</div>
+
+<!-- ข้อความปฏิเสธความรับผิดชอบ (ต้องยอมรับก่อนเล่น) -->
+<div id="disc" class="layer modal-bg hide">
+  <div class="glass card">
+    <h2>ก่อนเริ่มเกม</h2>
+    <ul class="disc-list">
+      <li><b>เกมนี้เป็นการจำลองเพื่อการศึกษาเท่านั้น</b> ไม่ใช่คำแนะนำทางกฎหมาย และไม่ใช่การพิจารณาคดีจริงของศาลใด</li>
+      <li>ข้อเท็จจริงของคดีมาจากคำพิพากษาศาลฎีกาที่เผยแพร่ในชุดข้อมูลสาธารณะ (ปกปิดชื่อบุคคลแล้ว) และแสดงแหล่งที่มาทุกครั้ง</li>
+      <li>ตัวบทที่แสดงมาจากฐานข้อมูลกฎหมายของเว็บไซต์ (ตัวบทปัจจุบัน) อาจต่างจากตัวบทที่ใช้บังคับขณะเกิดเหตุในคดีจริง</li>
+      <li>คำตอบของพยานที่สร้างด้วย AI จะมีป้าย “AI จำลอง” กำกับเสมอ และอาจไม่ถูกต้อง ให้ยึดข้อความในคำพิพากษาเป็นหลัก</li>
+      <li>อาคารและห้องพิจารณาคดีในเกมเป็นแบบจำลองทั่วไป ไม่ใช่แบบอาคารจริงของศาลใดศาลหนึ่ง</li>
+    </ul>
+    <label class="chk"><input type="checkbox" id="discOk"> ข้าพเจ้าเข้าใจและยอมรับ</label>
+    <div class="row end"><a class="btn ghost" href="/">กลับหน้าเว็บไซต์</a><button class="btn gold" id="discGo" disabled>เข้าสู่เกม</button></div>
+  </div>
+</div>
+
+<!-- ปุ่มโลโก้ (เมนูหลัก) -->
+<button id="logoBtn" class="glass hide" aria-label="เมนูเกม"><img src="/logo.png" alt=""><span>เมนู</span></button>
+<div id="topInfo" class="glass hide"></div>
+
+<!-- เมนูหยุดเกม -->
+<div id="pause" class="layer modal-bg hide">
+  <div class="glass card pause-card">
+    <h2>หยุดเกมชั่วคราว</h2>
+    <p class="muted" id="pauseInfo"></p>
+    <div class="pause-row">
+      <button class="btn" id="pResume">เล่นต่อ<small>Resume</small></button>
+      <button class="btn" id="pRestart">เริ่มใหม่<small>Restart</small></button>
+      <button class="btn" id="pExit">ออก<small>Exit</small></button>
+    </div>
+    <div class="pause-row two">
+      <button class="btn ghost" id="pSave">บันทึกเกม</button>
+      <button class="btn ghost" id="pSettings">ตั้งค่า</button>
+    </div>
+    <div class="pause-row two">
+      <button class="btn ghost" id="pCase">ข้อมูลคดีและแหล่งที่มา</button>
+      <button class="btn ghost" id="pHelp">วิธีเล่น</button>
+    </div>
+    <p class="muted small" id="saveInfo"></p>
+  </div>
+</div>
+
+<!-- ตั้งค่า -->
+<div id="settings" class="layer modal-bg hide">
+  <div class="glass card">
+    <h2>ตั้งค่า</h2>
+    <h3>คุณภาพกราฟิก</h3>
+    <div class="seg" id="qSeg">
+      <button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button><button data-q="ultra">Ultra</button>
+    </div>
+    <p class="muted small" id="qDesc"></p>
+    <h3>เสียง</h3>
+    <label class="chk"><input type="checkbox" id="sNpcVoice"> อ่านคำพูดของตัวละครด้วยเสียง</label>
+    <label class="rng">ความดัง <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+    <h3>การควบคุม</h3>
+    <label class="rng">ความไวการหมุนกล้อง <input type="range" id="sSens" min="0.3" max="2" step="0.1"></label>
+    <div class="row end"><button class="btn gold" id="sClose">ปิด</button></div>
+  </div>
+</div>
+
+<!-- แผนที่: ข้อมูลจังหวัด -->
+<div id="mapHud" class="hide">
+  <div class="glass map-title"><b>เลือกจังหวัด</b><span>แตะจังหวัดบนแผนที่เพื่อดูรายชื่อศาล · หมุดสีทอง = ศาลที่เปิดให้เล่นในเฟสนี้</span></div>
+  <div id="provPop" class="glass hide"></div>
+  <p class="map-src glass small" id="mapSrc"></p>
+</div>
+
+<!-- เลือกบทบาท -->
+<div id="roleSel" class="layer modal-bg hide">
+  <div class="glass card wide">
+    <h2>เลือกบทบาท</h2>
+    <p class="muted" id="roleCase"></p>
+    <div class="roles">
+      <button class="role" data-r="judge"><b>ผู้พิพากษา</b><span>เริ่มที่ช่องจอดรถผู้พิพากษา ขึ้นบัลลังก์ ดำเนินกระบวนพิจารณา ถามพยาน และร่างคำพิพากษา</span></button>
+      <button class="role" data-r="prosecutor"><b>พนักงานอัยการ (โจทก์)</b><span>ซักถามพยานโจทก์ ถามค้านพยานจำเลย และร่างคำแถลงปิดคดี</span></button>
+      <button class="role" data-r="lawyer"><b>ทนายจำเลย</b><span>ถามค้านพยานโจทก์ ซักถามจำเลยซึ่งเบิกความเป็นพยาน และร่างคำแถลงปิดคดี</span></button>
+    </div>
+    <div class="row end"><button class="btn ghost" id="roleBack">กลับไปที่แผนที่</button></div>
+  </div>
+</div>
+
+<!-- HUD ในอาคาร -->
+<div id="hud" class="hide">
+  <div id="objective" class="glass"></div>
+  <div id="prompt" class="glass hide"></div>
+  <button id="actBtn" class="glass hide">กดเพื่อโต้ตอบ</button>
+  <div id="joy" class="hide"><i></i></div>
+  <p id="ctlHelp" class="glass small"></p>
+</div>
+
+<!-- แผงการพิจารณาคดี -->
+<div id="hearing" class="glass hide">
+  <div class="h-top"><span id="hStepNo"></span><b id="hTitle"></b><button class="icon" id="hMin" title="ย่อ/ขยาย">▾</button></div>
+  <div class="h-body" id="hBody"></div>
+  <div class="h-act" id="hAct"></div>
+</div>
+
+<!-- ถาม-ตอบพยาน -->
+<div id="qa" class="glass hide">
+  <div class="h-top"><b id="qaTitle"></b><button class="icon" id="qaClose" title="ปิด">✕</button></div>
+  <div class="qa-facts" id="qaFacts"></div>
+  <div class="qa-log" id="qaLog"></div>
+  <div class="qa-in">
+    <button class="icon mic" id="qaMic" title="พูดคำถาม">🎤</button>
+    <textarea id="qaTxt" rows="2" placeholder="พิมพ์คำถามถึงพยาน…"></textarea>
+    <button class="btn gold" id="qaSend">ถาม</button>
+  </div>
+  <p class="muted small" id="qaNote"></p>
+</div>
+
+<!-- ร่างคำพิพากษา / คำแถลงปิดคดี -->
+<div id="draft" class="layer modal-bg hide">
+  <div class="glass card wide tall">
+    <div class="h-top"><b id="dTitle"></b><button class="icon" id="dClose" title="ปิด">✕</button></div>
+    <p class="muted small" id="dNote"></p>
+    <div id="dFields" class="d-fields"></div>
+    <div class="row end wrap">
+      <button class="btn ghost" id="dSave">บันทึกร่าง</button>
+      <button class="btn ghost" id="dRead">อ่านออกเสียง</button>
+      <button class="btn gold" id="dDone">ส่งร่างและดูผลคดีจริง</button>
+    </div>
+  </div>
+</div>
+
+<!-- หน้าต่างข้อความทั่วไป -->
+<div id="sheet" class="layer modal-bg hide">
+  <div class="glass card wide tall">
+    <div class="h-top"><b id="shTitle"></b><button class="icon" id="shClose" title="ปิด">✕</button></div>
+    <div id="shBody" class="sh-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/config.js"></script>
+<script type="module" src="/court-sim/js/app.js"></script>
+</body>
+</html>

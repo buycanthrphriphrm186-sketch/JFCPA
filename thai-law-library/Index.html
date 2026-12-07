@@ -11718,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261206172631', want: '', timer: 0 };
+var V25 = { build: '20261207062442', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -15401,6 +15401,33 @@ VIEWS.mindmap = function (el) {
     var list = document.querySelector('.drawer .menu-list'), lw = list && list.querySelector('[data-v="lawwrite"]');
     if (lw && !list.querySelector('[data-v="mindmap"]')) {
       lw.insertAdjacentHTML('afterend', '<button class="menu-item" data-v="mindmap"><span class="mi">' + ic('layers') + '</span><span class="grow"><span class="mt">Mind Map</span><br><span class="ms">แผนผังความคิดรายมาตราแบบหนังสือสรุป: กล่องวรรค บทนิยาม อนุมาตรา พร้อมลูกศร · ป.พ.พ. ป.วิ.พ. ป.อ. ป.วิ.อ. รัฐธรรมนูญ และพระราชบัญญัติ</span></span></button>');
+    }
+    return r;
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+   v37 — ปุ่ม “ศาลจำลอง” ในเมนูหลัก (ใต้ Mind Map)
+   เกมเป็นหน้าแยกบน Vercel (/court-sim) เปิดในแท็บใหม่ ไม่โหลดอะไรของเกมในหน้าเว็บหลัก
+   สมาชิกที่เข้าสู่ระบบ: ขอตั๋วใช้ครั้งเดียว (gameTicket) แล้วส่งไปกับลิงก์ (#t=…) เพื่อใช้ AI/เสียง/บันทึกเกมในบัญชี
+   ========================================================================== */
+var CS37 = { url: 'https://thailawlibrary.vercel.app/court-sim/' };
+function cs37Open() {
+  var w = null; try { w = window.open('', '_blank'); } catch (e) {}
+  var go = function (u) { if (w && !w.closed) { try { w.location.href = u; return; } catch (e) {} } try { window.top.location.href = u; } catch (e) { location.href = u; } };
+  if (!S.token) { go(CS37.url); return; }
+  api('gameTicket', {}).then(function (r) { go(CS37.url + '#t=' + encodeURIComponent(r.t)); })
+    .catch(function (er) { toast('เปิดเกมในโหมดผู้เยี่ยมชม', (er && er.msg) || 'ขอสิทธิ์จากระบบไม่สำเร็จ', 'warn'); go(CS37.url); });
+}
+(function () {
+  var baseMenu = openMainMenu;
+  openMainMenu = function () {
+    var r = baseMenu.apply(this, arguments);
+    var list = document.querySelector('.drawer .menu-list'), mm = list && list.querySelector('[data-v="mindmap"]');
+    if (mm && !list.querySelector('[data-cs37]')) {
+      mm.insertAdjacentHTML('afterend', '<button class="menu-item" data-cs37="1"><span class="mi">' + ic('scale') + '</span><span class="grow"><span class="mt">ศาลจำลอง</span><br><span class="ms">THAI COURT SIMULATOR · เกม 3 มิติจำลองการพิจารณาคดีอาญาจากคำพิพากษาศาลฎีกาจริง (เพื่อการศึกษา) เปิดในแท็บใหม่</span></span>' + ic('chevR', 'chev') + '</button>');
+      list.querySelector('[data-cs37]').addEventListener('click', function () { var x = document.querySelector('.drawer [data-x]'); if (x) x.click(); cs37Open(); });
     }
     return r;
   };
