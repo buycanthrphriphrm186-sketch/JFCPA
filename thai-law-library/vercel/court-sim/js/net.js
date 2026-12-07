@@ -9,7 +9,8 @@ export function assetBase() {
   const q = new URLSearchParams(location.search).get('assets');
   if (q && /^\.?\/[\w\-./]*$/.test(q)) return q.endsWith('/') ? q : q + '/';
   if (GAME_SHA.startsWith('__')) return './assets/';
-  return 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + GAME_SHA + '/thai-law-library/game/';
+  // GitHub raw ตรึงกับ commit (jsDelivr ปฏิเสธคลังนี้เพราะเกินขนาดแพ็กเกจ 50 MB)
+  return 'https://raw.githubusercontent.com/' + REPO + '/' + GAME_SHA + '/thai-law-library/game/';
 }
 export async function getJSON(url) { const r = await fetch(url, { cache: 'force-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url); return r.json(); }
 

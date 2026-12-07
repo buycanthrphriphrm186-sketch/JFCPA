@@ -28,7 +28,7 @@ export class Player {
   place(x, z, yaw) { this.pos.set(x, this.world.floorY(x, z), z); this.yaw = yaw; this.camYaw = yaw; this.ch.root.position.copy(this.pos); this.ch.root.rotation.y = yaw; }
   sitAt(seat) {
     this.seat = seat; this.pos.set(seat.x, seat.y, seat.z); this.ch.root.position.set(seat.x, seat.y, seat.z); this.ch.root.rotation.y = seat.rot; this.ch.sit(0.46);
-    this.yaw = seat.rot - Math.PI; const fz = seat.z < -30 ? -22 : -28.5; this.camYaw = Math.atan2(-(0 - seat.x), -(fz - seat.z)); this.camPitch = seat.y > 1.6 ? 0.42 : 0.22; this.dist = 1.2;
+    this.yaw = seat.rot - Math.PI; const fz = seat.z < -30 ? -22 : -28.5; this.camYaw = Math.atan2(-(0 - seat.x), -(fz - seat.z)); this.camPitch = seat.y > 1.6 ? 0.3 : 0.2; this.dist = 1.2;
   }
   standUp() { if (!this.seat) return; const s = this.seat; this.seat = null; this.ch.stand(); const fx = Math.sin(s.rot) * 0.7, fz = Math.cos(s.rot) * 0.7; this.place(s.x + fx, s.z + fz, s.rot - Math.PI); this.dist = 3.4; this.camPitch = 0.28; }
   update(dt) {
@@ -53,7 +53,7 @@ export class Player {
     if (this.seat) {
       // นั่ง: กล้องอยู่ที่ศีรษะ มองไปทางด้านหน้าของที่นั่ง (หันได้)
       const a = this.camYaw + Math.PI, p = this.camPitch - 0.1;
-      this.cam.position.set(head.x - Math.sin(a) * 0.35, head.y + 0.12, head.z - Math.cos(a) * 0.35);
+      this.cam.position.set(head.x + Math.sin(a) * 0.3, head.y + 0.1, head.z + Math.cos(a) * 0.3);
       this.cam.lookAt(head.x + Math.sin(a) * Math.cos(p) * 5, head.y - Math.sin(p) * 5 + 0.1, head.z + Math.cos(a) * Math.cos(p) * 5);
       ch.root.visible = false;
     } else {
