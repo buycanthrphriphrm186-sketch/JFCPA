@@ -149,6 +149,7 @@ def publish_strapi(sha, laws):
 
 if __name__ == '__main__':
     if os.environ.get('VERIFY', '1') == '1': verify()
+    if os.environ.get('VERIFY_ONLY') == '1': sys.exit(0)   # ตรวจอย่างเดียว ยังไม่นำขึ้นระบบ
     sha, laws = publish_repo()
     if os.environ.get('STRAPI', '1') == '1':
         try: publish_strapi(sha, laws)
