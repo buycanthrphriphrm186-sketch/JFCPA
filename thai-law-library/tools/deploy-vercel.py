@@ -6,7 +6,7 @@ import os, sys, json, base64, time, urllib.request
 TEAM, PROJECT = 'team_LvCcdbrFhkVtEpJFE0iz8ib1', 'prj_OedAAFgarw3e9o9YbDtCtOWEUFB8'
 tok = os.environ.get('VERCEL_TOKEN', 'proxy-injected')
 d = os.path.join(os.path.dirname(__file__), '..', 'vercel'); files = []
-# รวมไฟล์ในโฟลเดอร์ย่อยด้วย (เช่น court-sim/) · ข้ามลิงก์สัญลักษณ์และไฟล์ซ่อน
+# รวมไฟล์ในโฟลเดอร์ย่อยด้วย · ข้ามลิงก์สัญลักษณ์และไฟล์ซ่อน
 for root, dirs, names in os.walk(d):
     dirs[:] = sorted(x for x in dirs if not x.startswith('.') and not os.path.islink(os.path.join(root, x)))
     for n in sorted(names):
