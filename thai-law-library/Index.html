@@ -11718,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261207185808', want: '', timer: 0 };
+var V25 = { build: '20261207190613', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -15548,32 +15548,42 @@ function pr39Strip(s) { return String(s || '').replace(/<[^>]*>/g, '').replace(/
 function pr39SecLabel(s) { return s.no === 'ฉบับเต็ม' ? 'ตัวบทฉบับเต็ม' : 'มาตรา ' + thd(s.no); }
 
 /* ---------- เอกสารพิมพ์ (CSS Paged Media) ---------- */
-function pr39Css(F) {
+function pr39Css(F, job) {
+  /* คำสั่งที่ 3: รูปแบบเดียวกับการพิมพ์คำพิพากษาศาลฎีกา (หัวกระดาษมีเส้นใต้ · ท้ายกระดาษมีเส้นบน · หัวข้อตัวหนาขีดเส้นใต้กึ่งกลาง)
+     บรรพ/ลักษณะ/หมวด/ส่วน (h2) ขึ้นหน้าใหม่ทุกครั้งที่เริ่มหัวข้อใหม่ · ชื่อมาตรา (h3) ไม่บังคับขึ้นหน้าใหม่ แต่ห้ามค้างท้ายหน้า */
   var ff = F && F.n && F.b ? '@font-face{font-family:"TH Sarabun New";src:url(' + F.n + ') format("woff");font-weight:normal}@font-face{font-family:"TH Sarabun New";src:url(' + F.b + ') format("woff");font-weight:bold}' : fontFace();
+  var mb = 'font-family:"TH Sarabun New",sans-serif;font-size:13pt;color:#000;';
+  var cs = function (t) { return '"' + String(t || '').replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ').replace(/</g, '\\3c ') + '"'; };   /* เบราว์เซอร์ส่วนใหญ่ไม่รองรับ string-set จึงใส่ข้อความหัว/ท้ายกระดาษตรง ๆ */
+  var lt = job && job.law ? cs(job.law.title) : 'string(lawt)', stp = job ? cs('พิมพ์เมื่อ ' + String(printStamp()).replace(/^วันที่ /, '')) : 'string(stamp)';
   return ff +
-    '@page{size:A4;margin:20mm 18mm 20mm 25mm;' +
-      '@top-left{content:string(lawt);font-family:"TH Sarabun New",sans-serif;font-size:11.5pt;color:#222;vertical-align:bottom;padding-bottom:4mm}' +
-      '@top-right{content:"คลังกฎหมาย · THAI LAW LIBRARY";font-family:"TH Sarabun New",sans-serif;font-size:11.5pt;color:#222;vertical-align:bottom;padding-bottom:4mm}' +
-      '@bottom-left{content:string(stamp);font-family:"TH Sarabun New",sans-serif;font-size:11pt;color:#333;vertical-align:top;padding-top:4mm}' +
-      '@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font-family:"TH Sarabun New",sans-serif;font-size:11.5pt;vertical-align:top;padding-top:4mm}}' +
+    '@page{size:A4 portrait;margin:2cm 2cm 1.9cm 3cm;' +
+      '@top-left{content:' + lt + ';' + mb + 'vertical-align:bottom;padding-bottom:3pt;border-bottom:.75pt solid #000;margin-bottom:6mm}' +
+      '@top-center{content:"";vertical-align:bottom;border-bottom:.75pt solid #000;margin-bottom:6mm}' +
+      '@top-right{content:"คลังกฎหมาย · THAI LAW LIBRARY";' + mb + 'font-weight:bold;vertical-align:bottom;padding-bottom:3pt;border-bottom:.75pt solid #000;margin-bottom:6mm}' +
+      '@bottom-left{content:' + stp + ';' + mb + 'vertical-align:top;padding-top:3pt;border-top:.75pt solid #000;margin-top:6mm}' +
+      '@bottom-center{content:"";vertical-align:top;border-top:.75pt solid #000;margin-top:6mm}' +
+      '@bottom-right{content:"หน้า " counter(page) " / " counter(pages);' + mb + 'vertical-align:top;padding-top:3pt;border-top:.75pt solid #000;margin-top:6mm}}' +
     '*{font-family:"TH Sarabun New","TH SarabunPSK",sans-serif !important;box-sizing:border-box;letter-spacing:0}' +
-    'html,body{margin:0;padding:0;background:#fff;color:#000}body{font-size:14pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.cover{text-align:center;margin:0 0 10pt;border-bottom:.8pt solid #000;padding-bottom:8pt}.cover img.lg{width:22mm;height:22mm;border-radius:50%}.cover .qr{float:right;width:18mm;height:18mm}' +
-    '.cover .br{font-size:13pt;font-weight:bold}.cover h1{font-size:16pt;font-weight:bold;margin:4pt 0 2pt;line-height:1.35;string-set:lawt content()}' +
-    '.cover .meta{font-size:12pt}.cover .stamp{font-size:11.5pt;string-set:stamp content()}' +
-    'h2{font-size:15pt;font-weight:bold;margin:12pt 0 4pt;line-height:1.4;break-after:avoid;page-break-after:avoid;text-align:center}' +
-    'h3{font-size:14pt;font-weight:bold;margin:9pt 0 2pt;line-height:1.4;break-after:avoid;page-break-after:avoid}' +
+    'html,body{margin:0;padding:0;background:#fff;color:#000}body{font-size:14pt;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.cover{text-align:center;margin:0 0 6pt}.cover img.lg{width:20mm;height:20mm;border-radius:50%}.cover .qr{float:right;width:18mm;height:18mm}' +
+    '.cover .br{font-size:13pt;font-weight:bold}.cover h1{font-size:16pt;font-weight:bold;text-decoration:underline;text-underline-offset:3pt;margin:6pt 0 4pt;line-height:1.45;string-set:lawt content()}' +
+    '.cover .meta{font-size:13pt}.cover .stamp{font-size:13pt;string-set:stamp content()}' +
+    '.cover:after{content:"";display:block;width:45%;margin:10pt auto 4pt;border-top:.75pt solid #000}' +
+    'h2{font-size:15pt;font-weight:bold;text-align:center;text-decoration:underline;text-underline-offset:3pt;margin:0 0 10pt;line-height:1.5;break-before:page;page-break-before:always;break-after:avoid;page-break-after:avoid}' +
+    'body>h2:first-of-type{break-before:auto;page-break-before:auto;margin-top:10pt}' +
+    'h3{font-size:14pt;font-weight:bold;margin:10pt 0 3pt;line-height:1.5;break-after:avoid;page-break-after:avoid;break-inside:avoid}' +
     'h3 .nm{font-weight:normal}' +
-    'p{margin:0 0 3pt;text-indent:2.5cm;text-align:justify;text-align-last:left;orphans:2;widows:2;overflow-wrap:anywhere;font-size:14pt}' +
+    'p{margin:0 0 4pt;text-indent:2.5em;text-align:justify;text-align-last:left;orphans:3;widows:3;overflow-wrap:anywhere;font-size:14pt}' +
+    'h3+p{break-before:avoid;page-break-before:avoid}' +
     'p.item{text-indent:0;padding-left:1.5cm}p.item.sub{padding-left:2.5cm}span.z{font-size:0}' +
-    '.sec{margin:0 0 6pt}.end{margin-top:14pt;border-top:.6pt solid #000;padding-top:5pt;font-size:11.5pt;line-height:1.45;break-inside:avoid}.end p{font-size:11.5pt;text-indent:0;text-align:left}' +
-    '@media screen{html{background:#5b6472}body{width:210mm;margin:12px auto 40px;padding:20mm 18mm 20mm 25mm;box-shadow:0 4px 18px rgba(0,0,0,.35)}}' +
+    '.sec{margin:0 0 6pt}.end{margin-top:16pt;border-top:.75pt solid #000;padding-top:6pt;font-size:12pt;line-height:1.5;break-inside:avoid}.end p{font-size:12pt;text-indent:0;text-align:left}' +
+    '@media screen{html{background:#5b6472}body{width:210mm;margin:12px auto 40px;padding:20mm 20mm 19mm 30mm;box-shadow:0 4px 18px rgba(0,0,0,.35)}}' +
     '@media screen and (max-width:820px){body{width:auto;margin:0;padding:14px}}';
 }
 function pr39DocHtml(job, body, F, qr) {
   var l = job.law, stamp = printStamp();
   var scope = job.scopeLabel + ' · ' + fmtN(job.secs.length) + ' มาตรา';
-  return '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(l.title) + ' — คลังกฎหมาย</title><style>' + pr39Css(F) + '</style></head><body>' +
+  return '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(l.title) + ' — คลังกฎหมาย</title><style>' + pr39Css(F, job) + '</style></head><body>' +
     '<div class="cover">' + (qr ? '<img class="qr" src="' + qr + '" alt="QR">' : '') + '<img class="lg" src="' + LOGO + '" alt=""><div class="br">คลังกฎหมาย · THAI LAW LIBRARY</div>' +
     '<h1>' + esc(l.title) + '</h1><div class="meta">' + esc(scope) + (l.status ? ' · สถานะ: ' + (typeof isRepealedTitle === 'function' && isRepealedTitle(l.title, l.status) ? 'ยกเลิกแล้ว' : 'มีผลบังคับใช้') : '') + '</div>' +
     '<div class="stamp">พิมพ์เมื่อ ' + esc(stamp) + '</div></div>' + body +
