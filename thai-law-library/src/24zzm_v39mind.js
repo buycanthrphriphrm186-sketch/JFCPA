@@ -77,6 +77,11 @@ var MM39_FS = { 0: 16, 1: 13, 2: 12.5, 3: 12 };
 function mm39Size(n, cols) {
   var w = cols[n.lv], pad = MM39.PAD, fs = MM39_FS[n.lv], lh = fs * MM39.PT * 1.32;
   n.w = w;
+  if (n.cont) {   // กล่อง “(ต่อ)” ของกิ่งแม่: คงข้อความหัวข้อเดิม ไม่ใส่ตัวบทซ้ำ
+    n.h = 2 * pad + n.lines.reduce(function (a, x) { return a + x.fs * MM39.PT * 1.32; }, 0);
+    n.kids.forEach(function (k) { mm39Size(k, cols); });
+    return;
+  }
   if (n.lv === 0) {
     n.lines = [{ t: n.title, fs: 16, b: true }].concat(mm39Wrap(n.sub || '', w - 2 * pad, 14, true).filter(String).map(function (t) { return { t: t, fs: 14, b: true }; }))
       .concat(mm39Wrap(n.law || '', w - 2 * pad, 12, false).map(function (t) { return { t: t, fs: 12, b: false }; }));
@@ -120,14 +125,16 @@ function mm39Split(n, H) {
     mm39Span(c); return c;
   });
 }
+function mm39PageH(kids) {   /* ความสูงจริงของแผ่นเมื่อจัดด้วยความกว้างตามความลึกของกิ่งในแผ่นนั้น */
+  var depth = Math.max(1, 1 + Math.max.apply(null, kids.map(mm39Depth).concat([0]))), cols = mm39Cols(depth);
+  return kids.reduce(function (a, k) { mm39Size(k, cols); return a + mm39Span(k); }, 0) + MM39.VG * 1.6 * Math.max(0, kids.length - 1);
+}
 function mm39Pages(root) {
-  var H = MM39.H, pages = [], cur = [], hh = 0;
-  root.kids.forEach(function (k) {
-    mm39Split(k, H).forEach(function (p) {
-      var add = p.span + (cur.length ? MM39.VG * 1.6 : 0);
-      if (cur.length && hh + add > H) { pages.push(cur); cur = []; hh = 0; add = p.span; }
-      cur.push(p); hh += add;
-    });
+  var H = MM39.H, pages = [], cur = [], pieces = [];
+  root.kids.forEach(function (k) { pieces = pieces.concat(mm39Split(k, H)); });   // แบ่งกิ่งใหญ่ด้วยความกว้างแคบสุด (ปลอดภัย)
+  pieces.forEach(function (p) {
+    if (cur.length && mm39PageH(cur.concat([p])) > H) { pages.push(cur); cur = []; }
+    cur.push(p);
   });
   if (cur.length || !pages.length) pages.push(cur);
   return pages;
@@ -167,11 +174,13 @@ function mm39Draw(n, xs, top, out) {
   return cy;
 }
 function mm39Svg(root, kids, pageNo, total) {
-  var depth = Math.max(1, mm39Depth(root)), cols = mm39Cols(depth), xs = [0], G = MM39.G;
+  /* ความกว้างคอลัมน์ตามความลึกของกิ่งในแผ่นนี้ (แผ่นที่ตื้นกว่าได้กล่องกว้างกว่า → สูงน้อยลง จึงยังพอดีหน้าเสมอ) */
+  var depth = Math.max(1, 1 + Math.max.apply(null, kids.map(mm39Depth).concat([0]))), cols = mm39Cols(depth), xs = [0], G = MM39.G;
   for (var i = 1; i < cols.length; i++) xs[i] = xs[i - 1] + cols[i - 1] + G;
+  kids.forEach(function (k) { mm39Size(k, cols); mm39Span(k); });
   var gap = MM39.VG * 1.6, kidsH = kids.reduce(function (a, k) { return a + k.span; }, 0) + gap * Math.max(0, kids.length - 1);
   var H = MM39.H, top = Math.max(0, (H - kidsH) / 2), out = [];
-  var r = Object.assign({}, root);
+  var r = Object.assign({}, root, { kids: [] });
   if (pageNo > 1) r.law = (root.law || '') + ' · (ต่อ ' + pageNo + '/' + total + ')';
   mm39Size(r, cols);
   var ry = (H - r.h) / 2;

@@ -173,7 +173,8 @@ function pr39Batch(job, from) {
     var joined = html.join('');
     var nSec = (joined.match(/data-s39=/g) || []).length;
     if (nSec !== list.length) throw new Error('จำนวนมาตราในชุดไม่ครบ (' + nSec + '/' + list.length + ')');
-    var src = list.map(function (s) { return pr39Strip(esc(s.text)); }).join(''), got = pr39Strip(out.join(''));
+    var tp = document.createElement('template'); tp.innerHTML = out.join('');   /* ถอดรหัส HTML จริง (รวม &quot; &#39;) แล้วเทียบกับตัวบทดิบ */
+    var src = list.map(function (s) { return String(s.text || '').replace(/\s+/g, ''); }).join(''), got = tp.content.textContent.replace(/\s+/g, '');
     if (src !== got) throw new Error('ตัวอักษรในชุดไม่ตรงกับตัวบท');
     return joined;
   });

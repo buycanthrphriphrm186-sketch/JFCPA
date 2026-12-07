@@ -40,3 +40,17 @@ v29FindSecs = (function (base) {
   };
 })(v29FindSecs);
 </script>
+<script>
+/* ดัชนีชื่อกฎหมาย: คั่นชื่อ/ชื่อย่อ/ปี/หมวด ด้วย “|” (v29N ไม่ลบอักขระนี้) — เดิมต่อกันจนชื่อที่ลงท้ายว่า “…รัฐธรรมนูญ” + ปี 2560
+   กลายเป็น “รัฐธรรมนูญ2560” ทำให้คำสั่ง คสช. ขึ้นก่อนรัฐธรรมนูญ พ.ศ. 2560 */
+v29Hay = function (l) { return l.__h39 || (l.__h39 = [l.title, l.short, l.year, l.cat].map(function (x) { return v29N(x || ''); }).join('|')); };
+v29LawScore = (function (base) {
+  return function (l, P) {
+    var sc = base.apply(this, arguments);
+    if (sc > 1 && sc < 100 && P && P.raw) {   // ชื่อกฎหมายขึ้นต้นด้วยคำแรกของคำค้น → อยู่ก่อนฉบับที่มีคำนั้นกลางชื่อ
+      var tk = v29Tokens(P.raw); if (tk.length && v29N(l.title).indexOf(v29N(tk[0])) === 0) sc += 5;
+    }
+    return sc;
+  };
+})(v29LawScore);
+</script>
