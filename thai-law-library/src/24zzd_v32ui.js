@@ -177,7 +177,8 @@
     '.focus .face .bar{display:flex !important;flex-wrap:nowrap !important;justify-content:space-between;align-items:center;gap:6px}',
     '.focus .face .bar .cbtn{min-width:44px;min-height:44px;height:44px;touch-action:manipulation}',
     '.focus .face.front .bar .cbtn.flipb{order:9;margin-left:auto;margin-right:0}',
-    '.focus .face.back .bar .cbtn.flipb{order:-1;margin-left:0;margin-right:auto}',
+    '.focus .face.back .bar .cbtn.flipb{order:9;margin-left:auto;margin-right:0}',
+    'html{scrollbar-gutter:stable}',
     '.focus .face.back .bar .cbtn:not(.flipb){width:44px;padding:0;justify-content:center}',
     '.focus .face.back .bar [data-act="fav"] span{display:none}',
     '@media (max-width:359px){.focus .face .bar{gap:3px}.focus .face.back .bar .cbtn.flipb span{display:none}.focus .face.back .bar .cbtn.flipb{width:44px;padding:0;justify-content:center}.focus .face .bar .cbtn{height:44px;min-height:44px}}'
