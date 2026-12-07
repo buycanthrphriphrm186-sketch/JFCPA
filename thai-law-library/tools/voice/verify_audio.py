@@ -2,7 +2,7 @@
 สถานะ: VERIFIED / MISSING / INVALID / CONTENT_MISMATCH / PENDING"""
 import json,os,re,sys,subprocess,difflib,time,numpy as np
 from faster_whisper import WhisperModel
-D=os.path.dirname(os.path.abspath(__file__));AUD=os.environ.get('OUT',os.path.join(D,'kaudio'));ST=os.path.join(AUD,'verify.json')
+D=os.path.dirname(os.path.abspath(__file__));AUD=os.environ.get('OUT',os.path.join(D,'kaudio'));ST=os.path.join(AUD,'verify%s.json'%(('.'+os.environ['WID']) if os.environ.get('WID') else ''))
 L=json.load(open(os.environ.get('LINES','lines.json')))
 st=json.load(open(ST)) if os.path.exists(ST) else {}
 THR=float(os.environ.get('THR','0.70'))
@@ -19,6 +19,25 @@ def num(s):
         o+= 'สิบ' if (p==1 and d==1) else 'ยี่สิบ' if (p==1 and d==2) else 'เอ็ด' if (p==0 and d==1 and len(s)>1) else N[d]+U[p]
     return o
 def norm(t): return re.sub(r'[^ก-๙]','',re.sub(r'\d+',lambda m:num(m.group()),t.translate(str.maketrans('๐๑๒๓๔๕๖๗๘๙','0123456789'))))
+def asr(seg,maxw=8.0):
+    """ถอดเสียงทีละช่วงสั้น (ตัดที่ช่วงเงียบระหว่างท่อนที่สร้าง) เพราะ whisper ถอดช่วงยาวเกิน ~30 วินาทีแล้วหยุด/เพี้ยน"""
+    fr=320;n=len(seg)//fr
+    if n==0: return ''
+    rms=np.sqrt((seg[:n*fr].reshape(n,fr)**2).mean(1));quiet=rms<max(0.01,float(np.median(rms))*0.08)
+    cuts=[];run=0
+    for i,q in enumerate(quiet):
+        run=run+1 if q else 0
+        if run==9: cuts.append(i-4)            # กลางช่วงเงียบ ≥ 0.18 วินาที
+    pts=[0];last=0
+    for c in cuts+[n]:
+        if (c-last)*fr/16000>maxw and pts[-1]!=last: pts.append(last)
+        last=c
+    pts.append(n);out=[]
+    for a,b in zip(pts,pts[1:]):
+        piece=seg[a*fr:b*fr]
+        if len(piece)<1600: continue
+        out.append(''.join(x.text for x in W.transcribe(piece,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0]))
+    return ' '.join(out)
 def fname(no): return re.sub(r'[^0-9A-Za-z๐-๙ก-ฮ]+','-',str(no)).strip('-')
 def check(law,s):
     f=os.path.join(AUD,law,'th',fname(s['no'])+'.mp3');r={'file':os.path.relpath(f,AUD)}
@@ -42,9 +61,10 @@ def check(law,s):
     marks=meta['marks']+[ddur];sims=[]
     for i,line in enumerate(s['read']):
         seg=pcm[int(marks[i]*16000):int(marks[i+1]*16000)]
-        txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0])
+        txt=asr(seg)
         a,b=norm(txt),norm(line)
-        sims.append(round(difflib.SequenceMatcher(None,a,b).ratio(),3) if b else 1.0)
+        # ความครบของเนื้อหา = สัดส่วนตัวอักษรของข้อความที่ต้องอ่านซึ่งพบตามลำดับในผลถอดเสียง (ไม่หักคะแนนจากคำเกินที่ ASR แต่งขึ้นเอง)
+        sims.append(round(sum(x.size for x in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks())/len(b),3) if b else 1.0)
         if i==0: r['asr_head']=txt.strip()[:100]
     r['sims']=sims;r['min_sim']=min(sims)
     r['status']='VERIFIED' if min(sims)>=THR else 'CONTENT_MISMATCH'
@@ -52,8 +72,11 @@ def check(law,s):
     return r
 only=(sys.argv[1] if len(sys.argv)>1 else 'K04,K03').split(',')
 for law in only:
-    for s in L[law]['secs']:
-        k=law+':'+s['no'];f=os.path.join(AUD,law,'th',fname(s['no'])+'.mp3')
+    for j,s in enumerate(L[law]['secs']):
+        if os.environ.get('NW') and j%int(os.environ['NW'])!=int(os.environ['WID']): continue
+        k=law+':'+s['no']
+        if os.environ.get('KEYS') and k not in os.environ['KEYS'].split(','): continue
+        f=os.path.join(AUD,law,'th',fname(s['no'])+'.mp3')
         if st.get(k,{}).get('status')=='VERIFIED' and os.path.exists(f) and st[k].get('size')==os.path.getsize(f): continue
         r=check(law,s);r['at']=time.strftime('%Y-%m-%d %H:%M:%S');st[k]=r
         print(r['at'],k,r['status'],r.get('min_sim',''),r.get('why',''),flush=True)

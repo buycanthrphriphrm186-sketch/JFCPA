@@ -20,7 +20,7 @@ def split(t,mx):
         out.append(t[:cut].strip());t=t[cut:].strip()
     if t: out.append(t)
     return out
-def synth(t,mx=180):
+def synth(t,mx=70):   # ท่อนยาว ~180 ตัวอักษรทำให้เสียงเพี้ยน (ตรวจด้วย ASR) จึงสังเคราะห์ทีละท่อนสั้น
     try:
         if len(t)>mx: raise ValueError('long')
         return [tts.generate(t)]
