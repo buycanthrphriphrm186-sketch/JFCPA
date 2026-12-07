@@ -4,7 +4,7 @@
  */
 const REPO = 'buycanthrphriphrm186-sketch/JFCPA', BR = 'claude/legal-ai-website-system-4h1org';
 /* ไฟล์ข้อมูลเกมตรึงกับ commit (แก้ค่า GAME_SHA เมื่อปรับปรุงไฟล์ในโฟลเดอร์ thai-law-library/game) */
-export const GAME_SHA = '__GAME_SHA__';
+export const GAME_SHA = '9f2ec5f124f5b586096dff4a3644875c3d4089b5';
 export function assetBase() {
   const q = new URLSearchParams(location.search).get('assets');
   if (q && /^\.?\/[\w\-./]*$/.test(q)) return q.endsWith('/') ? q : q + '/';
