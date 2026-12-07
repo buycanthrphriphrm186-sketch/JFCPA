@@ -7,6 +7,8 @@ const URL0 = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, 
 const DB = process.env.LAW_DB_DIR || path.join(__dirname, '..', '..', 'thai-law-library', 'db');
 if (!TOKEN) { console.error('ต้องตั้งค่า STRAPI_TOKEN'); process.exit(1); }
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+// คิวพร้อมกัน (ค่าเริ่มต้น 4) และหน่วงเวลาต่อคำขอของแต่ละคิว (ค่าเริ่มต้น 400ms)
+const QUEUES = Math.max(1, Number(process.env.IMPORT_QUEUES || 4)), DELAY_MS = Math.max(0, Number(process.env.IMPORT_DELAY_MS || 400));
 const ONLY = arg('--laws') ? new Set(arg('--laws').split(',')) : null, LIMIT = Number(arg('--limit-laws') || 0);
 const gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DB, f))).toString('utf8'));
 async function api(method, p, body) {
@@ -23,7 +25,7 @@ async function api(method, p, body) {
 // ช่อง sourceUrl ใน Strapi ยาวได้ 255 ตัว: ถ้ายาวเกิน ถอดรหัส %xx กลับเป็นอักษรไทย (สั้นกว่าและยังเปิดได้) แล้วตัดเฉพาะกรณีที่ยังเกิน
 const shortUrl = u => { u = u || ''; if (u.length > 255) { try { u = decodeURI(u); } catch (e) {} } return u.slice(0, 255); };
 const find = async (coll, field, val) => (await api('GET', `${coll}?filters[${field}][$eq]=${encodeURIComponent(val)}&pagination[pageSize]=1`)).data[0];
-async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } })); }
+async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); if (DELAY_MS) await new Promise(s => setTimeout(s, DELAY_MS)); } })); }
 (async () => {
   const idx = gz('index.json.gz'); let laws = idx.laws.filter(l => !ONLY || ONLY.has(l.id)); if (LIMIT) laws = laws.slice(0, LIMIT);
   const cats = {}; let order = 0;
@@ -37,7 +39,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
       const law = (await find('laws', 'lawId', l.id)) || (await api('POST', 'laws', { lawId: l.id, title: l.title, short: l.short || '', year: String(l.year || ''), status: l.status || '', source: l.source || '', sourceUrl: shortUrl(l.url), license: l.license || '', sectionCount: s.length, category: cats[l.cat].documentId })).data;
       const have = (await api('GET', `law-sections?filters[law][lawId][$eq]=${encodeURIComponent(l.id)}&pagination[pageSize]=1`)).meta.pagination.total;
       if (have >= new Set(s.map(x => String(x[0]))).size) { nLaw++; if (nLaw % 25 === 0) console.log(`laws ${nLaw}/${laws.length} · sections +${nSec}`); continue; } // ครบแล้ว ข้ามทั้งฉบับ
-      await pool(s, 8, async (x, k) => {
+      await pool(s, QUEUES, async (x, k) => {
         const sid = l.id + '-' + x[0];
         if (await find('law-sections', 'sectionId', sid)) return;
         try { await api('POST', 'law-sections', { sectionId: sid, no: String(x[0]), name: x[1] || '', text: x[2] || '', order: k, law: law.documentId }); } catch (e) { if (!/must be unique/.test(e.message)) throw e; return; }
