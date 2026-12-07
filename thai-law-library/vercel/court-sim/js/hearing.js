@@ -6,17 +6,20 @@
  * ป้ายกำกับทุกข้อความ: real = ข้อความจากคำพิพากษาจริง · sim = ฉากจำลองประกอบการเล่น (ไม่มีในคำพิพากษา) · ai = สร้างด้วย AI
  */
 export const LAW_SHORT = { K01: 'ป.พ.พ.', K02: 'ป.อ.', K03: 'ป.วิ.พ.', K04: 'ป.วิ.อ.' };
-export const ROLE_TH = { judge: 'ผู้พิพากษา', prosecutor: 'พนักงานอัยการ (โจทก์)', lawyer: 'ทนายจำเลย' };
+export const ROLE_TH = { judge: 'ผู้พิพากษา', prosecutor: 'พนักงานอัยการ (โจทก์)', lawyer: 'ทนายจำเลย', defendant: 'จำเลย', witness: 'ผู้เสียหาย (พยานโจทก์)', clerk: 'เจ้าหน้าที่หน้าบัลลังก์', security: 'เจ้าหน้าที่รักษาความปลอดภัย', public: 'ประชาชนผู้เข้าฟังการพิจารณา' };
+/** คู่ความที่ถามพยานได้ (ป.วิ.พ. ม.117) และศาล — บทบาทอื่นเป็นผู้ร่วมกระบวนพิจารณาหรือผู้สังเกตการณ์ */
+export const CAN_ASK = r => r === 'judge' || r === 'prosecutor' || r === 'lawyer';
 
 /** ใครถามพยานในช่วงใด ตาม ป.วิ.พ. ม.117 (ฝ่ายที่อ้างพยานซักถาม · อีกฝ่ายถามค้าน · ฝ่ายที่อ้างถามติง) */
 export function askMode(wid, role) {
+  if (!CAN_ASK(role)) return null;
   const callerSide = wid === 'pw1' ? 'prosecutor' : 'lawyer';
   if (role === 'judge') return { mode: 'court', label: 'ศาลถามพยาน' };
   return role === callerSide ? { mode: 'exam', label: 'ซักถาม / ถามติง (ฝ่ายที่อ้างพยาน)' } : { mode: 'cross', label: 'ถามค้าน (คู่ความอีกฝ่าย)' };
 }
 
 export function buildSteps(c, role) {
-  const S = [];
+  const S = [], party = role === 'prosecutor' || role === 'lawyer';
   const sec = (law, no, note) => ({ t: 'law', law, no, note });
   const say = (who, text, lab) => ({ t: 'say', who, text, lab });
   S.push({ id: 'open', title: 'เปิดการพิจารณา', speaker: 'judge', body: [
@@ -49,9 +52,9 @@ export function buildSteps(c, role) {
   S.push({ id: 'dw1', title: 'สืบพยานจำเลย: จำเลยเบิกความ', speaker: 'dw1', witness: 'dw1', body: [
     { t: 'facts', wid: 'dw1' }, { t: 'exhibit', id: 'จ.7' },
     sec('K03', '112'), sec('K03', '117')] });
-  S.push({ id: 'closing', title: 'แถลงปิดคดี', speaker: role === 'judge' ? 'pros' : 'self', draft: role !== 'judge' ? 'closing' : null, body: [
+  S.push({ id: 'closing', title: 'แถลงปิดคดี', speaker: party ? 'self' : 'pros', draft: party ? 'closing' : null, body: [
     { t: 'note', text: 'เมื่อสืบพยานจำเลยเสร็จ โจทก์และจำเลยมีอำนาจแถลงปิดคดีของตนด้วยปาก หรือหนังสือ หรือทั้งสองอย่าง' },
-    role === 'judge' ? say('คู่ความ', 'โจทก์และจำเลยยื่นคำแถลงปิดคดี', 'sim') : { t: 'note', text: 'กดปุ่ม “ร่างคำแถลงปิดคดี” เพื่อเขียนคำแถลงปิดคดีของฝ่ายท่าน' },
+    !party ? say('คู่ความ', 'โจทก์และจำเลยยื่นคำแถลงปิดคดี', 'sim') : { t: 'note', text: 'กดปุ่ม “ร่างคำแถลงปิดคดี” เพื่อเขียนคำแถลงปิดคดีของฝ่ายท่าน' },
     sec('K04', '174', 'วรรคสาม: แถลงปิดคดี')] });
   S.push({ id: 'judgment', title: role === 'judge' ? 'ร่างคำพิพากษา' : 'ศาลอ่านคำพิพากษา', speaker: 'judge', draft: role === 'judge' ? 'judgment' : null, body: role === 'judge' ? [
     { t: 'note', text: 'กดปุ่ม “ร่างคำพิพากษา” แล้วเขียนตามข้อสำคัญที่คำพิพากษาต้องมีอย่างน้อย 9 ข้อ เมื่อส่งร่างแล้ว ระบบจะแสดงคำพิพากษาจริงทั้งสามชั้นศาลให้เปรียบเทียบ' },

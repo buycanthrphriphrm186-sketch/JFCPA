@@ -125,9 +125,35 @@
       if (m.tll === 'sess-get') { var v = null; try { v = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (x) {} e.source.postMessage({ tll: 'sess', token: v && v.token || '', member: v && v.member || null }, e.origin); }
       else if (m.tll === 'sess-set' && typeof m.token === 'string' && m.token.length < 400) localStorage.setItem(SK, JSON.stringify({ token: m.token, member: m.member || null, at: Date.now() }));
       else if (m.tll === 'sess-del') localStorage.removeItem(SK);
+      else if (m.tll === 'game-open') { openGame(typeof m.t === 'string' && /^[A-Za-z0-9_-]{16,80}$/.test(m.t) ? m.t : ''); try { e.source.postMessage({ tll: 'game-ack' }, e.origin); } catch (x) {} }
       else if (m.tll === 'reload') { var fr = document.getElementById('app'); if (fr && Date.now() - (window.__tllRl || 0) > 60000) { window.__tllRl = Date.now(); var u = fr.src; fr.src = 'about:blank'; setTimeout(function () { fr.src = u; }, 50); } }
     } catch (x) {}
   });
+  /* v38: ศาลจำลองเปิดในแท็บเดิม — ซ้อนกรอบเกมเต็มจอเหนือเว็บไซต์ (เว็บไซต์หลักยังคงสถานะเดิมอยู่ด้านหลัง) · ออกจากเกม = ปิดกรอบเกม */
+  var openGame = function (t) {
+    if (document.getElementById('game')) return;
+    var g = document.createElement('iframe');
+    g.id = 'game'; g.title = 'ศาลจำลอง – THAI COURT SIMULATOR';
+    g.allow = 'fullscreen; microphone; autoplay; screen-wake-lock'; g.setAttribute('allowfullscreen', '');
+    g.src = '/court-sim/' + (t ? '#t=' + encodeURIComponent(t) : '');
+    g.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#0b1422';
+    document.body.appendChild(g);
+    var a = document.getElementById('app'); if (a) a.style.visibility = 'hidden';
+    try { history.pushState({ tllGame: 1 }, '', '#court-sim'); } catch (x) {}
+  };
+  var closeGame = function (fromPop) {
+    var g = document.getElementById('game'); if (!g) return;
+    g.src = 'about:blank'; g.remove();
+    var a = document.getElementById('app'); if (a) a.style.visibility = '';
+    if (!fromPop && location.hash === '#court-sim') { try { history.back(); } catch (x) {} }
+  };
+  window.addEventListener('message', function (e) {
+    var g = document.getElementById('game'), m = e.data;
+    if (!g || e.origin !== location.origin || e.source !== g.contentWindow || !m || m.tll !== 'game-exit') return;
+    closeGame(false);
+  });
+  window.addEventListener('popstate', function () { if (location.hash !== '#court-sim') closeGame(true); });
+  if (location.hash === '#court-sim') { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} }
   var t0 = setTimeout(function () { open(URL0); }, 1200);
   fetch(EXTRA + '?t=' + Math.floor(Date.now() / 60000), { credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(t0); open(j && RE.test(String(j.primary || '')) ? j.primary : URL0);

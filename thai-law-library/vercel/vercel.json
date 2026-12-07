@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; frame-src https://script.google.com https://*.googleusercontent.com https://accounts.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://region1.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://script.google.com https://*.googleusercontent.com https://accounts.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://region1.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -18,7 +18,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), payment=(), geolocation=(self \"https://script.google.com\" \"https://*.googleusercontent.com\")"
+          "value": "camera=(), microphone=(self), payment=(), geolocation=(self \"https://script.google.com\" \"https://*.googleusercontent.com\")"
         },
         {
           "key": "Strict-Transport-Security",
@@ -64,7 +64,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-myeV5FZmEcl104oRX4Na7FIWyA74s+GeND2J6d1eRnk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; media-src 'self' blob: data: https://cdn.jsdelivr.net https://raw.githubusercontent.com; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-myeV5FZmEcl104oRX4Na7FIWyA74s+GeND2J6d1eRnk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; media-src 'self' blob: data: https://cdn.jsdelivr.net https://raw.githubusercontent.com; connect-src 'self' https://datasets-server.huggingface.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -84,7 +84,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         }
       ]
     },

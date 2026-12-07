@@ -66,6 +66,7 @@ export async function loadCharacter(name, opts = {}) {
 const Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 const qFrom = (x, y, z) => new THREE.Quaternion().setFromEuler(E.set(x, y, z, 'XYZ'));
 
+const ARM_FWD = -1; // ทิศหมุนแกน x ของต้นแขนที่ทำให้แขนยกไปข้างหน้า (ตรวจจากภาพทดสอบ)
 export class Character {
   constructor(name, scene) {
     this.name = name; this.root = new THREE.Group(); this.root.add(scene); this.scene = scene;
@@ -93,14 +94,24 @@ export class Character {
     const sw = Math.sin(ph) * 0.42 * walk, breathe = Math.sin(t * 1.6) * 0.015;
     // แขน: ลดลงข้างลำตัว + แกว่งขณะเดิน
     const armL = qFrom(-sw * 0.8, 0, 0).multiply(qFrom(0, 0, -this.armDrop.l)), armR = qFrom(sw * 0.8, 0, 0).multiply(qFrom(0, 0, this.armDrop.r));
+    // เอื้อมมือหยิบของ (reach 1→0) / ถือร่ม (holdUp) — แขนขวายกไปข้างหน้า
+    this.reach = Math.max(0, (this.reach || 0) - dt * 1.4); const rw = Math.sin(this.reach * Math.PI);
+    const up = this.holdUp ? 1 : 0; this._up = THREE.MathUtils.lerp(this._up || 0, up, Math.min(1, dt * 5));
+    const fwdR = Math.max(rw * 1.15, this._up * 0.95);
+    if (fwdR > 0.001) armR.premultiply(qFrom(ARM_FWD * fwdR, 0, 0));
     set('upperarm_l', armL); set('upperarm_r', armR);
-    set('lowerarm_l', qFrom(-0.08 - walk * 0.15 - (this.state === 'sit' ? 0.9 : 0), 0, 0)); set('lowerarm_r', qFrom(-0.08 - walk * 0.15 - (this.state === 'sit' ? 0.9 : 0), 0, 0));
+    const sitBend = this.state === 'sit' ? 0.9 : 0;
+    set('lowerarm_l', qFrom(-0.08 - walk * 0.15 - sitBend, 0, 0)); set('lowerarm_r', qFrom(-0.08 - walk * 0.15 * (1 - this._up) - sitBend * (1 - rw) - this._up * 1.0 - rw * 0.25, 0, 0));
     set('spine_01', qFrom(breathe, Math.sin(ph) * 0.05 * walk, 0)); set('spine_03', qFrom(breathe * 0.6, 0, 0));
     if (this.state === 'sit') {
       set('thigh_l', qFrom(-Math.PI / 2 + 0.05, 0, 0.04)); set('thigh_r', qFrom(-Math.PI / 2 + 0.05, 0, -0.04));
       set('calf_l', qFrom(Math.PI / 2 - 0.05, 0, 0)); set('calf_r', qFrom(Math.PI / 2 - 0.05, 0, 0));
       set('foot_l', qFrom(0, 0, 0)); set('foot_r', qFrom(0, 0, 0));
       this.scene.position.y = (this.sitH + 0.09) - this.hipY;
+    } else if (this.state === 'air') {
+      set('thigh_l', qFrom(-0.55, 0, 0.03)); set('thigh_r', qFrom(-0.25, 0, -0.03));
+      set('calf_l', qFrom(0.9, 0, 0)); set('calf_r', qFrom(0.5, 0, 0)); set('foot_l', qFrom(0, 0, 0)); set('foot_r', qFrom(0, 0, 0));
+      this.scene.position.y = 0;
     } else {
       set('thigh_l', qFrom(-sw, 0, 0)); set('thigh_r', qFrom(sw, 0, 0));
       set('calf_l', qFrom(Math.max(0, Math.sin(ph - 1.2)) * 0.7 * walk, 0, 0)); set('calf_r', qFrom(Math.max(0, Math.sin(ph + Math.PI - 1.2)) * 0.7 * walk, 0, 0));
