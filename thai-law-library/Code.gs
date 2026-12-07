@@ -9298,29 +9298,7 @@ ex30Src_ = (function (base) {
   };
 })(ex30Src_);
 
-/* ---------- 3) อัดเสียงภาษาอังกฤษต่อจากภาษาไทย (ผู้ให้บริการหลักภาษาอังกฤษรายเดียว) ---------- */
-v29VoiceWork_ = (function (base) {
-  return function (st, until) {
-    st = base.apply(this, arguments) || st;
-    var v = st.v || {}; if (!v.all) return st;
-    var q = v29Queue_(), P = PropertiesService.getScriptProperties(), prov = v30Primary_('en');
-    var e = st.ve = st.ve || { li: 0, si: 0 }, day = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd');
-    if (e.day !== day) { e.day = day; e.today = 0; }
-    var cap = Number(P.getProperty('V32_PRERECORD_EN_DAILY') || 1500);
-    e.prov = prov; if (!prov) { e.err = 'ยังไม่ได้ตั้งค่าคีย์เสียงภาษาอังกฤษ'; return st; }
-    if (v30IsDown_(prov)) { e.err = prov + ' ไม่พร้อมชั่วคราว'; return st; }
-    while (Date.now() < until - 20000 && e.today < cap) {
-      var lawId = q[e.li]; if (!lawId) { e.all = true; break; }
-      var secs = sectionsOfLaw_(lawId);
-      if (e.si >= secs.length) { e.li++; e.si = 0; continue; }
-      var r = v29Voice_(lawId, secs[e.si].id, 'en', { budgetMs: Math.max(5000, until - Date.now() - 5000), primaryOnly: true });
-      if (r.err) { e.err = String(r.err).slice(0, 160); break; }
-      if (!r.cached) { e.today++; e.made = (e.made || 0) + 1; }
-      e.si++; e.err = '';
-    }
-    return st;
-  };
-})(v29VoiceWork_);
+/* ---------- 3) (v39) ยกเลิกการอัดเสียงภาษาอังกฤษ — ระบบเสียงเป็นภาษาไทยเท่านั้น ---------- */
 
 /** จำนวนมาตรารายฉบับจากชีต Sections (อ่านครั้งเดียว แคช 6 ชั่วโมง) */
 function v32Counts_() {
@@ -9450,7 +9428,7 @@ ex30Tick = (function (base) {
    - ใช้สถานะแยก (V33_PRIO) ไม่แก้สถานะงานอัดเสียงเดิม · งานตั้งชื่อมาตรายังทำงานตามปกติ
    - ระหว่างนี้งานอัดเสียงฉบับอื่นจะรอ แล้วทำต่อจากจุดเดิมเมื่อสองฉบับนี้ครบ
    ========================================================================== */
-var V33P = { laws: ['K03', 'K04'], phases: [['K03', 'th'], ['K04', 'th'], ['K03', 'en'], ['K04', 'en']], minBytes: 1024, maxTry: 3 };
+var V33P = { laws: ['K03', 'K04'], phases: [['K03', 'th'], ['K04', 'th']], minBytes: 1024, maxTry: 3 };
 
 /* รายการมาตราให้ตรงกับที่หน้าเว็บแสดง (ฐานข้อมูล GitHub) ถ้ามีมากกว่าชีต Sections */
 var V33_SECS = {};
@@ -9741,5 +9719,32 @@ function apiMiss36_(p) {
   return { ok: true };
 }
 ROUTES.miss36 = { fn: apiMiss36_, auth: true, limit: 30 };
+/* ==========================================================================
+   v39 — ระบบเสียงภาษาไทยเท่านั้น
+   - ปฏิเสธการสร้าง/เล่นเสียงภาษาอังกฤษทุกเส้นทาง (v29Voice_)
+   - ทยอยย้ายไฟล์เสียงภาษาอังกฤษเดิม (t29_en_*.wav) ในโฟลเดอร์แคชเสียงไปถังขยะ ครั้งละไม่เกิน 200 ไฟล์ ต่อรอบงานเบื้องหลัง
+   ========================================================================== */
+v29Voice_ = (function (base) {
+  return function (lawId, secId, lang, opt) {
+    if (lang === 'en') return { code: 'LANG_OFF', err: 'ระบบให้บริการเสียงภาษาไทยเท่านั้น' };
+    return base.call(this, lawId, secId, 'th', opt);
+  };
+})(v29Voice_);
 
-CONFIG.BUILD = '20261207134555';
+function v39PurgeEnglishAudio_(until) {
+  var P = PropertiesService.getScriptProperties();
+  if (P.getProperty('V39_EN_PURGED') === '1') return 0;
+  var n = 0, folder = v29AudioFolder_(), it = folder.searchFiles("title contains 't29_en_' and trashed = false");
+  while (it.hasNext() && n < 200 && Date.now() < until) { try { it.next().setTrashed(true); n++; } catch (e) { break; } }
+  if (!it.hasNext()) P.setProperty('V39_EN_PURGED', '1');
+  P.setProperty('V39_EN_TRASHED', String(Number(P.getProperty('V39_EN_TRASHED') || 0) + n));
+  return n;
+}
+v29VoiceWork_ = (function (base) {
+  return function (st, until) {
+    try { v39PurgeEnglishAudio_(Math.min(until - 25000, Date.now() + 20000)); } catch (e) {}
+    return base.apply(this, arguments);
+  };
+})(v29VoiceWork_);
+
+CONFIG.BUILD = '20261207140317';
