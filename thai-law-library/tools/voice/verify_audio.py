@@ -58,6 +58,31 @@ def check(law,s):
     if p.returncode or p.stderr.strip() or abs(ddur-meta['dur'])>0.3: r.update(status='INVALID',why='decode: rc=%s err=%s dur=%.2f/%.2f'%(p.returncode,p.stderr[:120],ddur,meta['dur']));return r
     # 3) เนื้อหาตรง: ข้อความใน meta ต้องตรงกับตัวบทปัจจุบัน + ถอดเสียงทีละบรรทัดเทียบกับข้อความอ่าน
     if meta.get('read')!=s['read'] or meta.get('no')!=s['no'] or meta.get('law')!=law: r.update(status='CONTENT_MISMATCH',why='meta text differs from law text');return r
+    if meta.get('cmarks'):
+        # ตรวจระดับท่อนสังเคราะห์: ทุกท่อนต้องมีความยาวเสียงสมเหตุสมผลกับจำนวนตัวอักษร (จับเสียงขาด/ยืด)
+        # และถอดเสียงเทียบข้อความของท่อน: ท่อนแรกของทุกบรรทัด + ทุกท่อนลำดับคู่ (STEP) → ความครบ ≥ CTHR ต่อท่อน
+        cm=meta['cmarks'];sims=[];bad=[]
+        if ''.join(c[3] for c in cm).replace(' ','')!=''.join(s['read']).replace(' ',''): r.update(status='CONTENT_MISMATCH',why='chunks do not cover read text');return r
+        step=int(os.environ.get('STEP','2'));cthr=float(os.environ.get('CTHR','0.60'))
+        for ci,(li,a0,a1,ct) in enumerate(cm):
+            cps=len(ct.replace(' ',''))/max(.01,a1-a0)
+            if not (4<=cps<=30): bad.append('chunk %d rate %.1f c/s'%(ci,cps))
+            first=ci==0 or cm[ci-1][0]!=li
+            if not (first or ci%step==0): continue
+            seg=pcm[int(max(0,a0-.05)*16000):int((a1+.05)*16000)]
+            b=norm(ct)
+            if len(b)<12: continue   # ท่อนสั้นมาก (เช่น “(ยกเลิก)”) ASR ไม่มีบริบทพอ → ใช้การตรวจความยาวเสียงข้างบน
+            rc=lambda t: round(sum(x.size for x in difflib.SequenceMatcher(None,norm(t),b,autojunk=False).get_matching_blocks())/len(b),3)
+            txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0]);v=rc(txt)
+            if v<cthr:   # ถอดซ้ำแบบละเอียด (beam 5) ก่อนตัดสินว่าไม่ตรง
+                txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=5,condition_on_previous_text=False,vad_filter=False)[0]);v=max(v,rc(txt))
+            sims.append(v)
+            if ci==0: r['asr_head']=txt.strip()[:100]
+            if v<cthr: bad.append('chunk %d asr %.2f'%(ci,v))
+        r.update(sims=sims,min_sim=min(sims) if sims else 1.0,chunks=len(cm),asr_chunks=len(sims),mean_sim=round(sum(sims)/max(1,len(sims)),3))
+        r['status']='VERIFIED' if not bad and r['mean_sim']>=THR else 'CONTENT_MISMATCH'
+        if bad or r['status']!='VERIFIED': r['why']=('; '.join(bad[:4]) or 'mean asr %.2f < %.2f'%(r['mean_sim'],THR))
+        return r
     marks=meta['marks']+[ddur];sims=[]
     for i,line in enumerate(s['read']):
         seg=pcm[int(marks[i]*16000):int(marks[i+1]*16000)]
