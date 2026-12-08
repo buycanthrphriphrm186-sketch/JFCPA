@@ -57,7 +57,7 @@ socialButtons = function () { return ''; };
 /* ---------- ตัวบทกฎหมายไทย: แยกอนุมาตราคนละบรรทัด + ป้ายวรรค/อนุมาตราสีเขียว เลขไทย ---------- */
 var TH_LETTERS = 'กขคงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ';
 function splitInlineItems(line) {
-  var re = /(^|\s)\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)(?=\s)/g, m, toks = [];
+  var re = /(^|\s)\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)(?=\s|[ก-๙])/g, m, toks = [];   // รวมกรณีไม่มีเว้นวรรคหลังเลข เช่น “(๑)ให้จำคุก…”
   while ((m = re.exec(line))) {
     var pos = m.index + m[1].length, before = line.slice(Math.max(0, pos - 18), pos);
     if (/(มาตรา|อนุมาตรา|ข้อ|วรรค)\s*[0-9๐-๙\/]*\s*(?:\([0-9๐-๙]+\)\s*)*$/.test(before)) continue;

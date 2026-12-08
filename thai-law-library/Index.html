@@ -698,6 +698,14 @@ img.avatar{cursor:zoom-in}
 .pi-plus,.pi-send{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
 .pi-plus{background:var(--sky-50);color:var(--ink)}
 .pi-send{background:var(--black);color:var(--black-ink)}
+/* ล็อกปุ่มส่งของแชต AI ไว้ขวาบนของช่องพิมพ์ ทั้ง 2 รูปแบบ — ไม่ลงไปอยู่แถวล่าง และไม่เลื่อนเมื่อพิมพ์ข้อความยาว */
+.bolt-box{position:relative}
+.bolt-box>.xc23-w{display:block;width:auto;margin-right:54px}
+.bolt-box>.xc23-w>textarea{width:100%;box-sizing:border-box}
+.bolt-send{position:absolute;top:12px;right:12px}
+.pi-box{align-items:flex-start}
+.pi-box>.xc23-w{flex:1 1 auto;display:block;min-width:0}
+.pi-box>.xc23-w>textarea{width:100%;box-sizing:border-box}
 .pi-pop{position:absolute;left:8px;bottom:calc(100% + 8px);z-index:30;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow-2);padding:10px;min-width:min(280px,80vw);text-align:left;display:flex;flex-direction:column;gap:4px}
 .pi-note{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px;padding:0 10px}
 .pi-sug{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
@@ -5884,7 +5892,7 @@ socialButtons = function () { return ''; };
 /* ---------- ตัวบทกฎหมายไทย: แยกอนุมาตราคนละบรรทัด + ป้ายวรรค/อนุมาตราสีเขียว เลขไทย ---------- */
 var TH_LETTERS = 'กขคงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ';
 function splitInlineItems(line) {
-  var re = /(^|\s)\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)(?=\s)/g, m, toks = [];
+  var re = /(^|\s)\(\s*([0-9๐-๙]{1,3}|[ก-ฮ])\s*\)(?=\s|[ก-๙])/g, m, toks = [];   // รวมกรณีไม่มีเว้นวรรคหลังเลข เช่น “(๑)ให้จำคุก…”
   while ((m = re.exec(line))) {
     var pos = m.index + m[1].length, before = line.slice(Math.max(0, pos - 18), pos);
     if (/(มาตรา|อนุมาตรา|ข้อ|วรรค)\s*[0-9๐-๙\/]*\s*(?:\([0-9๐-๙]+\)\s*)*$/.test(before)) continue;
@@ -11718,7 +11726,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261208131459', want: '', timer: 0 };
+var V25 = { build: '20261208160259', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;

@@ -152,6 +152,14 @@ img.avatar{cursor:zoom-in}
 .pi-plus,.pi-send{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
 .pi-plus{background:var(--sky-50);color:var(--ink)}
 .pi-send{background:var(--black);color:var(--black-ink)}
+/* ล็อกปุ่มส่งของแชต AI ไว้ขวาบนของช่องพิมพ์ ทั้ง 2 รูปแบบ — ไม่ลงไปอยู่แถวล่าง และไม่เลื่อนเมื่อพิมพ์ข้อความยาว */
+.bolt-box{position:relative}
+.bolt-box>.xc23-w{display:block;width:auto;margin-right:54px}
+.bolt-box>.xc23-w>textarea{width:100%;box-sizing:border-box}
+.bolt-send{position:absolute;top:12px;right:12px}
+.pi-box{align-items:flex-start}
+.pi-box>.xc23-w{flex:1 1 auto;display:block;min-width:0}
+.pi-box>.xc23-w>textarea{width:100%;box-sizing:border-box}
 .pi-pop{position:absolute;left:8px;bottom:calc(100% + 8px);z-index:30;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow-2);padding:10px;min-width:min(280px,80vw);text-align:left;display:flex;flex-direction:column;gap:4px}
 .pi-note{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px;padding:0 10px}
 .pi-sug{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
