@@ -11718,7 +11718,7 @@ function jpPrint(r) {
  *  v25 (แสดงผลเป็นเวอร์ชัน 1.0.0)
  *  1) หน้าเว็บที่เปิดอยู่โหลดโค้ดใหม่เองเมื่อเซิร์ฟเวอร์มีเลข build ใหม่ (ไม่รบกวนขณะพิมพ์ ฟังเสียง หรือดูตัวอย่างก่อนพิมพ์)
  * ========================================================================= */
-var V25 = { build: '20261208041748', want: '', timer: 0 };
+var V25 = { build: '20261208131459', want: '', timer: 0 };
 function v25Busy() {
   try {
     if (Date.now() - (TYPE23.lastKey || 0) < 20000 || TYPE23.composing) return true;
@@ -15100,9 +15100,11 @@ v29Get = (function (base) {
       if (!f) { if (v34Full(s.law)) { var e = { code: 'AUDIO_MISSING', msg: 'ไม่พบไฟล์เสียงของมาตรานี้ · ระบบบันทึกไว้ให้ผู้ดูแลแล้ว' }; e.first = v34LogMissing(s, 'not in manifest'); throw e; } return null; }
       var path = s.law + '/' + lang + '/' + f, sha = V34.m.sha;
       var meta = function (pre) { return fetch(pre[0] + sha + pre[1] + path + '.mp3.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
-      return meta(V34.cdn).catch(function () { return meta(V34.raw); }).then(function (j) {
-        var url = V34.cdn[0] + sha + V34.cdn[1] + path + '.mp3';
-        var o = { url: url, net: url, alt: V34.raw[0] + sha + V34.raw[1] + path + '.mp3', lines: j.lines || [], marks: j.marks || [], dur: j.dur || 0, cached: true, lang: lang, id: id, omni: true };
+      /* แหล่งหลัก = GitHub raw (ตรึงตามรหัส commit · audio/mpeg · รองรับ range) · jsDelivr เป็นแหล่งสำรอง
+         (jsDelivr ปฏิเสธไฟล์บางส่วนเมื่อชุดไฟล์เกิน 50 MB → อุปกรณ์หนึ่งเล่นได้ อีกเครื่องเล่นไม่ได้) */
+      return meta(V34.raw).catch(function () { return meta(V34.cdn); }).then(function (j) {
+        var url = V34.raw[0] + sha + V34.raw[1] + path + '.mp3';
+        var o = { url: url, net: url, alt: V34.cdn[0] + sha + V34.cdn[1] + path + '.mp3', lines: j.lines || [], marks: j.marks || [], dur: j.dur || 0, cached: true, lang: lang, id: id, omni: true };
         try { if (window.V32 && V32.p) V32.p[id + '|' + lang] = V32.pace; } catch (e) {}   /* ไฟล์ตั้งความเร็วไว้แล้ว ไม่ชะลอซ้ำ */
         return v34Cached(url).then(function (blob) { if (blob) o.url = blob; V29C.cache[k] = o; V29C.order.push(k); return o; });
       }, function () {
