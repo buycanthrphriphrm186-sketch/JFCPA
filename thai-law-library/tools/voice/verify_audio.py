@@ -39,6 +39,12 @@ def asr(seg,maxw=8.0):
         out.append(''.join(x.text for x in W.transcribe(piece,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0]))
     return ' '.join(out)
 def fname(no): return re.sub(r'[^0-9A-Za-z๐-๙ก-ฮ]+','-',str(no)).strip('-')
+def phon(heard,want):
+    from pythainlp.transliterate import romanize
+    from pythainlp.tokenize import word_tokenize
+    R=lambda t:''.join(romanize(w,engine='royin') for w in word_tokenize(norm(t),engine='newmm'))
+    a,b=R(heard),R(want)
+    return round(sum(x.size for x in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks())/max(1,len(b)),3)
 def check(law,s):
     f=os.path.join(AUD,law,'th',fname(s['no'])+'.mp3');r={'file':os.path.relpath(f,AUD)}
     # 1) มีไฟล์จริง
@@ -76,6 +82,10 @@ def check(law,s):
             txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0]);v=rc(txt)
             if v<cthr:   # ถอดซ้ำแบบละเอียด (beam 5) ก่อนตัดสินว่าไม่ตรง
                 txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=5,condition_on_previous_text=False,vad_filter=False)[0]);v=max(v,rc(txt))
+            if v<cthr:   # เทียบตามเสียงอ่าน (ถอดเป็นอักษรโรมันแบบราชบัณฑิตฯ) เพื่อไม่นับคำพ้องเสียงที่ ASR สะกดผิด เช่น ศาล/สาร ค่า/ข้า ทรัพย์/ซับ
+                pv=phon(txt,ct)
+                if pv>=cthr: r.setdefault('phonetic',[]).append(ci)
+                v=max(v,pv)
             sims.append(v)
             if ci==0: r['asr_head']=txt.strip()[:100]
             if v<cthr: bad.append('chunk %d asr %.2f'%(ci,v))
