@@ -82,7 +82,7 @@ def check(law,s):
             txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=1,condition_on_previous_text=False,vad_filter=False)[0]);v=rc(txt)
             if v<cthr:   # ถอดซ้ำแบบละเอียด (beam 5) ก่อนตัดสินว่าไม่ตรง
                 txt=''.join(x.text for x in W.transcribe(seg,language='th',beam_size=5,condition_on_previous_text=False,vad_filter=False)[0]);v=max(v,rc(txt))
-            if v<cthr:   # เทียบตามเสียงอ่าน (ถอดเป็นอักษรโรมันแบบราชบัณฑิตฯ) เพื่อไม่นับคำพ้องเสียงที่ ASR สะกดผิด เช่น ศาล/สาร ค่า/ข้า ทรัพย์/ซับ
+            if v<max(cthr,THR):   # เทียบตามเสียงอ่าน (ถอดเป็นอักษรโรมันแบบราชบัณฑิตฯ) เพื่อไม่นับคำพ้องเสียงที่ ASR สะกดผิด เช่น ศาล/สาร ค่า/ข้า ทรัพย์/ซับ
                 pv=phon(txt,ct)
                 if pv>=cthr: r.setdefault('phonetic',[]).append(ci)
                 v=max(v,pv)
@@ -113,6 +113,20 @@ for law in only:
         if os.environ.get('KEYS') and k not in os.environ['KEYS'].split(','): continue
         f=os.path.join(AUD,law,'th',fname(s['no'])+'.mp3')
         if st.get(k,{}).get('status')=='VERIFIED' and os.path.exists(f) and st[k].get('size')==os.path.getsize(f): continue
+        if os.environ.get('SHARE'):   # ตัวตรวจหลายตัวทำงานคู่กัน: ข้ามมาตราที่ตัวอื่นตรวจผ่าน/กำลังตรวจอยู่ (ไฟล์ขนาดเดียวกัน)
+            import glob
+            other=None
+            for g in glob.glob(os.path.join(D,'kverify.*.json')):
+                if os.path.abspath(g)==os.path.abspath(ST): continue
+                try: o=json.load(open(g)).get(k)
+                except Exception: o=None
+                if o and o.get('status')=='VERIFIED' and os.path.exists(f) and o.get('size')==os.path.getsize(f): other=o;break
+            lock=os.path.join(D,'vlock',k.replace(':','_').replace('/','_')+'.lock')
+            if other: st[k]=other;continue
+            os.makedirs(os.path.dirname(lock),exist_ok=True)
+            try: fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY);os.close(fd)
+            except FileExistsError:
+                if time.time()-os.path.getmtime(lock)<3600: continue
         r=check(law,s);r['at']=time.strftime('%Y-%m-%d %H:%M:%S');st[k]=r
         print(r['at'],k,r['status'],r.get('min_sim',''),r.get('why',''),flush=True)
         json.dump(st,open(ST+'.tmp','w'),ensure_ascii=False);os.replace(ST+'.tmp',ST)

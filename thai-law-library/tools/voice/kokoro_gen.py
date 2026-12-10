@@ -43,7 +43,9 @@ def synth(t,mx=70):
     return out
 sil=lambda s: np.zeros(int(SR*s),dtype=np.float32)
 q=[(law,L[law]['title'],s) for law in only for s in L[law]['secs']]
-for n,(law,title,s) in enumerate(q):
+QI=list(enumerate(q))
+if os.environ.get('REV'): QI=QI[::-1]
+for n,(law,title,s) in QI:
     if n%nw!=wid: continue
     if os.environ.get('KEYS') and law+':'+s['no'] not in os.environ['KEYS'].split(','): continue
     d=os.path.join(OUT,law,'th');os.makedirs(d,exist_ok=True);mp3=os.path.join(d,fname(s['no'])+'.mp3')
