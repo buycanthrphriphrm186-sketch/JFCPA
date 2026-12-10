@@ -8,6 +8,7 @@ OUT=os.environ.get('OUT',os.path.join(os.path.dirname(os.path.abspath(__file__))
 wid,nw=int(sys.argv[1]),int(sys.argv[2]);only=(sys.argv[3] if len(sys.argv)>3 else 'K04,K03').split(',')
 L=json.load(open(os.environ.get('LINES','lines.json')))
 tts=TTS(K+'kokoro_thai.onnx',K+'thai_som.npy',config_path=K+'config.json',speed=SPEED)
+tts_slow=TTS(K+'kokoro_thai.onnx',K+'thai_som.npy',config_path=K+'config.json',speed=float(os.environ.get('NUMSPEED','0.6')))   # อ่านเลขมาตราช้าลง
 def fname(no): return re.sub(r'[^0-9A-Za-z๐-๙ก-ฮ]+','-',str(no)).strip('-')
 def split(t,mx):
     """ตัดข้อความเป็นท่อนไม่เกิน mx ตัวอักษร ที่ขอบเขตคำเท่านั้น (ช่องว่าง หรือขอบคำจากตัวตัดคำ pythainlp)
@@ -16,7 +17,7 @@ def split(t,mx):
     t=t.strip();out=[];gap=''
     while len(t)>mx:
         w=t[:mx];cut=-1
-        for pat in (r'\s(?=\()',r'[;:]\s',r'\s(?!ๆ)'):
+        for pat in (r'\s(?=อนุมาตรา\s)',r'\s(?=วรรค)',r'\s(?=\()',r'[;:,]\s',r'\s(?!ๆ)'):
             ms=[m.start() for m in re.finditer(pat,w) if m.start()>mx*0.4]
             if ms: cut=ms[-1];break
         if cut<1:
@@ -44,16 +45,22 @@ sil=lambda s: np.zeros(int(SR*s),dtype=np.float32)
 q=[(law,L[law]['title'],s) for law in only for s in L[law]['secs']]
 for n,(law,title,s) in enumerate(q):
     if n%nw!=wid: continue
+    if os.environ.get('KEYS') and law+':'+s['no'] not in os.environ['KEYS'].split(','): continue
     d=os.path.join(OUT,law,'th');os.makedirs(d,exist_ok=True);mp3=os.path.join(d,fname(s['no'])+'.mp3')
     if os.path.exists(mp3) and os.path.exists(mp3+'.json'): continue
     t0=time.time();parts=[];marks=[];cmarks=[];pos=0
     for li,line in enumerate(s['read']):
         marks.append(round(pos/SR,2))
-        segs=synth(line)
+        line=re.sub(r'\s{2,}',' ',line.replace('[',' ').replace(']',' ')).strip()
+        if li==0 and ' มาตรา ' in line:   # หัวมาตรา: ชื่อกฎหมาย | เว้น | "มาตรา …" อ่านช้า
+            h1,h2=line.rsplit(' มาตรา ',1);segs=[(h1,tts.generate(h1)),('มาตรา '+h2,tts_slow.generate('มาตรา '+h2))];gaps=[0.45]
+        else:
+            segs=synth(line,int(os.environ.get('MX','70')))
+            gaps=[0.55 if re.match(r'(อนุมาตรา|วรรค)',segs[k+1][0]) else 0.3 for k in range(len(segs)-1)]
         for k,(ct,a) in enumerate(segs):
             cmarks.append([li,round(pos/SR,2),round((pos+len(a))/SR,2),ct])   # ท่อน: บรรทัด, เริ่ม, จบ, ข้อความที่สังเคราะห์
             parts.append(a.astype(np.float32));pos+=len(a)
-            if k<len(segs)-1: g=sil(0.25);parts.append(g);pos+=len(g)
+            if k<len(segs)-1: g=sil(gaps[k]);parts.append(g);pos+=len(g)
         g=sil(0.6 if li==0 else (0.3 if li==len(s['read'])-1 else 1.0));parts.append(g);pos+=len(g)
     a=np.concatenate(parts);pk=np.abs(a).max()
     if pk>0: a=a*(0.89/pk)

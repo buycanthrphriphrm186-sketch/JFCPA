@@ -72,7 +72,7 @@ def check(law,s):
         step=int(os.environ.get('STEP','2'));cthr=float(os.environ.get('CTHR','0.60'))
         for ci,(li,a0,a1,ct) in enumerate(cm):
             cps=len(ct.replace(' ',''))/max(.01,a1-a0)
-            if not (4<=cps<=30): bad.append('chunk %d rate %.1f c/s'%(ci,cps))
+            if not (cps<=30 and (cps>=4 or len(ct.replace(' ',''))<15)): bad.append('chunk %d rate %.1f c/s'%(ci,cps))   # ท่อนสั้น (เช่น เลขมาตราที่อ่านช้าโดยตั้งใจ) ไม่ใช้เกณฑ์ขั้นต่ำ
             first=ci==0 or cm[ci-1][0]!=li
             if not (first or ci%step==0): continue
             seg=pcm[int(max(0,a0-.05)*16000):int((a1+.05)*16000)]
