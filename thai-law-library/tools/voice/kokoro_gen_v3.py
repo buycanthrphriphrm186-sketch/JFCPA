@@ -143,20 +143,26 @@ def rclean(r):
     r = re.sub(r'\s*[,;:.]+\s*', ' ', r)
     return re.sub(r'\s{2,}', ' ', r).strip()
 
+REFW = re.compile(r'(มาตรา|อนุมาตรา|วรรค|ข้อ|ทับ)\s*$')
+REFN = re.compile(r'\s*(ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|นว|ทศ|ทับ)(\s|$)')
+def okcut(text, i):
+    """ไม่ตัดท่อนระหว่าง "มาตรา/อนุมาตรา/วรรค/ข้อ/ทับ" กับเลขที่ตามมา หรือก่อน ทวิ ตรี … (เลขมาตราต้องอ่านต่อเนื่องในการเรียกเดียว)"""
+    return not REFW.search(text[:i]) and not REFN.match(text[i:])
+
 def pieces(text, mx):
     """ตัดเนื้อความยาวเป็นท่อน ≤ mx ตัวอักษร ที่ช่องว่าง (ไม่ตัดหน้า ๆ) ท่อนท้ายสั้นกว่า 25 ตัวอักษรรวมกับท่อนก่อนหน้า"""
     text = text.strip(); out = []
     while len(text) > mx:
         w = text[:mx]; cut = -1
         for pat in (r'\s(?=อนุมาตรา\s)', r'\s(?=วรรค)', r'[;:,]\s', r'\s(?!ๆ)'):
-            ms = [m.start() for m in re.finditer(pat, w) if m.start() > mx * 0.45]
+            ms = [m.start() for m in re.finditer(pat, w) if m.start() > mx * 0.45 and okcut(text, m.start())]
             if ms: cut = ms[-1]; break
         if cut < 1:
             from pythainlp.tokenize import word_tokenize
             pos = 0; bs = []
             for tok in word_tokenize(text[:mx + 40], engine='newmm', keep_whitespace=True):
                 pos += len(tok); bs.append(pos)
-            bs = [b for b in bs if mx * 0.45 < b <= mx and text[b:b + 1] not in ('ๆ', ' ')]
+            bs = [b for b in bs if mx * 0.45 < b <= mx and text[b:b + 1] not in ('ๆ', ' ') and okcut(text, b)]
             cut = bs[-1] if bs else mx
         out.append(text[:cut].strip()); text = text[cut:].strip()
     if text:

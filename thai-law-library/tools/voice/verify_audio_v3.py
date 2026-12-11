@@ -43,6 +43,22 @@ def rom(t):
 def pscores(heard, want):
     a, b = rom(heard), rom(want); m = match(a, b)
     return m / max(1, len(b)), m / max(1, len(a))
+_G2P = [None]
+def ipa(t):
+    """ถอดเป็นหน่วยเสียง (พจนานุกรมเดียวกับเครื่องสร้างเสียง) แล้วตัดวรรณยุกต์/ขอบพยางค์ เทียบ "เสียงที่ได้ยิน" กับ "เสียงที่ควรอ่าน"
+    เช่น ASR สะกด มูลนิธิ ว่า "มูลละนิที" ซึ่งออกเสียงเหมือนกัน"""
+    if _G2P[0] is None:
+        from fastthaig2p.g2p import G2P
+        _G2P[0] = G2P()
+        for w, x in G.get('PRON', {}).items(): _G2P[0]._ipa[w] = x
+    out = []
+    for w in re.findall(r'[ก-๙]+', norm(t) and re.sub(r'\d+', lambda m: num(m.group()), t.translate(TD))):
+        try: out.append(_G2P[0].convert(w))
+        except Exception: out.append(w)
+    return re.sub(r'[^a-zɐ-ʯβθʔːɛɔɤɯ]', '', ''.join(out).replace('tɕʰ', 'c').replace('tɕ', 'c'))
+def iscores(heard, want):
+    a, b = ipa(heard), ipa(want); m = match(a, b)
+    return m / max(1, len(b)), m / max(1, len(a))
 def tr(model, seg, beam):
     return ''.join(x.text for x in model.transcribe(seg, language='th', beam_size=beam, condition_on_previous_text=False, vad_filter=False)[0])
 def judge(seg, want):
@@ -52,6 +68,9 @@ def judge(seg, want):
         if r < RTHR or p < PTHR:
             pr, pp = pscores(h, want)
             if pr >= r and pp >= p: r, p, how = pr, pp, how + '+phon'
+        if r < RTHR or p < PTHR:
+            ir, ip = iscores(h, want)
+            if min(ir, ip) > min(r, p): r, p, how = ir, ip, how.split('+')[0] + '+ipa'
         if (min(r, p) > min(best[0], best[1])): best = (r, p, h, how)
         if r >= RTHR and p >= PTHR: break
     return best
