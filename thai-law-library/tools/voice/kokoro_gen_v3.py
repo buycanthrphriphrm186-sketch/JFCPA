@@ -26,7 +26,7 @@ PRON = {  # คำ → IPA ที่ถูกต้อง (ตรวจแล้
     'อนุมาตรา': '/ʔa˨˩.nu˦˥.maːt̚˥˩.traː˧/',
 }
 P = dict(secno=0.12, title=0.42, head=0.95, label=0.38, para=1.15, item=0.8, sub=0.7, piece=0.38, space=0.13, end=0.4)
-tts = TTS(K + 'kokoro_thai.onnx', K + 'thai_som.npy', config_path=K + 'config.json', speed=SPEED)
+tts = TTS(K + 'kokoro_thai.onnx', K + 'thai_som.npy', config_path=K + 'config.json', speed=SPEED, intra_op_threads=int(os.environ.get('KTH', '0')))
 for w, ipa in PRON.items(): tts._g2p._ipa[w] = ipa
 WORDS = ['หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า', 'สิบ']
 def ordw(n): return WORDS[n - 1] if 1 <= n <= 10 else num(str(n))
@@ -164,9 +164,19 @@ def pieces(text, mx):
         else: out.append(text)
     return out
 
+def note_live(sec, u):
+    """หมายเหตุการแก้ไขเพิ่มเติม: อ่านออกเสียงเฉพาะเมื่อถ้อยคำที่แก้ไข (ในเครื่องหมายคำพูด) ยังไม่อยู่ในตัวบทหลัก
+    (ฐานข้อมูลบางมาตรายังไม่ได้รวมการแก้ไขเข้าตัวบท ถ้าไม่อ่านหมายเหตุ ผู้ฟังจะได้ยินแต่ข้อความเดิม) · หมายเหตุที่รวมแล้วเป็นเพียงประวัติ ไม่อ่าน"""
+    q = re.findall(r'“(.+?)”', u['t'])
+    if not q: return False
+    nz = lambda t: re.sub(r'[\s“”"]', '', t.translate(TD))
+    q = re.sub(r'^มาตรา\s*[๐-๙0-9/]+(\s*(ทวิ|ตรี|จัตวา|เบญจ))?\s*', '', max(q, key=len))
+    main = nz(' '.join(x['t'] for x in sec['units'] if x['k'] != 'note'))
+    return bool(nz(q)[:80]) and nz(q)[:80] not in main
+
 def plan(title, sec):
     """แผนการอ่านหนึ่งมาตรา → [(บรรทัดที่แสดง, ช่วงเงียบก่อนบรรทัด, [(ข้อความอ่าน, เว้นหลังท่อน)...] ...)]"""
-    units = [u for u in sec['units'] if u['k'] != 'note']
+    units = [u for u in sec['units'] if u['k'] != 'note' or note_live(sec, u)]
     multi = sum(1 for u in units if u['k'] == 'p') > 1
     no = sec['no'].translate(TD) if False else sec['no']
     lines = [(title + ' มาตรา ' + no, 0.0, [[(title, P['title'], False), ('มาตรา', P['secno'], False), (secno_read(no), 0, False)]])]
@@ -178,6 +188,8 @@ def plan(title, sec):
             body = t
         elif u['k'] == 'item':
             m = re.match(r'^\(?\s*([0-9๐-๙]+)\s*\)\s*', t); label = 'อนุมาตรา ' + num(m.group(1).translate(TD)); body = t[m.end():]; gap = P['item']; show = t
+        elif u['k'] == 'note':
+            label = ''; body = t.replace('[', ' ').replace(']', ' '); gap = P['para']; show = t
         else:
             m = re.match(r'^\(\s*([ก-ฮ])\s*\)\s*', t); label = 'อนุมาตรา ' + m.group(1) + 'อ'; body = t[m.end():]; gap = P['sub']; show = t
         r = rclean(clean(body))
