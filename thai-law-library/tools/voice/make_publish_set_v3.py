@@ -4,10 +4,15 @@ import json, glob, os, re, sys, shutil
 NEW = [x for x in sys.argv[1].split(',') if x]; D = sys.argv[2]; PREV = os.environ.get('PREV', 'pub6')
 fn = lambda no: re.sub(r'[^0-9A-Za-z๐-๙ก-ฮ]+', '-', no).strip('-')
 ST3 = json.load(open('bn/struct3.json'))
-V3 = {}
+V3L = {}   # ผลตรวจทุกไฟล์สถานะ: เลือกผลที่ VERIFIED และขนาดไฟล์ตรงกับไฟล์ปัจจุบัน
 for g in sorted(glob.glob('kverify3.[0-9]*.json')):
     for k, v in json.load(open(g)).items():
-        if v.get('status') == 'VERIFIED': V3[k] = v
+        if v.get('status') == 'VERIFIED': V3L.setdefault(k, []).append(v)
+class _V(dict):
+    def get(self, k, d=None):
+        law, no = k.split(':', 1); f = 'kaudio3/%s/th/%s.mp3' % (law, fn(no)); sz = os.path.getsize(f) if os.path.exists(f) else -2
+        return next((v for v in V3L.get(k, []) if v.get('size') == sz), d)
+V3 = _V()
 old = json.load(open(os.path.join(PREV, 'verify.json')))
 REPO_AUDIO = os.environ.get('REPO_AUDIO', '/home/user/JFCPA/thai-law-library/audio')
 os.makedirs(D, exist_ok=True); m = {}; bad = []
