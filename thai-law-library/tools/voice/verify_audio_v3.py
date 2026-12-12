@@ -73,7 +73,7 @@ def judge(seg, want):
             if min(ir, ip) > min(r, p): r, p, how = ir, ip, how.split('+')[0] + '+ipa'
         if (min(r, p) > min(best[0], best[1])): best = (r, p, h, how)
         if r >= RTHR and p >= PTHR: break
-    if (best[0] < RTHR <= best[1] or best[1] >= 0.85) and best[0] < RTHR and len(seg) > 16000 * 5:
+    if best[0] < RTHR and len(seg) > 16000 * 5:
         # ได้ยินถูกแต่ไม่ครบ (whisper มักตัดข้อความที่ซ้ำกันทิ้ง): ตัดครึ่งที่จุดเงียบที่สุดใกล้กึ่งกลาง แล้วถอดทีละครึ่ง
         w = 320; n = len(seg) // w; e = np.sqrt((seg[: n * w].reshape(n, w) ** 2).mean(1)); lo, hi = int(n * 0.35), int(n * 0.65)
         cut = (lo + int(np.argmin(e[lo:hi]))) * w

@@ -192,7 +192,12 @@ def plan(title, sec):
     units = [u for u in sec['units'] if u['k'] != 'note' or note_live(sec, u)]
     multi = sum(1 for u in units if u['k'] == 'p') > 1
     no = sec['no'].translate(TD) if False else sec['no']
-    lines = [(title + ' มาตรา ' + no, 0.0, [[(title, P['title'], False), ('มาตรา', P['secno'], False), (secno_read(no), 0, False)]])]
+    if re.match(r'[ก-ฮ]', no):   # รายการในบัญชีท้ายประมวล (เช่น "บัญชีอัตราอากรแสตมป์ 19") ไม่ใช่มาตรา: อ่านตามป้ายที่แสดง ไม่เติมคำว่า มาตรา
+        lab, num_ = (no.rsplit(' ', 1) + [''])[:2] if re.search(r'\s[0-9๐-๙/]+$', no) else (no, '')
+        hp = [(title, P['title'], False), (lab, P['secno'], False)] + ([(secno_read(num_), 0, False)] if num_ else [])
+        lines = [(title + ' ' + no, 0.0, [hp])]
+    else:
+        lines = [(title + ' มาตรา ' + no, 0.0, [[(title, P['title'], False), ('มาตรา', P['secno'], False), (secno_read(no), 0, False)]])]
     pi = 0
     for u in units:
         t = u['t']
