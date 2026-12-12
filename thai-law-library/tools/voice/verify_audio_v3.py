@@ -73,6 +73,17 @@ def judge(seg, want):
             if min(ir, ip) > min(r, p): r, p, how = ir, ip, how.split('+')[0] + '+ipa'
         if (min(r, p) > min(best[0], best[1])): best = (r, p, h, how)
         if r >= RTHR and p >= PTHR: break
+    if (best[0] < RTHR <= best[1] or best[1] >= 0.85) and best[0] < RTHR and len(seg) > 16000 * 5:
+        # ได้ยินถูกแต่ไม่ครบ (whisper มักตัดข้อความที่ซ้ำกันทิ้ง): ตัดครึ่งที่จุดเงียบที่สุดใกล้กึ่งกลาง แล้วถอดทีละครึ่ง
+        w = 320; n = len(seg) // w; e = np.sqrt((seg[: n * w].reshape(n, w) ** 2).mean(1)); lo, hi = int(n * 0.35), int(n * 0.65)
+        cut = (lo + int(np.argmin(e[lo:hi]))) * w
+        for model, tag in ((W, 'small-split'), (big(), 'turbo-split')):
+            h = tr(model, seg[:cut], 5) + ' ' + tr(model, seg[cut:], 5); r, p = scores(h, want)
+            if r < RTHR or p < PTHR:
+                ir, ip = iscores(h, want)
+                if min(ir, ip) > min(r, p): r, p, tag = ir, ip, tag + '+ipa'
+            if min(r, p) > min(best[0], best[1]): best = (r, p, h, tag)
+            if r >= RTHR and p >= PTHR: break
     return best
 def check(law, title, s):
     f = os.path.join(AUD, law, 'th', G['fname'](s['no']) + '.mp3'); r = {'file': os.path.relpath(f, AUD)}
@@ -108,6 +119,8 @@ def check(law, title, s):
     r['status'] = 'VERIFIED' if not bad else 'CONTENT_MISMATCH'
     if bad: r['why'] = '; '.join(bad[:4])
     return r
+import glob
+OTH = [{}, 0]
 if __name__ == '__main__':
     ST3 = json.load(open(os.path.join(D, 'bn', os.environ.get('STRUCT', 'struct3.json'))))
     keys = set(os.environ['KEYS'].split(',')) if os.environ.get('KEYS') else None
@@ -118,6 +131,16 @@ if __name__ == '__main__':
             if keys and k not in keys: continue
             f = os.path.join(AUD, law, 'th', G['fname'](s['no']) + '.mp3')
             if st.get(k, {}).get('status') == 'VERIFIED' and os.path.exists(f) and st[k].get('size') == os.path.getsize(f): continue
+            if os.environ.get('SHARE'):   # ตัวตรวจหลายตัว: ข้ามมาตราที่ตัวอื่นตรวจผ่านแล้ว (ไฟล์ขนาดเดียวกัน)
+                if not OTH[1] or time.time() - OTH[1] > 120:
+                    OTH[0] = {}
+                    for g in glob.glob(os.path.join(D, 'kverify3.[0-9].json')):
+                        if os.path.abspath(g) == os.path.abspath(ST): continue
+                        try: OTH[0].update({kk: vv for kk, vv in json.load(open(g)).items() if vv.get('status') == 'VERIFIED'})
+                        except Exception: pass
+                    OTH[1] = time.time()
+                o = OTH[0].get(k)
+                if o and os.path.exists(f) and o.get('size') == os.path.getsize(f): st[k] = o; continue
             if not os.path.exists(f + '.json'): continue      # ยังไม่สร้าง (รอรอบถัดไป)
             r = check(law, ST3[law]['title'], s); r['at'] = time.strftime('%Y-%m-%d %H:%M:%S'); st[k] = r
             print(r['at'], k, r['status'], r.get('min_recall', ''), r.get('min_precision', ''), r.get('why', ''), flush=True)
