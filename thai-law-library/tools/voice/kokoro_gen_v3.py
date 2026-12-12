@@ -82,17 +82,18 @@ def fade(a, ms=8):
         r = np.linspace(0, 1, k, dtype=np.float32); a = a.copy(); a[:k] *= r; a[-k:] *= r[::-1]
     return a
 
-TAIL = os.environ.get('TAIL', 'ใน')
+TAIL = os.environ.get('TAIL', 'อัน')   # ขึ้นต้นด้วยเสียงกักเส้นเสียง: ไม่เปลี่ยนเสียงสระท้ายของคำจริง และไม่เหลือเศษเสียงนาสิก (ทดสอบแล้วดีกว่า ใน/ต่อ/หรือ/ให้)
 def utter(parts, space_pause=True, speed=None):
     """สังเคราะห์พร้อมคำต่อท้ายชั่วคราว (TAIL) แล้วตัดทิ้ง: พยางค์สุดท้ายของข้อความจริงจึงไม่อยู่ท้ายประโยคของโมเดล
     (โมเดลออกเสียงพยางค์ท้ายประโยค เช่น “แปด” “เจ็ด” อ่อน/เพี้ยน เมื่อเป็นพยางค์สุดท้ายของการเรียก)"""
     if not TAIL: return utter0(parts, space_pause, speed)
-    pp = list(parts); last = pp[-1]; pp[-1] = (last[0], 0.05) + tuple(last[2:]); pp.append((TAIL, 0, False))
-    a, segs = utter0(pp, space_pause, speed)
-    end = segs[-2][2] - 0.01
-    return fade(a[: int(end * SR)], 10), segs[:-1]
+    pp = list(parts) + [(TAIL, 0, False)]
+    a, segs = utter0(pp, space_pause, speed, tail=True)
+    k = min(len(a) // 3, int(SR * float(os.environ.get('TAILFADE', '0.06'))))   # ปลายเสียงค่อย ๆ จาง (ไม่ตัดห้วนจนฟังเป็นตัวสะกด)
+    if k > 1: a = a.copy(); a[-k:] *= np.linspace(1.0, 0.0, k, dtype=np.float32) ** 1.5
+    return fade(a, 10), segs[:-1]
 
-def utter0(parts, space_pause=True, speed=None):
+def utter0(parts, space_pause=True, speed=None, tail=False):
     """parts = [(ข้อความ, ช่วงเงียบหลังส่วนนี้)] สังเคราะห์ในการเรียกเดียว แล้วแทรกช่วงเงียบที่ขอบส่วน
     และ (ถ้าเปิด) ที่ช่องว่างระหว่างวลีภายในส่วน ให้ช่องว่างแต่ละช่วงยาวอย่างน้อย P['space'] วินาที
     คืน (เสียง, [(ข้อความส่วน, เริ่ม, จบ) เป็นวินาทีภายในเสียงนี้])"""
@@ -121,6 +122,12 @@ def utter0(parts, space_pause=True, speed=None):
         if k is not None: cuts.append((m, max(0.0, parts[k][1] - have / SR), k))
         elif space_pause and P['space'] - have / SR > 0.02: cuts.append((m, P['space'] - have / SR, None))
     s, e = trim_idx(audio, dur)
+    if tail:   # ตัดคำต่อท้ายทิ้งที่จุดเริ่มหน่วยเสียงแรกของคำนั้น (+5 มิลลิวินาที = อยู่ในช่วงปิดปากของ /t/ ที่เงียบ)
+        bt = next(b for b, k in bounds if k == len(parts) - 2)
+        ts = int(cum[pos[bt + 1] + 1] * spf); k0, k1 = max(0, (ts - int(0.12 * SR)) // w5), min(nw5, (ts + int(0.02 * SR)) // w5 + 1)
+        if k1 > k0: ts = (k0 + int(np.argmin(rms[k0:k1]))) * w5   # ช่วงที่เงียบที่สุดก่อนคำต่อท้าย (ช่วงปิดปากของ /t/)
+        e = min(e, ts)
+        cuts = [c for c in cuts if c[2] != len(parts) - 2]
     cuts = sorted((c for c in cuts if s < c[0] < e), key=lambda c: c[0])
     out = []; t = 0.0; seg_start = 0.0; segs = []; last = s; ki = 0
     for m, add, k in cuts:
@@ -241,7 +248,10 @@ if __name__ == '__main__':
         if n % nw != wid: continue
         if keys and law + ':' + s['no'] not in keys: continue
         d = os.path.join(OUT, law, 'th'); os.makedirs(d, exist_ok=True); mp3 = os.path.join(d, fname(s['no']) + '.mp3')
-        if os.path.exists(mp3) and os.path.exists(mp3 + '.json'): continue
+        if os.path.exists(mp3) and os.path.exists(mp3 + '.json'):
+            try:
+                if json.load(open(mp3 + '.json')).get('tail') == TAIL: continue   # สร้างด้วยวิธีปัจจุบันแล้ว
+            except Exception: pass
         t0 = time.time()
         a, shown, read, marks, cmarks = synth_section(title, s)
         pcm = (np.clip(a, -1, 1) * 32767).astype('<i2').tobytes()
@@ -251,6 +261,6 @@ if __name__ == '__main__':
         dur = round(len(a) / SR, 2)
         json.dump({'law': law, 'no': s['no'], 'lang': 'th', 'title': title, 'lines': shown, 'read': read, 'marks': marks, 'cmarks': cmarks,
                    'dur': dur, 'chars': sum(map(len, read)), 'engine': 'kokoro-thai', 'voice': 'thai_som', 'license': 'Apache-2.0',
-                   'speed': SPEED, 'reader': 'v3'}, open(mp3 + '.json', 'w'), ensure_ascii=False)
+                   'speed': SPEED, 'reader': 'v3', 'tail': TAIL}, open(mp3 + '.json', 'w'), ensure_ascii=False)
         print(time.strftime('%H:%M:%S'), 'OK', law, s['no'], dur, 's', round(time.time() - t0, 1), 'cpu', flush=True)
     print('END worker', wid, flush=True)
